@@ -23,9 +23,9 @@ import {
 const nav = [
   { label: "Home", icon: Home, to: "/" as const, enabled: true },
   { label: "Transfer", icon: Send, to: "/transfer" as const, enabled: true },
-  { label: "Cards", icon: CreditCard, to: "/" as const, enabled: false },
-  { label: "Analytics", icon: PieChart, to: "/" as const, enabled: false },
-  { label: "Settings", icon: Settings, to: "/" as const, enabled: false },
+  { label: "Cards", icon: CreditCard, to: "/cards" as const, enabled: true },
+  { label: "Analytics", icon: PieChart, to: "/analytics" as const, enabled: true },
+  { label: "Settings", icon: Settings, to: "/settings" as const, enabled: true },
 ];
 
 function Logo() {

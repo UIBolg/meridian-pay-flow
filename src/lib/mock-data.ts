@@ -5,6 +5,7 @@ export type Txn = {
   amount: number;
   when: string;
   initials: string;
+  cardId: string;
 };
 
 export const transactions: Txn[] = [
@@ -15,6 +16,7 @@ export const transactions: Txn[] = [
     amount: -128.42,
     when: "Today",
     initials: "WF",
+    cardId: "c1",
   },
   {
     id: "t2",
@@ -23,6 +25,7 @@ export const transactions: Txn[] = [
     amount: 3250.0,
     when: "Today",
     initials: "ST",
+    cardId: "c1",
   },
   {
     id: "t3",
@@ -31,6 +34,7 @@ export const transactions: Txn[] = [
     amount: -24.8,
     when: "Yesterday",
     initials: "UB",
+    cardId: "c3",
   },
   {
     id: "t4",
@@ -39,6 +43,7 @@ export const transactions: Txn[] = [
     amount: -45.0,
     when: "Yesterday",
     initials: "FG",
+    cardId: "c2",
   },
   {
     id: "t5",
@@ -47,6 +52,7 @@ export const transactions: Txn[] = [
     amount: -8.75,
     when: "Mar 12",
     initials: "BB",
+    cardId: "c1",
   },
   {
     id: "t6",
@@ -55,6 +61,7 @@ export const transactions: Txn[] = [
     amount: -412.3,
     when: "Mar 11",
     initials: "DL",
+    cardId: "c3",
   },
 ];
 
@@ -83,6 +90,9 @@ export const cards = [
     holder: "Alex Moreau",
     expiry: "08/29",
     network: "VISA",
+    limit: 5000,
+    spent: 1892.4,
+    frozen: false,
   },
   {
     id: "c2",
@@ -91,6 +101,9 @@ export const cards = [
     holder: "Alex Moreau",
     expiry: "01/28",
     network: "MC",
+    limit: 500,
+    spent: 312.0,
+    frozen: false,
   },
   {
     id: "c3",
@@ -99,6 +112,9 @@ export const cards = [
     holder: "Alex Moreau",
     expiry: "11/27",
     network: "AMEX",
+    limit: 3000,
+    spent: 2740.6,
+    frozen: true,
   },
 ];
 
@@ -122,6 +138,21 @@ export const allRecipients: Person[] = [
 ];
 
 export const balance = 24582.1;
+
+export const monthly = [
+  { month: "Jan", spent: 3120, income: 8400 },
+  { month: "Feb", spent: 2840, income: 8400 },
+  { month: "Mar", spent: 3960, income: 9150 },
+  { month: "Apr", spent: 3380, income: 8400 },
+  { month: "May", spent: 4210, income: 9700 },
+  { month: "Jun", spent: 3590, income: 8400 },
+  { month: "Jul", spent: 2970, income: 8900 },
+  { month: "Aug", spent: 4480, income: 10200 },
+  { month: "Sep", spent: 3760, income: 8400 },
+  { month: "Oct", spent: 4050, income: 9150 },
+  { month: "Nov", spent: 3330, income: 8400 },
+  { month: "Dec", spent: 4670, income: 11600 },
+];
 
 export const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });

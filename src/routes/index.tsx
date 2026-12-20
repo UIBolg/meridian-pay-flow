@@ -146,10 +146,10 @@ function Dashboard() {
           <p className="mt-3 text-2xl font-extrabold">
             {money(weekly.reduce((a, b) => a + b.amount, 0))}
           </p>
-          <div className="mt-5 flex h-32 items-end gap-2">
+          <div className="mt-5 flex h-32 gap-2">
             {weekly.map((w) => (
               <div key={w.day} className="group flex flex-1 flex-col items-center gap-2">
-                <div className="flex h-full w-full items-end">
+                <div className="flex w-full flex-1 items-end">
                   <div
                     className="w-full rounded-t-md bg-accent/25 transition-all duration-200 group-hover:bg-accent"
                     style={{ height: `${(w.amount / max) * 100}%` }}
