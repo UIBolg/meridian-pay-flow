@@ -75,22 +75,26 @@ function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid gap-5">
-        <section className="rounded-2xl bg-card p-5 shadow-card">
+      <div className="grid grid-cols-2 gap-3">
+        <section className="rounded-2xl bg-card p-4 shadow-card">
           <span className="inline-flex size-9 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
             <ArrowUpRight className="size-4" />
           </span>
-          <p className="mt-4 text-xs font-semibold text-muted-foreground">Total spent</p>
-          <p className="mt-1 text-2xl font-extrabold">{money(totalSpent)}</p>
+          <p className="mt-3 text-xs font-semibold text-muted-foreground">Total spent</p>
+          <p className="mt-1 whitespace-nowrap text-base font-extrabold tabular-nums min-[360px]:text-xl">
+            {money(totalSpent)}
+          </p>
         </section>
-        <section className="rounded-2xl bg-card p-5 shadow-card">
+        <section className="rounded-2xl bg-card p-4 shadow-card">
           <span className="inline-flex size-9 items-center justify-center rounded-xl bg-success/10 text-success">
             <ArrowDownLeft className="size-4" />
           </span>
-          <p className="mt-4 text-xs font-semibold text-muted-foreground">Total income</p>
-          <p className="mt-1 text-2xl font-extrabold">{money(totalIncome)}</p>
+          <p className="mt-3 text-xs font-semibold text-muted-foreground">Total income</p>
+          <p className="mt-1 whitespace-nowrap text-base font-extrabold tabular-nums min-[360px]:text-xl">
+            {money(totalIncome)}
+          </p>
         </section>
-        <section className="rounded-2xl bg-card p-5 shadow-card">
+        <section className="col-span-2 rounded-2xl bg-card p-5 shadow-card">
           <span className="inline-flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <Wallet className="size-4" />
           </span>
