@@ -97,7 +97,7 @@ function Dashboard() {
                     {card.network}
                   </span>
                 </div>
-                <p className="mt-6 font-mono text-sm tracking-[0.18em]">
+                <p className="mt-6 whitespace-nowrap font-mono text-sm tracking-[0.1em]">
                   •••• •••• •••• {card.last4}
                 </p>
                 <div className="mt-4 flex items-end justify-between text-[11px] opacity-80">
@@ -138,7 +138,7 @@ function Dashboard() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card lg:col-span-2">
+        <section className="flex min-w-0 flex-col rounded-2xl bg-card p-6 shadow-card lg:col-span-2">
           <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-bold">Spending overview</h2>
             <span className="text-xs text-muted-foreground">Last 7 days</span>
@@ -146,7 +146,7 @@ function Dashboard() {
           <p className="mt-3 text-2xl font-extrabold">
             {money(weekly.reduce((a, b) => a + b.amount, 0))}
           </p>
-          <div className="mt-5 flex h-32 gap-2">
+          <div className="mt-5 flex h-32 gap-2 lg:h-auto lg:min-h-32 lg:flex-1">
             {weekly.map((w) => (
               <div key={w.day} className="group flex flex-1 flex-col items-center gap-2">
                 <div className="flex w-full flex-1 items-end">

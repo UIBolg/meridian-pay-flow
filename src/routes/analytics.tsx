@@ -141,9 +141,9 @@ function AnalyticsPage() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl bg-card p-6 shadow-card">
+        <section className="flex flex-col rounded-2xl bg-card p-6 shadow-card">
           <h2 className="text-sm font-bold">Spending by category</h2>
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 flex flex-1 flex-col justify-between gap-4">
             {categories.map((c) => {
               const pct = Math.round((c.amount / categoryTotal) * 100);
               return (
