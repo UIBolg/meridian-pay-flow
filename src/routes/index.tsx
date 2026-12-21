@@ -40,22 +40,22 @@ function Dashboard() {
     <div className="animate-fade-up space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Good morning, Alex</h1>
+          <h1 className="text-2xl font-extrabold">Good morning, Alex</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Thursday, March 13 · Everything looks healthy
           </p>
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-5 lg:grid-cols-3">
-        <section className="gradient-hero relative w-full min-w-0 overflow-hidden rounded-2xl p-6 text-primary-foreground shadow-lift lg:col-span-2">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-start">
+      <div className="grid min-w-0 gap-5">
+        <section className="gradient-hero relative w-full min-w-0 overflow-hidden rounded-2xl p-6 text-primary-foreground shadow-lift">
+          <div className="flex flex-col items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm/6 opacity-70">Total balance</p>
               <div className="mt-1 flex items-center gap-3">
                 <span
                   className={cn(
-                    "text-4xl font-extrabold tracking-tight transition-all duration-200 sm:text-5xl",
+                    "text-4xl font-extrabold tracking-tight transition-all duration-200",
                     hidden && "blur-md select-none",
                   )}
                 >
@@ -110,7 +110,7 @@ function Dashboard() {
         </section>
       </div>
 
-      <section className="grid grid-cols-4 gap-3 rounded-2xl bg-card p-5 shadow-card sm:gap-5">
+      <section className="grid grid-cols-4 gap-3 rounded-2xl bg-card p-5 shadow-card">
         {[
           { label: "Send", icon: Send, to: "/transfer" as const },
           { label: "Request", icon: ArrowDownLeft },
@@ -137,8 +137,8 @@ function Dashboard() {
         })}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-5">
-        <section className="flex min-w-0 flex-col rounded-2xl bg-card p-6 shadow-card lg:col-span-2">
+      <div className="grid gap-5">
+        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
           <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-bold">Spending overview</h2>
             <span className="text-xs text-muted-foreground">Last 7 days</span>
@@ -146,7 +146,7 @@ function Dashboard() {
           <p className="mt-3 text-2xl font-extrabold">
             {money(weekly.reduce((a, b) => a + b.amount, 0))}
           </p>
-          <div className="mt-5 flex h-32 gap-2 lg:h-auto lg:min-h-32 lg:flex-1">
+          <div className="mt-5 flex h-32 gap-2">
             {weekly.map((w) => (
               <div key={w.day} className="group flex flex-1 flex-col items-center gap-2">
                 <div className="flex w-full flex-1 items-end">
@@ -174,7 +174,7 @@ function Dashboard() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card lg:col-span-3">
+        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">Recent transactions</h2>
             <button className="text-xs font-semibold text-accent transition-opacity duration-150 hover:opacity-70">

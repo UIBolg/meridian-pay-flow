@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Delete, Search, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { allRecipients, balance, money, recentRecipients, type Person } from "@/lib/mock-data";
@@ -54,7 +54,11 @@ function TransferPage() {
   );
 
   const numeric = Number(amount || 0);
-  const fontSize = amount.length > 9 ? "text-4xl" : amount.length > 6 ? "text-5xl" : "text-6xl";
+  const fontSize = amount.length > 7 ? "text-4xl" : amount.length > 6 ? "text-5xl" : "text-6xl";
+
+  useEffect(() => {
+    document.getElementById("app-scroll")?.scrollTo(0, 0);
+  }, [step]);
 
   const reset = () => {
     setStep(0);
@@ -82,7 +86,7 @@ function TransferPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">Send money</h1>
+        <h1 className="text-2xl font-extrabold">Send money</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Transfers between Central Bank accounts arrive instantly.
         </p>
@@ -91,7 +95,10 @@ function TransferPage() {
       {step < 3 && (
         <div className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
           {steps.map((label, i) => (
-            <div key={label} className="flex flex-1 items-center gap-3">
+            <div
+              key={label}
+              className={cn("flex items-center gap-3", i < steps.length - 1 && "flex-1")}
+            >
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
@@ -105,12 +112,7 @@ function TransferPage() {
                 >
                   {i < step ? <Check className="size-4" /> : i + 1}
                 </span>
-                <span
-                  className={cn(
-                    "hidden text-xs font-semibold sm:block",
-                    i === step ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
+                <span className={cn("text-xs font-semibold", i !== step && "sr-only")}>
                   {label}
                 </span>
               </div>
@@ -200,12 +202,14 @@ function TransferPage() {
               <span className={cn("font-extrabold text-muted-foreground", fontSize)}>$</span>
               <input
                 autoFocus
+                aria-label="Amount"
+                style={{ width: `${Math.max(1, amount.length) + 0.2}ch` }}
                 inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
                 placeholder="0"
                 className={cn(
-                  "w-full max-w-[260px] bg-transparent text-center font-extrabold tracking-tight outline-none transition-all duration-150 placeholder:text-muted-foreground/40",
+                  "min-w-0 max-w-[260px] bg-transparent text-center font-extrabold tabular-nums tracking-tight outline-none placeholder:text-muted-foreground/40",
                   fontSize,
                 )}
               />
@@ -342,7 +346,7 @@ function TransferPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {money(numeric)} is on its way to {person.name}.
           </p>
-          <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:flex-row">
+          <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3">
             <Link
               to="/"
               className="flex-1 rounded-xl bg-accent py-3 text-sm font-bold text-accent-foreground transition-opacity duration-150 hover:opacity-90"

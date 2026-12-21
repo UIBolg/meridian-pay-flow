@@ -52,7 +52,7 @@ function AnalyticsPage() {
     <div className="animate-fade-up space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Analytics</h1>
+          <h1 className="text-2xl font-extrabold">Analytics</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             How money has moved through your account
           </p>
@@ -75,7 +75,7 @@ function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-5">
         <section className="rounded-2xl bg-card p-5 shadow-card">
           <span className="inline-flex size-9 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
             <ArrowUpRight className="size-4" />
@@ -140,10 +140,10 @@ function AnalyticsPage() {
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="flex flex-col rounded-2xl bg-card p-6 shadow-card">
+      <div className="grid gap-5">
+        <section className="rounded-2xl bg-card p-6 shadow-card">
           <h2 className="text-sm font-bold">Spending by category</h2>
-          <div className="mt-5 flex flex-1 flex-col justify-between gap-4">
+          <div className="mt-5 space-y-4">
             {categories.map((c) => {
               const pct = Math.round((c.amount / categoryTotal) * 100);
               return (

@@ -5,10 +5,10 @@ import { getRouter } from "./router";
 import "./styles.css";
 
 const router = getRouter();
-const rootEl = document.getElementById("root");
-if (!rootEl) throw new Error("Missing #root element");
 
-createRoot(rootEl).render(
+// The root route renders <html> itself, so it must mount on document: inside a
+// <div>, React's event dispatch loops forever as soon as an input autofocuses.
+createRoot(document).render(
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>,

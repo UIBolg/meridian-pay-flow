@@ -41,7 +41,7 @@ function CardsPage() {
     <div className="animate-fade-up space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Cards</h1>
+          <h1 className="text-2xl font-extrabold">Cards</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {cards.length} cards · {cards.filter((c) => !c.frozen).length} active
           </p>
@@ -54,7 +54,7 @@ function CardsPage() {
         </button>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-5">
         {cards.map((card) => {
           const pct = Math.min(100, Math.round((card.spent / card.limit) * 100));
           const isActive = card.id === active.id;

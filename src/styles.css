@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Height check keeps phones in landscape full-screen instead of framed. */
+@custom-variant framed (@media (min-width: 640px) and (min-height: 600px));
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 6px);
