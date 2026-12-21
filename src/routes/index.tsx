@@ -138,7 +138,7 @@ function Dashboard() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <section className="rounded-2xl bg-card p-6 shadow-card lg:col-span-2">
+        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card lg:col-span-2">
           <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-bold">Spending overview</h2>
             <span className="text-xs text-muted-foreground">Last 7 days</span>
@@ -174,7 +174,7 @@ function Dashboard() {
           </div>
         </section>
 
-        <section className="rounded-2xl bg-card p-6 shadow-card lg:col-span-3">
+        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card lg:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">Recent transactions</h2>
             <button className="text-xs font-semibold text-accent transition-opacity duration-150 hover:opacity-70">
