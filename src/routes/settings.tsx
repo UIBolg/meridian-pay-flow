@@ -10,7 +10,7 @@ export const Route = createFileRoute("/settings")({
       { title: "Settings — Central Bank" },
       {
         name: "description",
-        content: "Manage your profile, security, and notification preferences.",
+        content: "Manage your security and notification preferences.",
       },
     ],
   }),
@@ -70,7 +70,6 @@ function SwitchRow({
 function SettingsPage() {
   const [notifications, setNotifications] = useState({ email: true, push: true, weekly: false });
   const [twoFactor, setTwoFactor] = useState(true);
-  const [currency, setCurrency] = useState("USD");
 
   const toggleNotification = (key: keyof typeof notifications) =>
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -79,9 +78,7 @@ function SettingsPage() {
     <div className="animate-fade-up mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage your profile, security, and preferences
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Manage your security and notifications</p>
       </div>
 
       <section className="rounded-2xl bg-card p-6 shadow-card">
@@ -93,12 +90,6 @@ function SettingsPage() {
             <p className="text-base font-bold">Alex Moreau</p>
             <p className="text-sm text-muted-foreground">alex@northwind.co</p>
           </div>
-          <button
-            onClick={() => toast("Profile editing isn't wired up in this prototype")}
-            className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-secondary"
-          >
-            Edit
-          </button>
         </div>
       </section>
 
@@ -147,32 +138,6 @@ function SettingsPage() {
               description={row.description}
             />
           ))}
-        </div>
-      </section>
-
-      <section className="rounded-2xl bg-card p-6 shadow-card">
-        <h2 className="text-sm font-bold">Preferences</h2>
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold">Currency</p>
-            <p className="text-xs text-muted-foreground">Used across balances and transactions</p>
-          </div>
-          <div className="flex gap-1 rounded-xl bg-secondary p-1">
-            {["USD", "EUR", "GBP"].map((c) => (
-              <button
-                key={c}
-                onClick={() => setCurrency(c)}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-150",
-                  currency === c
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 

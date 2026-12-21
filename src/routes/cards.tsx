@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Snowflake } from "lucide-react";
+import { Snowflake } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { cards as initialCards, money, transactions } from "@/lib/mock-data";
@@ -46,12 +46,6 @@ function CardsPage() {
             {cards.length} cards · {cards.filter((c) => !c.frozen).length} active
           </p>
         </div>
-        <button
-          onClick={() => toast("Virtual card creation isn't wired up in this prototype")}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-accent-foreground shadow-card transition-opacity duration-150 hover:opacity-90"
-        >
-          <Plus className="size-4" /> Add card
-        </button>
       </div>
 
       <div className="grid gap-5">

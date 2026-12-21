@@ -1,17 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Eye,
-  EyeOff,
-  MoreHorizontal,
-  Plus,
-  Send,
-  TrendingUp,
-} from "lucide-react";
+import { Eye, EyeOff, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { balance, cards, categories, money, transactions, weekly } from "@/lib/mock-data";
+import { balance, cards, money, transactions, weekly } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -41,9 +32,7 @@ function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-extrabold">Good morning, Alex</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Thursday, March 13 · Everything looks healthy
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">Thursday, March 13</p>
         </div>
       </div>
 
@@ -71,9 +60,6 @@ function Dashboard() {
               </div>
               <p className="mt-3 text-sm opacity-70">Business checking · •••• 4821</p>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-success/20 px-3 py-1 text-xs font-bold text-success">
-              <TrendingUp className="size-3.5" /> +2.4% this month
-            </span>
           </div>
           <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/5" />
         </section>
@@ -81,7 +67,7 @@ function Dashboard() {
         <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">Your cards</h2>
-            <span className="text-xs text-muted-foreground">{cards.length} active</span>
+            <span className="text-xs text-muted-foreground">{cards.length} cards</span>
           </div>
           <div className="no-scrollbar -mx-1 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1">
             {cards.map((card) => (
@@ -110,32 +96,12 @@ function Dashboard() {
         </section>
       </div>
 
-      <section className="grid grid-cols-4 gap-3 rounded-2xl bg-card p-5 shadow-card">
-        {[
-          { label: "Send", icon: Send, to: "/transfer" as const },
-          { label: "Request", icon: ArrowDownLeft },
-          { label: "Top Up", icon: Plus },
-          { label: "More", icon: MoreHorizontal },
-        ].map(({ label, icon: Icon, to }) => {
-          const body = (
-            <>
-              <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent transition-transform duration-150 group-hover:-translate-y-0.5">
-                <Icon className="size-5" />
-              </span>
-              <span className="text-xs font-semibold">{label}</span>
-            </>
-          );
-          return to ? (
-            <Link key={label} to={to} className="group flex flex-col items-center gap-2">
-              {body}
-            </Link>
-          ) : (
-            <button key={label} className="group flex flex-col items-center gap-2">
-              {body}
-            </button>
-          );
-        })}
-      </section>
+      <Link
+        to="/transfer"
+        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-accent-foreground shadow-card transition-opacity duration-150 hover:opacity-90"
+      >
+        <Send className="size-4" /> Send money
+      </Link>
 
       <div className="grid gap-5">
         <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
@@ -160,26 +126,11 @@ function Dashboard() {
               </div>
             ))}
           </div>
-          <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
-            {categories.map((c) => (
-              <span
-                key={c.name}
-                className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold"
-              >
-                <span className={cn("size-2 rounded-full", c.token)} />
-                {c.name}
-                <span className="text-muted-foreground">{money(c.amount)}</span>
-              </span>
-            ))}
-          </div>
         </section>
 
         <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">Recent transactions</h2>
-            <button className="text-xs font-semibold text-accent transition-opacity duration-150 hover:opacity-70">
-              View all
-            </button>
           </div>
           <ul className="mt-2 divide-y divide-border">
             {transactions.map((t) => (
@@ -206,12 +157,6 @@ function Dashboard() {
                   </p>
                   <p className="text-xs text-muted-foreground">{t.when}</p>
                 </div>
-                <ArrowUpRight
-                  className={cn(
-                    "size-4 shrink-0 text-muted-foreground",
-                    t.amount > 0 && "rotate-90",
-                  )}
-                />
               </li>
             ))}
           </ul>

@@ -2,14 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, CreditCard, Home, PieChart, Send, Settings, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Toaster } from "@/components/ui/sonner";
 
 const nav = [
@@ -47,35 +39,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-background framed:h-[min(864px,calc(100dvh-2rem))] framed:w-[410px] framed:rounded-[3rem] framed:border-10 framed:border-primary framed:shadow-lift">
         <header className="z-30 flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
           <Logo />
-          <div className="flex items-center gap-1.5">
-            <button
-              aria-label="Notifications"
-              className="relative grid size-10 place-items-center rounded-xl text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
-            >
-              <Bell className="size-[18px]" />
-              <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-destructive ring-2 ring-background" />
-            </button>
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors duration-150 hover:bg-secondary">
-                <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  AM
-                </span>
-                <ChevronDown className="size-4 text-muted-foreground" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52 rounded-xl">
-                <DropdownMenuLabel>
-                  <p className="text-sm font-semibold">Alex Moreau</p>
-                  <p className="text-xs font-normal text-muted-foreground">alex@northwind.co</p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Profile</DropdownMenuItem>
-                <DropdownMenuItem>Account settings</DropdownMenuItem>
-                <DropdownMenuItem>Support</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Sign out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          <Link
+            to="/settings"
+            aria-label="Open settings"
+            className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+          >
+            AM
+          </Link>
         </header>
 
         <main id="app-scroll" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-6">
