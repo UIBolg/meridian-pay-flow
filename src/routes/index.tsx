@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Eye, EyeOff, Send } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { balance, cards, money, transactions, weekly } from "@/lib/mock-data";
 
@@ -62,6 +62,15 @@ function Dashboard() {
             </div>
           </div>
           <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/5" />
+          <Link
+            to="/transfer"
+            className="gradient-champagne group relative mt-6 flex h-14 items-center justify-between rounded-full pl-6 pr-2 text-[15px] font-bold tracking-tight text-primary shadow-champagne transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98]"
+          >
+            Send money
+            <span className="grid size-10 place-items-center rounded-full bg-primary text-champagne transition-transform duration-200 group-hover:translate-x-0.5">
+              <ArrowUpRight className="size-[18px]" />
+            </span>
+          </Link>
         </section>
 
         <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card">
@@ -95,13 +104,6 @@ function Dashboard() {
           </div>
         </section>
       </div>
-
-      <Link
-        to="/transfer"
-        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-accent-foreground shadow-card transition-opacity duration-150 hover:opacity-90"
-      >
-        <Send className="size-4" /> Send money
-      </Link>
 
       <div className="grid gap-5">
         <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
