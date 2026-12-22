@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
+import { Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
 import { categories, monthly, money, transactions } from "@/lib/mock-data";
 
@@ -94,21 +95,16 @@ function AnalyticsPage() {
             {money(totalIncome)}
           </p>
         </section>
-        <section className="col-span-2 rounded-2xl bg-card p-5 shadow-card">
-          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
+        <Panel className="col-span-2 p-5">
+          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-white/10 text-champagne">
             <Wallet className="size-4" />
           </span>
-          <p className="mt-4 text-xs font-semibold text-muted-foreground">Net change</p>
-          <p
-            className={cn(
-              "mt-1 text-2xl font-extrabold",
-              net >= 0 ? "text-success" : "text-destructive",
-            )}
-          >
+          <p className="mt-4 text-xs font-semibold opacity-70">Net change</p>
+          <p className="mt-1 text-3xl font-extrabold tabular-nums tracking-tight">
             {net >= 0 ? "+" : "−"}
             {money(Math.abs(net))}
           </p>
-        </section>
+        </Panel>
       </div>
 
       <section className="rounded-2xl bg-card p-6 shadow-card">
@@ -119,7 +115,7 @@ function AnalyticsPage() {
               <span className="size-2 rounded-full bg-success" /> Income
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-accent" /> Spent
+              <span className="size-2 rounded-full bg-gold" /> Spent
             </span>
           </div>
         </div>
@@ -133,7 +129,7 @@ function AnalyticsPage() {
                   title={`${m.month} income: ${money(m.income)}`}
                 />
                 <div
-                  className="w-full rounded-t-md bg-accent/25 transition-all duration-200 group-hover:bg-accent"
+                  className="w-full rounded-t-md bg-gold/70 transition-all duration-200 group-hover:bg-gold"
                   style={{ height: `${(m.spent / max) * 100}%` }}
                   title={`${m.month} spent: ${money(m.spent)}`}
                 />

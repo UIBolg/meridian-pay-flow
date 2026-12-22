@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { GoldArrow, Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
 import { balance, cards, money, transactions, weekly } from "@/lib/mock-data";
 
@@ -37,7 +38,7 @@ function Dashboard() {
       </div>
 
       <div className="grid min-w-0 gap-5">
-        <section className="gradient-hero relative w-full min-w-0 overflow-hidden rounded-2xl p-6 text-primary-foreground shadow-lift">
+        <Panel>
           <div className="flex flex-col items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm/6 opacity-70">Total balance</p>
@@ -61,17 +62,11 @@ function Dashboard() {
               <p className="mt-3 text-sm opacity-70">Business checking · •••• 4821</p>
             </div>
           </div>
-          <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/5" />
-          <Link
-            to="/transfer"
-            className="gradient-champagne group relative mt-6 flex h-14 items-center justify-between rounded-full pl-6 pr-2 text-[15px] font-bold tracking-tight text-primary shadow-champagne transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98]"
-          >
+          <Link to="/transfer" className="btn-gold group mt-6">
             Send money
-            <span className="grid size-10 place-items-center rounded-full bg-primary text-champagne transition-transform duration-200 group-hover:translate-x-0.5">
-              <ArrowUpRight className="size-[18px]" />
-            </span>
+            <GoldArrow />
           </Link>
-        </section>
+        </Panel>
 
         <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card">
           <div className="flex items-center justify-between">
@@ -82,13 +77,13 @@ function Dashboard() {
             {cards.map((card) => (
               <article
                 key={card.id}
-                className="w-[230px] shrink-0 snap-start rounded-2xl bg-primary p-4 text-primary-foreground transition-transform duration-200 hover:-translate-y-1"
+                className="w-[230px] shrink-0 snap-start gradient-hero rounded-2xl p-4 text-primary-foreground transition-transform duration-200 hover:-translate-y-1"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider opacity-70">
                     {card.label}
                   </span>
-                  <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold">
+                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-champagne">
                     {card.network}
                   </span>
                 </div>
@@ -119,7 +114,7 @@ function Dashboard() {
               <div key={w.day} className="group flex flex-1 flex-col items-center gap-2">
                 <div className="flex w-full flex-1 items-end">
                   <div
-                    className="w-full rounded-t-md bg-accent/25 transition-all duration-200 group-hover:bg-accent"
+                    className="w-full rounded-t-md bg-gold/60 transition-colors duration-200 group-hover:bg-gold"
                     style={{ height: `${(w.amount / max) * 100}%` }}
                     title={money(w.amount)}
                   />
@@ -151,7 +146,7 @@ function Dashboard() {
                   <p
                     className={cn(
                       "text-sm font-bold tabular-nums",
-                      t.amount > 0 ? "text-success" : "text-destructive",
+                      t.amount > 0 ? "text-success" : "text-foreground",
                     )}
                   >
                     {t.amount > 0 ? "+" : "−"}

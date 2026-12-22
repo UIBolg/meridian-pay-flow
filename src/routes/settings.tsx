@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/settings")({
@@ -81,17 +82,17 @@ function SettingsPage() {
         <p className="mt-1 text-sm text-muted-foreground">Manage your security and notifications</p>
       </div>
 
-      <section className="rounded-2xl bg-card p-6 shadow-card">
+      <Panel>
         <div className="flex items-center gap-4">
-          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+          <span className="gradient-champagne grid size-16 shrink-0 place-items-center rounded-full text-lg font-bold text-primary">
             AM
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-base font-bold">Alex Moreau</p>
-            <p className="text-sm text-muted-foreground">alex@northwind.co</p>
+            <p className="text-sm opacity-70">alex@northwind.co</p>
           </div>
         </div>
-      </section>
+      </Panel>
 
       <section className="rounded-2xl bg-card p-6 shadow-card">
         <h2 className="text-sm font-bold">Security</h2>

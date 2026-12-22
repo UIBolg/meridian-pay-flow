@@ -57,10 +57,10 @@ function CardsPage() {
               <button
                 onClick={() => setActiveId(card.id)}
                 className={cn(
-                  "w-full rounded-2xl bg-primary p-5 text-left text-primary-foreground shadow-card transition-all duration-200",
+                  "w-full gradient-hero rounded-2xl p-5 text-left text-primary-foreground shadow-card transition-all duration-200",
                   card.frozen && "opacity-60 saturate-50",
                   isActive
-                    ? "ring-2 ring-accent ring-offset-2 ring-offset-background"
+                    ? "ring-2 ring-gold ring-offset-2 ring-offset-background"
                     : "hover:-translate-y-1",
                 )}
               >
@@ -68,7 +68,7 @@ function CardsPage() {
                   <span className="text-[11px] font-semibold uppercase tracking-wider opacity-70">
                     {card.label}
                   </span>
-                  <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold">
+                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-champagne">
                     {card.network}
                   </span>
                 </div>
@@ -146,7 +146,7 @@ function CardsPage() {
                 <p
                   className={cn(
                     "text-sm font-bold tabular-nums",
-                    t.amount > 0 ? "text-success" : "text-destructive",
+                    t.amount > 0 ? "text-success" : "text-foreground",
                   )}
                 >
                   {t.amount > 0 ? "+" : "−"}

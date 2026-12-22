@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, Delete, Search, Zap } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowLeft, Check, ChevronRight, Delete, Search } from "lucide-react";
+import { GoldArrow, Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
 import { allRecipients, balance, money, recentRecipients, type Person } from "@/lib/mock-data";
 
@@ -25,18 +26,32 @@ export const Route = createFileRoute("/transfer")({
 
 const steps = ["Recipient", "Amount", "Review"];
 
-function Avatar({ initials, size = "md" }: { initials: string; size?: "md" | "lg" }) {
+function Avatar({ initials, gold }: { initials: string; gold?: boolean }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent",
-        size === "lg" ? "size-14 text-base" : "size-10 text-xs",
+        "grid shrink-0 place-items-center rounded-full font-bold",
+        gold
+          ? "size-14 bg-white/5 text-base text-champagne ring-1 ring-champagne/50"
+          : "size-10 bg-accent-soft text-xs text-accent",
       )}
     >
       {initials}
     </span>
   );
 }
+
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-6 py-2.5">
+      <dt className="shrink-0 opacity-70">{label}</dt>
+      <dd className="truncate font-semibold">{children}</dd>
+    </div>
+  );
+}
+
+const chip =
+  "rounded-full bg-white/10 px-4 py-2 text-xs font-semibold transition-colors duration-150 hover:bg-white/20 active:text-champagne";
 
 function TransferPage() {
   const [step, setStep] = useState(0);
@@ -83,123 +98,94 @@ function TransferPage() {
     });
   };
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold">Send money</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Transfers between Central Bank accounts arrive instantly.
-        </p>
-      </div>
+  const arrival = person?.bank.startsWith("Central Bank") ? "Instant" : "1–2 business days";
+  const overBalance = numeric > balance;
 
-      {step < 3 && (
-        <div className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
-          {steps.map((label, i) => (
-            <div
-              key={label}
-              className={cn("flex items-center gap-3", i < steps.length - 1 && "flex-1")}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "grid size-7 place-items-center rounded-full text-xs font-bold transition-colors duration-200",
-                    i < step
-                      ? "bg-success text-success-foreground"
-                      : i === step
-                        ? "bg-accent text-accent-foreground"
-                        : "bg-secondary text-muted-foreground",
-                  )}
+  return (
+    <div className="space-y-5" data-focus-flow={step > 0 || undefined}>
+      <Panel className="p-5">
+        {step < 3 && (
+          <>
+            <div className="flex h-9 items-center gap-3">
+              {step > 0 && (
+                <button
+                  onClick={() => setStep(step - 1)}
+                  aria-label="Back"
+                  className="grid size-9 place-items-center rounded-full bg-white/10 transition-colors duration-150 hover:bg-white/20"
                 >
-                  {i < step ? <Check className="size-4" /> : i + 1}
-                </span>
-                <span className={cn("text-xs font-semibold", i !== step && "sr-only")}>
-                  {label}
-                </span>
-              </div>
-              {i < steps.length - 1 && (
+                  <ArrowLeft className="size-4" />
+                </button>
+              )}
+              <h1 className="flex-1 text-xl font-extrabold">Send money</h1>
+              <span className="text-xs font-semibold opacity-70">{steps[step]}</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
+              aria-valuemin={1}
+              aria-valuemax={steps.length}
+              aria-valuenow={step + 1}
+              className="mt-4 flex gap-1.5"
+            >
+              {steps.map((label, i) => (
                 <span
+                  key={label}
                   className={cn(
-                    "h-px flex-1 transition-colors duration-200",
-                    i < step ? "bg-success" : "bg-border",
+                    "h-0.5 flex-1 rounded-full transition-colors duration-300",
+                    i <= step ? "bg-champagne" : "bg-white/15",
                   )}
                 />
-              )}
+              ))}
             </div>
-          ))}
-        </div>
-      )}
+          </>
+        )}
 
-      {step === 0 && (
-        <div key="s0" className="animate-fade-up space-y-5">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search name, email, or account"
-              className="h-12 w-full rounded-xl bg-card pl-11 pr-4 text-sm shadow-card outline-none ring-accent/30 transition-all duration-150 focus:ring-2"
-            />
-          </div>
+        {step === 0 && (
+          <div key="s0" className="animate-fade-up">
+            <p className="mt-6 text-sm opacity-70">Available to send</p>
+            <p className="mt-1 text-4xl font-extrabold tabular-nums tracking-tight">
+              {money(balance)}
+            </p>
 
-          <section className="rounded-2xl bg-card p-5 shadow-card">
-            <h2 className="text-sm font-bold">Recent recipients</h2>
-            <div className="no-scrollbar -mx-1 mt-4 flex gap-5 overflow-x-auto px-1 pb-1">
-              {recentRecipients.map((p) => (
+            <div className="relative mt-6">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 opacity-60" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search recipients"
+                placeholder="Search name or bank"
+                className="h-12 w-full rounded-full bg-white/10 pl-11 pr-4 text-base outline-none ring-champagne/60 transition-shadow duration-150 placeholder:text-white/60 focus:ring-1"
+              />
+            </div>
+
+            <h2 className="mt-6 text-sm font-bold">Recent</h2>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {recentRecipients.slice(0, 4).map((p) => (
                 <button
                   key={p.id}
                   onClick={() => select(p)}
-                  className="flex w-16 shrink-0 flex-col items-center gap-2 transition-transform duration-150 hover:-translate-y-0.5"
+                  className="flex min-w-0 flex-col items-center gap-2 transition-transform duration-150 active:scale-95"
                 >
-                  <Avatar initials={p.initials} size="lg" />
-                  <span className="w-full truncate text-center text-[11px] font-semibold">
+                  <Avatar initials={p.initials} gold />
+                  <span className="w-full truncate text-center text-xs font-semibold">
                     {p.name.split(" ")[0]}
                   </span>
                 </button>
               ))}
             </div>
-          </section>
+          </div>
+        )}
 
-          <section className="rounded-2xl bg-card p-5 shadow-card">
-            <h2 className="text-sm font-bold">All recipients</h2>
-            <ul className="mt-1 divide-y divide-border">
-              {list.map((p) => (
-                <li key={p.id}>
-                  <button
-                    onClick={() => select(p)}
-                    className="flex w-full items-center gap-3 rounded-xl px-1 py-3 text-left transition-colors duration-150 hover:bg-secondary"
-                  >
-                    <Avatar initials={p.initials} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{p.name}</span>
-                      <span className="block text-xs text-muted-foreground">{p.bank}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-              {list.length === 0 && (
-                <li className="py-6 text-center text-sm text-muted-foreground">
-                  No recipients found.
-                </li>
-              )}
-            </ul>
-          </section>
-        </div>
-      )}
+        {step === 1 && person && (
+          <div key="s1" className="animate-fade-up">
+            <p className="mt-5 truncate text-center text-sm">
+              <span className="opacity-70">To </span>
+              <span className="font-bold">{person.name}</span>
+              <span className="opacity-70"> · {person.bank}</span>
+            </p>
 
-      {step === 1 && person && (
-        <div key="s1" className="animate-fade-up space-y-5">
-          <section className="rounded-2xl bg-card p-6 shadow-card">
-            <div className="flex items-center gap-3 border-b border-border pb-4">
-              <Avatar initials={person.initials} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{person.name}</p>
-                <p className="text-xs text-muted-foreground">{person.bank}</p>
-              </div>
-              <p className="shrink-0 text-xs text-muted-foreground">{money(balance)} available</p>
-            </div>
-
-            <div className="mt-6 flex items-center justify-center gap-1">
-              <span className={cn("font-extrabold text-muted-foreground", fontSize)}>$</span>
+            <div className="mt-2 flex h-16 items-center justify-center">
+              <span className={cn("font-extrabold text-champagne", fontSize)}>$</span>
               <input
                 autoFocus
                 aria-label="Amount"
@@ -209,157 +195,145 @@ function TransferPage() {
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
                 placeholder="0"
                 className={cn(
-                  "min-w-0 max-w-[260px] bg-transparent text-center font-extrabold tabular-nums tracking-tight outline-none placeholder:text-muted-foreground/40",
+                  "min-w-0 max-w-[260px] bg-transparent font-extrabold tabular-nums tracking-tight outline-none placeholder:text-white/30",
                   fontSize,
                 )}
               />
             </div>
+            <p
+              aria-live="polite"
+              className={cn(
+                "mt-1 text-center text-xs",
+                overBalance ? "font-semibold text-champagne" : "opacity-70",
+              )}
+            >
+              {overBalance ? "More than your balance of " : "Available: "}
+              {money(balance)}
+            </p>
 
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="mt-4 flex justify-center gap-2">
               {[50, 100, 250].map((v) => (
-                <button
-                  key={v}
-                  onClick={() => setAmount(String(v))}
-                  className="rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 hover:bg-accent-soft hover:text-accent"
-                >
+                <button key={v} onClick={() => setAmount(String(v))} className={chip}>
                   ${v}
                 </button>
               ))}
-              <button
-                onClick={() => setAmount(balance.toFixed(2))}
-                className="rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 hover:bg-accent-soft hover:text-accent"
-              >
+              <button onClick={() => setAmount(balance.toFixed(2))} className={chip}>
                 Max
               </button>
             </div>
 
-            <div className="mx-auto mt-6 grid max-w-[280px] grid-cols-3 gap-1.5">
+            <div className="mx-auto mt-4 grid max-w-[300px] grid-cols-3 gap-1">
               {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) => (
                 <button
                   key={k}
                   type="button"
                   onClick={() => tapKey(k)}
                   aria-label={k === "back" ? "Delete last digit" : `Enter ${k}`}
-                  className="flex h-12 items-center justify-center rounded-xl text-lg font-semibold text-foreground transition-colors duration-100 hover:bg-secondary active:scale-95 active:bg-accent-soft active:text-accent"
+                  className="flex h-11 items-center justify-center rounded-full text-xl font-semibold transition-colors duration-100 hover:bg-white/5 active:bg-white/15 active:text-champagne"
                 >
-                  {k === "back" ? <Delete className="size-[18px]" /> : k}
+                  {k === "back" ? <Delete className="size-5" /> : k}
                 </button>
               ))}
             </div>
-
-            <div className="mt-6">
-              <label htmlFor="note" className="text-xs font-semibold text-muted-foreground">
-                Note (optional)
-              </label>
-              <input
-                id="note"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="What's this for?"
-                className="mt-2 h-11 w-full rounded-xl bg-secondary px-4 text-sm outline-none ring-accent/30 transition-all duration-150 focus:bg-card focus:ring-2"
-              />
-            </div>
-          </section>
-
-          <div className="flex items-center justify-between gap-3">
             <button
-              onClick={() => setStep(0)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground"
-            >
-              <ArrowLeft className="size-4" /> Back
-            </button>
-            <button
-              disabled={!(numeric > 0 && numeric <= balance)}
+              disabled={!(numeric > 0) || overBalance}
               onClick={() => setStep(2)}
-              className="rounded-xl bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-card transition-all duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-gold group mt-4"
             >
               Continue
+              <GoldArrow />
             </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {step === 2 && person && (
-        <div key="s2" className="animate-fade-up space-y-5">
-          <section className="rounded-2xl bg-card p-6 shadow-card">
-            <div className="flex items-center gap-3 border-b border-border pb-5">
-              <Avatar initials={person.initials} size="lg" />
-              <div>
-                <p className="text-base font-bold">{person.name}</p>
-                <p className="text-xs text-muted-foreground">{person.bank}</p>
-              </div>
+        {step === 2 && person && (
+          <div key="s2" className="animate-fade-up">
+            <div className="mt-4 flex flex-col items-center text-center">
+              <Avatar initials={person.initials} gold />
+              <p className="mt-3 text-sm opacity-70">You're sending</p>
+              <p className="mt-1 text-4xl font-extrabold tabular-nums tracking-tight">
+                {money(numeric)}
+              </p>
+              <p className="mt-2 text-sm">
+                <span className="opacity-70">to </span>
+                <span className="font-bold">{person.name}</span>
+              </p>
+              <p className="mt-0.5 text-xs opacity-70">{person.bank}</p>
             </div>
-            <dl className="divide-y divide-border text-sm">
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="text-muted-foreground">Amount</dt>
-                <dd className="font-bold tabular-nums">{money(numeric)}</dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="text-muted-foreground">Transfer fee</dt>
-                <dd className="font-semibold text-success">No fee</dd>
-              </div>
-              {note && (
-                <div className="flex items-center justify-between gap-6 py-3.5">
-                  <dt className="text-muted-foreground">Note</dt>
-                  <dd className="truncate font-semibold">{note}</dd>
-                </div>
-              )}
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="text-muted-foreground">Estimated arrival</dt>
-                <dd className="inline-flex items-center gap-1.5 font-semibold">
-                  <Zap className="size-4 text-warning" />
-                  {person.bank.startsWith("Central Bank") ? "Instant" : "1–2 business days"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-4">
-                <dt className="font-bold">Total</dt>
-                <dd className="text-lg font-extrabold tabular-nums">{money(numeric)}</dd>
-              </div>
+            <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm">
+              <DetailRow label="From">Checking •••• 4821</DetailRow>
+              <DetailRow label="Arrives">{arrival}</DetailRow>
+              <DetailRow label="Fee">No fee</DetailRow>
             </dl>
-            <button
-              onClick={() => setStep(3)}
-              className="mt-2 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-accent-foreground shadow-card transition-all duration-150 hover:opacity-90"
-            >
-              Confirm Transfer
-            </button>
-          </section>
-          <div className="text-center">
-            <button
-              onClick={() => setStep(1)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground"
-            >
-              <ArrowLeft className="size-4" /> Back to amount
+
+            <input
+              aria-label="Note (optional)"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Add a note (optional)"
+              className="mt-4 h-11 w-full rounded-full bg-white/10 px-5 text-base outline-none ring-champagne/60 transition-shadow duration-150 placeholder:text-white/60 focus:ring-1"
+            />
+            <button onClick={() => setStep(3)} className="btn-gold group mt-4">
+              Confirm transfer
+              <GoldArrow />
             </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {step === 3 && person && (
-        <section
-          key="s3"
-          className="animate-fade-up rounded-2xl bg-card px-6 py-14 text-center shadow-card"
-        >
-          <span className="animate-pop mx-auto grid size-20 place-items-center rounded-full bg-success-soft">
-            <Check className="size-9 text-success" strokeWidth={3} />
-          </span>
-          <h2 className="mt-6 text-2xl font-extrabold">Transfer sent!</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {money(numeric)} is on its way to {person.name}.
-          </p>
-          <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3">
-            <Link
-              to="/"
-              className="flex-1 rounded-xl bg-accent py-3 text-sm font-bold text-accent-foreground transition-opacity duration-150 hover:opacity-90"
-            >
+        {step === 3 && person && (
+          <div key="s3" className="animate-fade-up pt-8 text-center">
+            <span className="gradient-champagne animate-pop mx-auto grid size-20 place-items-center rounded-full text-primary shadow-champagne">
+              <Check className="size-9" strokeWidth={2.5} />
+            </span>
+            <h1 className="mt-6 text-xl font-extrabold">Transfer sent</h1>
+            <p className="mt-3 text-4xl font-extrabold tabular-nums tracking-tight">
+              {money(numeric)}
+            </p>
+            <p className="mt-2 text-sm opacity-70">is on its way to {person.name}</p>
+            <dl className="mt-8 divide-y divide-white/10 border-y border-white/10 text-sm">
+              <DetailRow label="To account">{person.bank}</DetailRow>
+              <DetailRow label="Arrives">{arrival}</DetailRow>
+              {note && <DetailRow label="Note">{note}</DetailRow>}
+            </dl>
+            <Link to="/" className="btn-gold group mt-6">
               Done
+              <GoldArrow />
             </Link>
             <button
               onClick={reset}
-              className="flex-1 rounded-xl border border-border bg-card py-3 text-sm font-bold transition-colors duration-150 hover:bg-secondary"
+              className="mt-2 h-12 w-full rounded-full text-sm font-bold transition-colors duration-150 hover:bg-white/10"
             >
               Send another
             </button>
           </div>
+        )}
+      </Panel>
+
+      {step === 0 && (
+        <section className="animate-fade-up rounded-2xl bg-card p-5 shadow-card">
+          <h2 className="text-sm font-bold">All recipients</h2>
+          <ul className="mt-1 divide-y divide-border">
+            {list.map((p) => (
+              <li key={p.id}>
+                <button
+                  onClick={() => select(p)}
+                  className="flex w-full items-center gap-3 py-3 text-left transition-opacity duration-150 active:opacity-60"
+                >
+                  <Avatar initials={p.initials} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{p.name}</span>
+                    <span className="block text-xs text-muted-foreground">{p.bank}</span>
+                  </span>
+                  <ChevronRight className="size-4 text-muted-foreground" />
+                </button>
+              </li>
+            ))}
+            {list.length === 0 && (
+              <li className="py-6 text-center text-sm text-muted-foreground">
+                No recipients found.
+              </li>
+            )}
+          </ul>
         </section>
       )}
     </div>
