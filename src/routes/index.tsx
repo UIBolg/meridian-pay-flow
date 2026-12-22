@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { GoldArrow, Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
-import { balance, cards, money, transactions, weekly } from "@/lib/mock-data";
+import { useAccount } from "@/lib/account";
+import { cards, money, weekly } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
+  const { balance, transactions } = useAccount();
   const [hidden, setHidden] = useState(false);
   const max = Math.max(...weekly.map((w) => w.amount));
 
@@ -140,7 +142,7 @@ function Dashboard() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{t.merchant}</p>
-                  <p className="text-xs text-muted-foreground">{t.category}</p>
+                  <p className="truncate text-xs text-muted-foreground">{t.category}</p>
                 </div>
                 <div className="text-right">
                   <p

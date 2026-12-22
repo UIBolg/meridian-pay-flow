@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, ChevronRight, Delete, Search } from "lucide-react";
 import { GoldArrow, Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
-import { allRecipients, balance, money, recentRecipients, type Person } from "@/lib/mock-data";
+import { sendMoney, useAccount } from "@/lib/account";
+import { allRecipients, money, recentRecipients, type Person } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/transfer")({
   head: () => ({
@@ -54,6 +55,7 @@ const chip =
   "rounded-full bg-white/10 px-4 py-2 text-xs font-semibold transition-colors duration-150 hover:bg-white/20 active:text-champagne";
 
 function TransferPage() {
+  const { balance } = useAccount();
   const [step, setStep] = useState(0);
   const [query, setQuery] = useState("");
   const [person, setPerson] = useState<Person | null>(null);
@@ -86,6 +88,12 @@ function TransferPage() {
   const select = (p: Person) => {
     setPerson(p);
     setStep(1);
+  };
+
+  const confirm = () => {
+    if (!person) return;
+    sendMoney(person, numeric, note);
+    setStep(3);
   };
 
   const tapKey = (key: string) => {
@@ -192,7 +200,9 @@ function TransferPage() {
                 style={{ width: `${Math.max(1, amount.length) + 0.2}ch` }}
                 inputMode="decimal"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+                onChange={(e) => {
+                  if (/^\d*\.?\d{0,2}$/.test(e.target.value)) setAmount(e.target.value);
+                }}
                 placeholder="0"
                 className={cn(
                   "min-w-0 max-w-[260px] bg-transparent font-extrabold tabular-nums tracking-tight outline-none placeholder:text-white/30",
@@ -273,7 +283,7 @@ function TransferPage() {
               placeholder="Add a note (optional)"
               className="mt-4 h-11 w-full rounded-full bg-white/10 px-5 text-base outline-none ring-champagne/60 transition-shadow duration-150 placeholder:text-white/60 focus:ring-1"
             />
-            <button onClick={() => setStep(3)} className="btn-gold group mt-4">
+            <button onClick={confirm} className="btn-gold group mt-4">
               Confirm transfer
               <GoldArrow />
             </button>

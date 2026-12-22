@@ -5,7 +5,8 @@ export type Txn = {
   amount: number;
   when: string;
   initials: string;
-  cardId: string;
+  /** Missing for account transfers, which don't use a card. */
+  cardId?: string;
 };
 
 export const transactions: Txn[] = [
