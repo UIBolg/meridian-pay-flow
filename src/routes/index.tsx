@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { GoldArrow, Panel } from "@/components/premium";
+import { ButtonArrow, Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
 import { useAccount } from "@/lib/account";
 import { cards, money, weekly } from "@/lib/mock-data";
@@ -64,9 +64,9 @@ function Dashboard() {
               <p className="mt-3 text-sm opacity-70">Business checking · •••• 4821</p>
             </div>
           </div>
-          <Link to="/transfer" className="btn-gold group mt-6">
+          <Link to="/transfer" className="btn-main group mt-6">
             Send money
-            <GoldArrow />
+            <ButtonArrow />
           </Link>
         </Panel>
 
@@ -85,7 +85,7 @@ function Dashboard() {
                   <span className="text-[11px] font-semibold uppercase tracking-wider opacity-70">
                     {card.label}
                   </span>
-                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-champagne">
+                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold">
                     {card.network}
                   </span>
                 </div>
@@ -116,7 +116,7 @@ function Dashboard() {
               <div key={w.day} className="group flex flex-1 flex-col items-center gap-2">
                 <div className="flex w-full flex-1 items-end">
                   <div
-                    className="w-full rounded-t-md bg-gold/60 transition-colors duration-200 group-hover:bg-gold"
+                    className="w-full rounded-t-md bg-accent/25 transition-colors duration-200 group-hover:bg-accent"
                     style={{ height: `${(w.amount / max) * 100}%` }}
                     title={money(w.amount)}
                   />
@@ -148,7 +148,7 @@ function Dashboard() {
                   <p
                     className={cn(
                       "text-sm font-bold tabular-nums",
-                      t.amount > 0 ? "text-success" : "text-foreground",
+                      t.amount > 0 ? "text-success" : "text-destructive",
                     )}
                   >
                     {t.amount > 0 ? "+" : "−"}

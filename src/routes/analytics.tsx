@@ -96,7 +96,7 @@ function AnalyticsPage() {
           </p>
         </section>
         <Panel className="col-span-2 p-5">
-          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-white/10 text-champagne">
+          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-white/10">
             <Wallet className="size-4" />
           </span>
           <p className="mt-4 text-xs font-semibold opacity-70">Net change</p>
@@ -115,7 +115,7 @@ function AnalyticsPage() {
               <span className="size-2 rounded-full bg-success" /> Income
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-gold" /> Spent
+              <span className="size-2 rounded-full bg-accent" /> Spent
             </span>
           </div>
         </div>
@@ -129,7 +129,7 @@ function AnalyticsPage() {
                   title={`${m.month} income: ${money(m.income)}`}
                 />
                 <div
-                  className="w-full rounded-t-md bg-gold/70 transition-all duration-200 group-hover:bg-gold"
+                  className="w-full rounded-t-md bg-accent/25 transition-all duration-200 group-hover:bg-accent"
                   style={{ height: `${(m.spent / max) * 100}%` }}
                   title={`${m.month} spent: ${money(m.spent)}`}
                 />

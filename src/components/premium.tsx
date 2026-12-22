@@ -17,10 +17,10 @@ export function Panel({ className, children }: { className?: string; children: R
   );
 }
 
-/** Arrow medallion on the right of a `btn-gold` button. */
-export function GoldArrow() {
+/** Arrow medallion on the right of a `btn-main` button. */
+export function ButtonArrow() {
   return (
-    <span className="grid size-10 place-items-center rounded-full bg-primary text-champagne transition-transform duration-200 group-hover:translate-x-0.5">
+    <span className="grid size-10 place-items-center rounded-full bg-white/15 transition-transform duration-200 group-hover:translate-x-0.5">
       <ArrowUpRight className="size-[18px]" />
     </span>
   );

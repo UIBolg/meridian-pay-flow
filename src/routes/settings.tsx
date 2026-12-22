@@ -84,7 +84,7 @@ function SettingsPage() {
 
       <Panel>
         <div className="flex items-center gap-4">
-          <span className="gradient-champagne grid size-16 shrink-0 place-items-center rounded-full text-lg font-bold text-primary">
+          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-accent text-lg font-bold text-accent-foreground">
             AM
           </span>
           <div className="min-w-0 flex-1">

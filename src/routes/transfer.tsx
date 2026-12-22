@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, ChevronRight, Delete, Search } from "lucide-react";
-import { GoldArrow, Panel } from "@/components/premium";
+import { ButtonArrow, Panel } from "@/components/premium";
 import { cn } from "@/lib/utils";
 import { sendMoney, useAccount } from "@/lib/account";
 import { allRecipients, money, recentRecipients, type Person } from "@/lib/mock-data";
@@ -32,7 +32,7 @@ function Avatar({ initials, large }: { initials: string; large?: boolean }) {
     <span
       className={cn(
         "grid shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent",
-        large ? "size-14 text-base ring-1 ring-gold/60" : "size-10 text-xs",
+        large ? "size-14 text-base ring-1 ring-accent/20" : "size-10 text-xs",
       )}
     >
       {initials}
@@ -133,7 +133,7 @@ function TransferPage() {
                 key={label}
                 className={cn(
                   "h-1 flex-1 rounded-full transition-colors duration-300",
-                  i <= step ? "bg-gold" : "bg-border",
+                  i <= step ? "bg-accent" : "bg-border",
                 )}
               />
             ))}
@@ -150,7 +150,7 @@ function TransferPage() {
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search recipients"
               placeholder="Search name or bank"
-              className="h-12 w-full rounded-full bg-card pl-11 pr-4 text-base shadow-card outline-none ring-gold transition-shadow duration-150 focus:ring-2"
+              className="h-12 w-full rounded-full bg-card pl-11 pr-4 text-base shadow-card outline-none ring-accent/40 transition-shadow duration-150 focus:ring-2"
             />
           </div>
 
@@ -210,7 +210,7 @@ function TransferPage() {
               <span className="font-bold">{person.name}</span>
             </p>
             <div className="mt-1 flex h-16 items-center justify-center">
-              <span className={cn("font-extrabold text-champagne", fontSize)}>$</span>
+              <span className={cn("font-extrabold opacity-60", fontSize)}>$</span>
               <input
                 autoFocus
                 aria-label="Amount"
@@ -229,7 +229,7 @@ function TransferPage() {
             </div>
             <p
               aria-live="polite"
-              className={cn("text-xs", overBalance ? "font-semibold text-champagne" : "opacity-70")}
+              className={cn("text-xs", overBalance ? "font-semibold" : "opacity-70")}
             >
               {overBalance ? "More than your balance of " : "Available: "}
               {money(balance)}
@@ -264,10 +264,10 @@ function TransferPage() {
           <button
             disabled={!(numeric > 0) || overBalance}
             onClick={() => setStep(2)}
-            className="btn-gold group mt-3"
+            className="btn-main group mt-3"
           >
             Continue
-            <GoldArrow />
+            <ButtonArrow />
           </button>
         </div>
       )}
@@ -295,11 +295,11 @@ function TransferPage() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Add a note (optional)"
-            className="mt-3 h-11 w-full rounded-full bg-card px-5 text-base shadow-card outline-none ring-gold transition-shadow duration-150 focus:ring-2"
+            className="mt-3 h-11 w-full rounded-full bg-card px-5 text-base shadow-card outline-none ring-accent/40 transition-shadow duration-150 focus:ring-2"
           />
-          <button onClick={confirm} className="btn-gold group mt-4">
+          <button onClick={confirm} className="btn-main group mt-4">
             Confirm transfer
-            <GoldArrow />
+            <ButtonArrow />
           </button>
         </div>
       )}
@@ -307,7 +307,7 @@ function TransferPage() {
       {step === 3 && person && (
         <div key="s3" className="animate-fade-up">
           <Panel className="py-8 text-center">
-            <span className="gradient-champagne animate-pop mx-auto grid size-16 place-items-center rounded-full text-primary shadow-champagne">
+            <span className="animate-pop mx-auto grid size-16 place-items-center rounded-full bg-success text-success-foreground">
               <Check className="size-7" strokeWidth={2.5} />
             </span>
             <h1 className="mt-5 text-xl font-extrabold">Transfer sent</h1>
@@ -321,9 +321,9 @@ function TransferPage() {
             <DetailRow label="Arrives">{arrival}</DetailRow>
             {note && <DetailRow label="Note">{note}</DetailRow>}
           </dl>
-          <Link to="/" className="btn-gold group mt-5">
+          <Link to="/" className="btn-main group mt-5">
             Done
-            <GoldArrow />
+            <ButtonArrow />
           </Link>
           <button
             onClick={reset}
