@@ -32,7 +32,9 @@ function Avatar({ initials, large }: { initials: string; large?: boolean }) {
     <span
       className={cn(
         "grid shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent",
-        large ? "size-14 text-base ring-1 ring-accent/20" : "size-10 text-xs",
+        large
+          ? "size-12 text-sm min-[360px]:size-14 min-[360px]:text-base ring-1 ring-accent/20"
+          : "size-10 text-xs",
       )}
     >
       {initials}
@@ -157,12 +159,12 @@ function TransferPage() {
           {!search && (
             <section className="mt-6">
               <h2 className="text-sm font-bold">Recent</h2>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {recentRecipients.slice(0, 4).map((p) => (
+              <div className="mt-3 flex justify-between">
+                {recentRecipients.slice(0, 5).map((p) => (
                   <button
                     key={p.id}
                     onClick={() => select(p)}
-                    className="flex min-w-0 flex-col items-center gap-2 transition-transform duration-150 active:scale-95"
+                    className="flex w-12 flex-col items-center gap-2 transition-transform min-[360px]:w-14 duration-150 active:scale-95"
                   >
                     <Avatar initials={p.initials} large />
                     <span className="w-full truncate text-center text-xs font-semibold">
