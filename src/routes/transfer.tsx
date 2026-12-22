@@ -25,16 +25,14 @@ export const Route = createFileRoute("/transfer")({
   component: TransferPage,
 });
 
-const steps = ["Recipient", "Amount", "Review"];
+const steps = ["Send money to", "Enter amount", "Review and send"];
 
-function Avatar({ initials, gold }: { initials: string; gold?: boolean }) {
+function Avatar({ initials, large }: { initials: string; large?: boolean }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full font-bold",
-        gold
-          ? "size-14 bg-white/5 text-base text-champagne ring-1 ring-champagne/50"
-          : "size-10 bg-accent-soft text-xs text-accent",
+        "grid shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent",
+        large ? "size-14 text-base ring-1 ring-gold/60" : "size-10 text-xs",
       )}
     >
       {initials}
@@ -45,14 +43,14 @@ function Avatar({ initials, gold }: { initials: string; gold?: boolean }) {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-6 py-2.5">
-      <dt className="shrink-0 opacity-70">{label}</dt>
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
       <dd className="truncate font-semibold">{children}</dd>
     </div>
   );
 }
 
 const chip =
-  "rounded-full bg-white/10 px-4 py-2 text-xs font-semibold transition-colors duration-150 hover:bg-white/20 active:text-champagne";
+  "rounded-full bg-card px-4 py-2 text-xs font-semibold shadow-card transition-colors duration-150 hover:bg-accent-soft active:bg-accent-soft";
 
 function TransferPage() {
   const { balance } = useAccount();
@@ -62,12 +60,13 @@ function TransferPage() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
 
+  const search = query.trim().toLowerCase();
   const list = useMemo(
     () =>
-      allRecipients.filter((p) =>
-        (p.name + p.bank).toLowerCase().includes(query.trim().toLowerCase()),
-      ),
-    [query],
+      allRecipients
+        .filter((p) => (p.name + p.bank).toLowerCase().includes(search))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [search],
   );
 
   const numeric = Number(amount || 0);
@@ -110,89 +109,107 @@ function TransferPage() {
   const overBalance = numeric > balance;
 
   return (
-    <div className="space-y-5" data-focus-flow={step > 0 || undefined}>
-      <Panel className="p-5">
-        {step < 3 && (
-          <>
-            <div className="flex h-9 items-center gap-3">
-              {step > 0 && (
-                <button
-                  onClick={() => setStep(step - 1)}
-                  aria-label="Back"
-                  className="grid size-9 place-items-center rounded-full bg-white/10 transition-colors duration-150 hover:bg-white/20"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
-              )}
-              <h1 className="flex-1 text-xl font-extrabold">Send money</h1>
-              <span className="text-xs font-semibold opacity-70">{steps[step]}</span>
-            </div>
-            <div
-              role="progressbar"
-              aria-label={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
-              aria-valuemin={1}
-              aria-valuemax={steps.length}
-              aria-valuenow={step + 1}
-              className="mt-4 flex gap-1.5"
-            >
-              {steps.map((label, i) => (
-                <span
-                  key={label}
-                  className={cn(
-                    "h-0.5 flex-1 rounded-full transition-colors duration-300",
-                    i <= step ? "bg-champagne" : "bg-white/15",
-                  )}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 0 && (
-          <div key="s0" className="animate-fade-up">
-            <p className="mt-6 text-sm opacity-70">Available to send</p>
-            <p className="mt-1 text-4xl font-extrabold tabular-nums tracking-tight">
-              {money(balance)}
-            </p>
-
-            <div className="relative mt-6">
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 opacity-60" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search recipients"
-                placeholder="Search name or bank"
-                className="h-12 w-full rounded-full bg-white/10 pl-11 pr-4 text-base outline-none ring-champagne/60 transition-shadow duration-150 placeholder:text-white/60 focus:ring-1"
-              />
-            </div>
-
-            <h2 className="mt-6 text-sm font-bold">Recent</h2>
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {recentRecipients.slice(0, 4).map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => select(p)}
-                  className="flex min-w-0 flex-col items-center gap-2 transition-transform duration-150 active:scale-95"
-                >
-                  <Avatar initials={p.initials} gold />
-                  <span className="w-full truncate text-center text-xs font-semibold">
-                    {p.name.split(" ")[0]}
-                  </span>
-                </button>
-              ))}
-            </div>
+    <div data-focus-flow={step > 0 || undefined}>
+      {step < 3 && (
+        <header className="mb-4">
+          <div className="flex h-9 items-center gap-3">
+            {step > 0 && (
+              <button
+                onClick={() => setStep(step - 1)}
+                aria-label="Back"
+                className="grid size-9 place-items-center rounded-full bg-card shadow-card transition-colors duration-150 hover:bg-accent-soft"
+              >
+                <ArrowLeft className="size-4" />
+              </button>
+            )}
+            <h1 className="flex-1 text-xl font-extrabold">{steps[step]}</h1>
+            <span className="text-xs text-muted-foreground">
+              Step {step + 1} of {steps.length}
+            </span>
           </div>
-        )}
+          <div aria-hidden="true" className="mt-3 flex gap-1.5">
+            {steps.map((label, i) => (
+              <span
+                key={label}
+                className={cn(
+                  "h-1 flex-1 rounded-full transition-colors duration-300",
+                  i <= step ? "bg-gold" : "bg-border",
+                )}
+              />
+            ))}
+          </div>
+        </header>
+      )}
 
-        {step === 1 && person && (
-          <div key="s1" className="animate-fade-up">
-            <p className="mt-5 truncate text-center text-sm">
+      {step === 0 && (
+        <div key="s0" className="animate-fade-up">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search recipients"
+              placeholder="Search name or bank"
+              className="h-12 w-full rounded-full bg-card pl-11 pr-4 text-base shadow-card outline-none ring-gold transition-shadow duration-150 focus:ring-2"
+            />
+          </div>
+
+          {!search && (
+            <section className="mt-6">
+              <h2 className="text-sm font-bold">Recent</h2>
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {recentRecipients.slice(0, 4).map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => select(p)}
+                    className="flex min-w-0 flex-col items-center gap-2 transition-transform duration-150 active:scale-95"
+                  >
+                    <Avatar initials={p.initials} large />
+                    <span className="w-full truncate text-center text-xs font-semibold">
+                      {p.name.split(" ")[0]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="mt-6">
+            <h2 className="text-sm font-bold">{search ? "Results" : "All recipients"}</h2>
+            <ul className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+              {list.map((p) => (
+                <li key={p.id}>
+                  <button
+                    onClick={() => select(p)}
+                    className="flex w-full items-center gap-3 py-3 text-left transition-opacity duration-150 active:opacity-60"
+                  >
+                    <Avatar initials={p.initials} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{p.name}</span>
+                      <span className="block text-xs text-muted-foreground">{p.bank}</span>
+                    </span>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </button>
+                </li>
+              ))}
+              {list.length === 0 && (
+                <li className="py-6 text-center text-sm text-muted-foreground">
+                  No recipients found.
+                </li>
+              )}
+            </ul>
+          </section>
+        </div>
+      )}
+
+      {step === 1 && person && (
+        <div key="s1" className="animate-fade-up">
+          <Panel className="p-4 text-center">
+            <p className="truncate text-sm">
               <span className="opacity-70">To </span>
               <span className="font-bold">{person.name}</span>
-              <span className="opacity-70"> · {person.bank}</span>
             </p>
-
-            <div className="mt-2 flex h-16 items-center justify-center">
+            <div className="mt-1 flex h-16 items-center justify-center">
               <span className={cn("font-extrabold text-champagne", fontSize)}>$</span>
               <input
                 autoFocus
@@ -212,139 +229,109 @@ function TransferPage() {
             </div>
             <p
               aria-live="polite"
-              className={cn(
-                "mt-1 text-center text-xs",
-                overBalance ? "font-semibold text-champagne" : "opacity-70",
-              )}
+              className={cn("text-xs", overBalance ? "font-semibold text-champagne" : "opacity-70")}
             >
               {overBalance ? "More than your balance of " : "Available: "}
               {money(balance)}
             </p>
+          </Panel>
 
-            <div className="mt-4 flex justify-center gap-2">
-              {[50, 100, 250].map((v) => (
-                <button key={v} onClick={() => setAmount(String(v))} className={chip}>
-                  ${v}
-                </button>
-              ))}
-              <button onClick={() => setAmount(balance.toFixed(2))} className={chip}>
-                Max
+          <div className="mt-4 flex justify-center gap-2">
+            {[50, 100, 250].map((v) => (
+              <button key={v} onClick={() => setAmount(String(v))} className={chip}>
+                ${v}
               </button>
-            </div>
-
-            <div className="mx-auto mt-4 grid max-w-[300px] grid-cols-3 gap-1">
-              {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => tapKey(k)}
-                  aria-label={k === "back" ? "Delete last digit" : `Enter ${k}`}
-                  className="flex h-11 items-center justify-center rounded-full text-xl font-semibold transition-colors duration-100 hover:bg-white/5 active:bg-white/15 active:text-champagne"
-                >
-                  {k === "back" ? <Delete className="size-5" /> : k}
-                </button>
-              ))}
-            </div>
-            <button
-              disabled={!(numeric > 0) || overBalance}
-              onClick={() => setStep(2)}
-              className="btn-gold group mt-4"
-            >
-              Continue
-              <GoldArrow />
+            ))}
+            <button onClick={() => setAmount(balance.toFixed(2))} className={chip}>
+              Max
             </button>
           </div>
-        )}
 
-        {step === 2 && person && (
-          <div key="s2" className="animate-fade-up">
-            <div className="mt-4 flex flex-col items-center text-center">
-              <Avatar initials={person.initials} gold />
-              <p className="mt-3 text-sm opacity-70">You're sending</p>
-              <p className="mt-1 text-4xl font-extrabold tabular-nums tracking-tight">
-                {money(numeric)}
-              </p>
-              <p className="mt-2 text-sm">
-                <span className="opacity-70">to </span>
-                <span className="font-bold">{person.name}</span>
-              </p>
-              <p className="mt-0.5 text-xs opacity-70">{person.bank}</p>
-            </div>
-            <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm">
-              <DetailRow label="From">Checking •••• 4821</DetailRow>
-              <DetailRow label="Arrives">{arrival}</DetailRow>
-              <DetailRow label="Fee">No fee</DetailRow>
-            </dl>
-
-            <input
-              aria-label="Note (optional)"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Add a note (optional)"
-              className="mt-4 h-11 w-full rounded-full bg-white/10 px-5 text-base outline-none ring-champagne/60 transition-shadow duration-150 placeholder:text-white/60 focus:ring-1"
-            />
-            <button onClick={confirm} className="btn-gold group mt-4">
-              Confirm transfer
-              <GoldArrow />
-            </button>
+          <div className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-1">
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => tapKey(k)}
+                aria-label={k === "back" ? "Delete last digit" : `Enter ${k}`}
+                className="flex h-11 items-center justify-center rounded-full text-xl font-semibold transition-colors duration-100 active:bg-accent-soft"
+              >
+                {k === "back" ? <Delete className="size-5" /> : k}
+              </button>
+            ))}
           </div>
-        )}
 
-        {step === 3 && person && (
-          <div key="s3" className="animate-fade-up pt-8 text-center">
-            <span className="gradient-champagne animate-pop mx-auto grid size-20 place-items-center rounded-full text-primary shadow-champagne">
-              <Check className="size-9" strokeWidth={2.5} />
+          <button
+            disabled={!(numeric > 0) || overBalance}
+            onClick={() => setStep(2)}
+            className="btn-gold group mt-3"
+          >
+            Continue
+            <GoldArrow />
+          </button>
+        </div>
+      )}
+
+      {step === 2 && person && (
+        <div key="s2" className="animate-fade-up">
+          <Panel className="p-5 text-center">
+            <p className="text-sm opacity-70">You're sending</p>
+            <p className="mt-1 text-4xl font-extrabold tabular-nums tracking-tight">
+              {money(numeric)}
+            </p>
+            <p className="mt-2 text-sm">
+              <span className="opacity-70">to </span>
+              <span className="font-bold">{person.name}</span>
+            </p>
+          </Panel>
+          <dl className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 text-sm shadow-card">
+            <DetailRow label="To account">{person.bank}</DetailRow>
+            <DetailRow label="From">Checking •••• 4821</DetailRow>
+            <DetailRow label="Arrives">{arrival}</DetailRow>
+            <DetailRow label="Fee">No fee</DetailRow>
+          </dl>
+          <input
+            aria-label="Note (optional)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Add a note (optional)"
+            className="mt-3 h-11 w-full rounded-full bg-card px-5 text-base shadow-card outline-none ring-gold transition-shadow duration-150 focus:ring-2"
+          />
+          <button onClick={confirm} className="btn-gold group mt-4">
+            Confirm transfer
+            <GoldArrow />
+          </button>
+        </div>
+      )}
+
+      {step === 3 && person && (
+        <div key="s3" className="animate-fade-up">
+          <Panel className="py-8 text-center">
+            <span className="gradient-champagne animate-pop mx-auto grid size-16 place-items-center rounded-full text-primary shadow-champagne">
+              <Check className="size-7" strokeWidth={2.5} />
             </span>
-            <h1 className="mt-6 text-xl font-extrabold">Transfer sent</h1>
-            <p className="mt-3 text-4xl font-extrabold tabular-nums tracking-tight">
+            <h1 className="mt-5 text-xl font-extrabold">Transfer sent</h1>
+            <p className="mt-2 text-4xl font-extrabold tabular-nums tracking-tight">
               {money(numeric)}
             </p>
             <p className="mt-2 text-sm opacity-70">is on its way to {person.name}</p>
-            <dl className="mt-8 divide-y divide-white/10 border-y border-white/10 text-sm">
-              <DetailRow label="To account">{person.bank}</DetailRow>
-              <DetailRow label="Arrives">{arrival}</DetailRow>
-              {note && <DetailRow label="Note">{note}</DetailRow>}
-            </dl>
-            <Link to="/" className="btn-gold group mt-6">
-              Done
-              <GoldArrow />
-            </Link>
-            <button
-              onClick={reset}
-              className="mt-2 h-12 w-full rounded-full text-sm font-bold transition-colors duration-150 hover:bg-white/10"
-            >
-              Send another
-            </button>
-          </div>
-        )}
-      </Panel>
-
-      {step === 0 && (
-        <section className="animate-fade-up rounded-2xl bg-card p-5 shadow-card">
-          <h2 className="text-sm font-bold">All recipients</h2>
-          <ul className="mt-1 divide-y divide-border">
-            {list.map((p) => (
-              <li key={p.id}>
-                <button
-                  onClick={() => select(p)}
-                  className="flex w-full items-center gap-3 py-3 text-left transition-opacity duration-150 active:opacity-60"
-                >
-                  <Avatar initials={p.initials} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{p.name}</span>
-                    <span className="block text-xs text-muted-foreground">{p.bank}</span>
-                  </span>
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </button>
-              </li>
-            ))}
-            {list.length === 0 && (
-              <li className="py-6 text-center text-sm text-muted-foreground">
-                No recipients found.
-              </li>
-            )}
-          </ul>
-        </section>
+          </Panel>
+          <dl className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 text-sm shadow-card">
+            <DetailRow label="To account">{person.bank}</DetailRow>
+            <DetailRow label="Arrives">{arrival}</DetailRow>
+            {note && <DetailRow label="Note">{note}</DetailRow>}
+          </dl>
+          <Link to="/" className="btn-gold group mt-5">
+            Done
+            <GoldArrow />
+          </Link>
+          <button
+            onClick={reset}
+            className="mt-1 h-12 w-full rounded-full text-sm font-bold transition-colors duration-150 hover:bg-card"
+          >
+            Send another
+          </button>
+        </div>
       )}
     </div>
   );
