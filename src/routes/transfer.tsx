@@ -247,7 +247,7 @@ function TransferPage() {
               <span className="text-primary-muted">{t("To")} </span>
               <span className="font-bold">{t(person.name)}</span>
             </p>
-            <div className="mt-1 flex h-16 items-baseline justify-center gap-2 pt-1 rtl:flex-row-reverse">
+            <div className="mt-1 flex h-16 items-baseline justify-center gap-2 rtl:flex-row-reverse">
               <span className="text-2xl font-bold text-primary-muted">{currency()}</span>
               <input
                 autoFocus
@@ -262,7 +262,7 @@ function TransferPage() {
                 }}
                 placeholder="0"
                 className={cn(
-                  "min-w-0 max-w-[260px] bg-transparent font-bold tabular-nums tracking-tight outline-none placeholder:text-primary-muted",
+                  "h-16 min-w-0 max-w-[260px] bg-transparent p-0 font-bold tabular-nums tracking-tight outline-none placeholder:text-primary-muted",
                   fontSize,
                 )}
               />
