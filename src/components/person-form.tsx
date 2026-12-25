@@ -44,7 +44,8 @@ export function PersonForm({
   const save = () => {
     setTried(true);
     if (errors.name || errors.bank || errors.number) return;
-    onSaved(savePerson(
+    onSaved(
+      savePerson(
         {
           // Text that was not edited keeps its original, so it still follows the language.
           name: person && name.trim() === t(person.name) ? person.name : name.trim(),
@@ -52,7 +53,8 @@ export function PersonForm({
           last4,
         },
         person?.id,
-      ));
+      ),
+    );
   };
 
   return (
