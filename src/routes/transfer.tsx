@@ -42,8 +42,7 @@ export const Route = createFileRoute("/transfer")({
 
 const steps = ["Send money to", "Enter amount", "Review and send"];
 
-const chip =
-  "press h-11 rounded-full bg-card px-4 text-sm font-semibold shadow-card active:bg-accent-soft";
+const quickAmounts = [20, 50, 100];
 
 function TransferPage() {
   const { balance, people, recent } = useAccount();
@@ -131,7 +130,7 @@ function TransferPage() {
     );
 
   return (
-    <div data-focus-flow={step > 0 || undefined}>
+    <div data-focus-flow={step > 0 || undefined} className="flex min-h-full flex-col">
       {step < 3 && (
         <header className="mb-4">
           <BackTitle
@@ -241,14 +240,27 @@ function TransferPage() {
       )}
 
       {step === 1 && person && (
-        <div key="s1">
-          <Panel className="p-4 text-center">
-            <p className="truncate text-sm">
-              <span className="text-primary-muted">{t("To")} </span>
-              <span className="font-bold">{t(person.name)}</span>
+        // Fills the phone: the figure and the keys grow with the screen, and Continue stays by the thumb.
+        <div
+          key="s1"
+          className="flex flex-1 flex-col justify-between gap-[clamp(0.5rem,1.6dvh,1rem)] [@media(max-height:600px)]:-mb-4"
+        >
+          <div className="flex items-center gap-3">
+            <Initials name={person.name} />
+            <p className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-bold">
+                <span className="font-normal text-muted-foreground">{t("To")} </span>
+                {t(person.name)}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {accountOf(person)}
+              </span>
             </p>
-            <div className="mt-1 flex h-16 items-baseline justify-center gap-2 rtl:flex-row-reverse">
-              <span className="text-2xl font-bold text-primary-muted">{currency()}</span>
+          </div>
+
+          <Panel className="flex max-h-64 flex-1 flex-col items-center justify-center gap-[clamp(0rem,1dvh,0.75rem)] rounded-3xl px-4 py-1 text-center">
+            <div className="flex h-16 items-baseline justify-center gap-2 rtl:flex-row-reverse">
+              <span className="text-2xl font-semibold text-primary-muted">{currency()}</span>
               <input
                 autoFocus
                 aria-label={t("Amount")}
@@ -269,7 +281,12 @@ function TransferPage() {
             </div>
             <p
               aria-live="polite"
-              className={cn("text-xs", overBalance ? "font-semibold" : "text-primary-muted")}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs tabular-nums",
+                overBalance
+                  ? "bg-destructive-soft font-semibold text-destructive"
+                  : "bg-primary-soft text-primary-foreground",
+              )}
             >
               {t(overBalance ? "More than your balance of {amount}" : "Available: {amount}", {
                 amount: money(balance),
@@ -277,28 +294,33 @@ function TransferPage() {
             </p>
           </Panel>
 
-          <div className="mt-4 flex justify-center gap-2">
-            {[20, 50, 100].map((v) => (
-              <button
-                key={v}
-                aria-label={money(v)}
-                onClick={() => setAmount(String(v))}
-                className={chip}
-              >
-                {v}
-              </button>
-            ))}
-            <button onClick={() => setAmount(balance.toFixed(3))} className={chip}>
-              {t("Max")}
-            </button>
+          <div className="grid grid-cols-4 gap-2">
+            {[...quickAmounts, balance].map((v, i) => {
+              const max = i === quickAmounts.length;
+              const picked = amount !== "" && numeric === v;
+              return (
+                <button
+                  key={max ? "max" : v}
+                  aria-label={max ? undefined : money(v)}
+                  aria-pressed={picked}
+                  onClick={() => setAmount(max ? balance.toFixed(3) : String(v))}
+                  className={cn(
+                    "press h-11 rounded-full text-sm font-bold tabular-nums",
+                    picked ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent",
+                  )}
+                >
+                  {max ? t("Max") : v}
+                </button>
+              );
+            })}
           </div>
 
-          <Keypad onKey={tapKey} />
+          <Keypad onKey={tapKey} className="max-h-80 flex-[1.4] auto-rows-[minmax(2.75rem,1fr)]" />
 
           <button
             disabled={!(numeric > 0) || overBalance}
             onClick={() => setStep(2)}
-            className="btn-main group mt-3"
+            className="btn-main group shrink-0"
           >
             {t("Continue")}
             <ButtonArrow />

@@ -323,9 +323,18 @@ export function Choices<T extends string>({
   );
 }
 
-export function Keypad({ onKey, dot = true }: { onKey: (key: string) => void; dot?: boolean }) {
+/** Number keys. The PIN and the amount screens share them. */
+export function Keypad({
+  onKey,
+  dot = true,
+  className,
+}: {
+  onKey: (key: string) => void;
+  dot?: boolean;
+  className?: string;
+}) {
   return (
-    <div dir="ltr" className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-1">
+    <div dir="ltr" className={cn("grid auto-rows-[3.5rem] grid-cols-3 gap-x-2 gap-y-1", className)}>
       {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) =>
         k === "." && !dot ? (
           <span key={k} />
@@ -338,7 +347,10 @@ export function Keypad({ onKey, dot = true }: { onKey: (key: string) => void; do
               onKey(k);
             }}
             aria-label={k === "back" ? t("Delete last digit") : t("Enter {n}", { n: k })}
-            className="flex h-11 items-center justify-center rounded-full text-xl font-semibold press active:bg-accent-soft"
+            className={cn(
+              "press flex items-center justify-center rounded-2xl text-2xl font-semibold active:bg-accent-soft",
+              /\d/.test(k) && "bg-card shadow-card",
+            )}
           >
             {k === "back" ? <DeleteIcon className="size-6" /> : k}
           </button>
