@@ -9,6 +9,7 @@ screen() {
 
 expect() {
   for _ in $(seq 1 20); do
+    if screen | grep -q "isn&apos;t responding\|isn't responding"; then tap "Wait"; fi
     if screen | grep -q "$1"; then
       echo "ok: $1"
       return
@@ -27,6 +28,9 @@ tap() {
   read -r x1 y1 x2 y2 <<<"$spot"
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
+
+# A slow emulator can show "Pixel Launcher isn't responding" on top of the app.
+adb shell settings put global hide_error_dialogs 1
 
 adb install -r Wared.apk
 adb shell am start -W -n com.wared.app/.MainActivity
