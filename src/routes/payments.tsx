@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShareIcon } from "@/components/icons";
+import { DownloadIcon, ShareIcon } from "@/components/icons";
 import {
   BackTitle,
   BigMoney,
@@ -16,7 +16,7 @@ import { accountOf, matches, useAccount } from "@/lib/account";
 import { amountOnly, dayLabel, t } from "@/lib/i18n";
 import type { Txn } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
-import { shareReceipt } from "@/lib/share";
+import { downloadPayments, shareReceipt } from "@/lib/share";
 
 export const Route = createFileRoute("/payments")({
   validateSearch: (search: Record<string, unknown>): { id?: string | undefined } =>
@@ -61,7 +61,19 @@ function PaymentsPage() {
 
   return (
     <div>
-      <BackTitle title={t("Payments")} onBack={back} />
+      <BackTitle
+        title={t("Payments")}
+        onBack={back}
+        aside={
+          <button
+            onClick={() => void downloadPayments(list)}
+            disabled={list.length === 0}
+            className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground disabled:bg-border disabled:text-muted-foreground"
+          >
+            <DownloadIcon /> {t("Download")}
+          </button>
+        }
+      />
       <div className="mt-4 space-y-3">
         <SearchField
           value={query}
@@ -105,6 +117,7 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
       <Details>
         <DetailRow label={t("Date")}>{dayLabel(txn.day)}</DetailRow>
         <DetailRow label={t("Type")}>{txnType(txn)}</DetailRow>
+        {incoming && <DetailRow label={t("Paid with")}>{t("CliQ")}</DetailRow>}
         {card && <DetailRow label={t("Card")}>{`${t(card.label)} •••• ${card.last4}`}</DetailRow>}
         {txn.bank && txn.last4 && (
           <DetailRow label={t(incoming ? "From account" : "To account")}>

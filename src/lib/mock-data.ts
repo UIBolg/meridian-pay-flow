@@ -3,6 +3,8 @@ import { dayKey } from "@/lib/i18n";
 /** The account holder in the sample data. */
 export const owner = { name: "Rana Haddad", firstName: "Rana", email: "rana@studiorana.jo" };
 export const ownAccount = "•••• 4821";
+/** The short name clients type in their bank app to pay with CliQ. */
+export const cliqName = "RANASTUDIO";
 
 export type Txn = {
   id: string;
@@ -93,6 +95,8 @@ export type Invoice = {
   amount: number;
   /** Like "2026-12-25". */
   due: string;
+  /** Shared with the client. */
+  sent?: boolean;
   /** The payment that settled it. Missing until it is paid. */
   txnId?: string;
 };
@@ -105,6 +109,7 @@ export const sampleInvoices = (): Invoice[] => [
     work: "Social media kit",
     amount: 280,
     due: dayKey(14),
+    sent: true,
   },
   {
     id: "i1042",
@@ -113,6 +118,7 @@ export const sampleInvoices = (): Invoice[] => [
     work: "Website design, first half",
     amount: 450,
     due: dayKey(7),
+    sent: true,
   },
   {
     id: "i1041",
@@ -121,6 +127,7 @@ export const sampleInvoices = (): Invoice[] => [
     work: "Logo and brand guide",
     amount: 550,
     due: dayKey(-6),
+    sent: true,
   },
   {
     id: "i1040",
@@ -129,6 +136,7 @@ export const sampleInvoices = (): Invoice[] => [
     work: "Landing page",
     amount: 620,
     due: dayKey(1),
+    sent: true,
     txnId: "t7",
   },
 ];

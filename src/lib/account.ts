@@ -173,20 +173,32 @@ export function removeInvoice(id: string) {
   return () => update({ invoices });
 }
 
-/** The client's transfer arrives and settles the invoice. */
-export function receivePayment(invoice: Invoice) {
-  const client = account.people.find((p) => p.name === invoice.client);
+export const markSent = (id: string) =>
+  update({ invoices: account.invoices.map((i) => (i.id === id ? { ...i, sent: true } : i)) });
+
+/**
+ * A CliQ transfer arrives. When its note is the number of an unpaid invoice and the amount is
+ * the same, it settles that invoice. Any other transfer is only added to the payments.
+ */
+export function receiveCliq(from: string, amount: number, note: string) {
+  const invoice = account.invoices.find(
+    (i) => !i.txnId && String(i.number) === note.trim() && toFils(i.amount) === toFils(amount),
+  );
+  const sender = account.people.find((p) => p.name === from);
   const txn = addTxn({
-    merchant: invoice.client,
-    category: "Invoice",
-    amount: invoice.amount,
-    bank: client?.bank,
-    last4: client?.last4,
-    invoiceNumber: invoice.number,
+    merchant: from,
+    category: invoice ? "Invoice" : "CliQ transfer",
+    amount,
+    bank: sender?.bank,
+    last4: sender?.last4,
+    ...(invoice ? { invoiceNumber: invoice.number } : { note: note.trim() || undefined }),
   });
-  update({
-    invoices: account.invoices.map((i) => (i.id === invoice.id ? { ...i, txnId: txn.id } : i)),
-  });
+  if (invoice)
+    update({
+      invoices: account.invoices.map((i) =>
+        i.id === invoice.id ? { ...i, sent: true, txnId: txn.id } : i,
+      ),
+    });
 }
 
 export function statusOf(invoice: Invoice) {

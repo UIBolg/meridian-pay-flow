@@ -98,6 +98,7 @@ export const InvoiceIcon = icon(
   <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17ZM9.5 8.5h5M9.5 12.5h5" />,
 );
 export const ShareIcon = icon(<path d="M12 14.5V3.5M8 7l4-3.5L16 7M7 11H5.5v9.5h13V11H17" />);
+export const DownloadIcon = icon(<path d="M12 3.5v11M8 11l4 3.5 4-3.5M5 16.5v4h14v-4" />);
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

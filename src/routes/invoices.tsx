@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ChevronIcon, PlusIcon, ShareIcon } from "@/components/icons";
+import { CheckIcon, ChevronIcon, EyeIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
   BackTitle,
   BigMoney,
@@ -18,14 +18,15 @@ import { PersonForm } from "@/components/person-form";
 import {
   accountOf,
   createInvoice,
+  markSent,
   owed,
-  receivePayment,
+  receiveCliq,
   removeInvoice,
   statusOf,
   useAccount,
 } from "@/lib/account";
 import { dayKey, dayLabel, money, t, westernDigits } from "@/lib/i18n";
-import { ownAccount, type Invoice, type Person } from "@/lib/mock-data";
+import { cliqName, ownAccount, owner, type Invoice, type Person } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { shareInvoice } from "@/lib/share";
 import { cn } from "@/lib/utils";
@@ -132,10 +133,57 @@ function InvoicesPage() {
   );
 }
 
+function Progress({
+  steps,
+}: {
+  steps: { label: string; detail?: string | undefined; done: boolean }[];
+}) {
+  return (
+    <ol className="mt-3 rounded-2xl bg-card px-5 py-4 shadow-card">
+      {steps.map((step, i) => (
+        <li key={step.label} className="relative flex gap-3 pb-4 last:pb-0">
+          {i < steps.length - 1 && (
+            <span
+              className={cn(
+                "absolute start-[11px] top-7 bottom-1 w-0.5 rounded-full",
+                steps[i + 1]?.done ? "bg-success" : "bg-border",
+              )}
+            />
+          )}
+          <span
+            className={cn(
+              "grid size-6 shrink-0 place-items-center rounded-full",
+              step.done ? "bg-success text-success-foreground" : "border-2 border-control",
+            )}
+          >
+            {step.done && <CheckIcon className="size-4" />}
+          </span>
+          <span className="min-w-0 text-sm">
+            <span className={cn("block font-semibold", !step.done && "text-muted-foreground")}>
+              {step.label}
+              <span className="sr-only">: {t(step.done ? "done" : "not yet")}</span>
+            </span>
+            {step.detail && (
+              <span className="block text-xs text-muted-foreground">{step.detail}</span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => void }) {
+  const [asClient, setAsClient] = useState(false);
   const status = statusOf(invoice);
   const paid = status === "paid";
   useBackButton(onBack, true);
+
+  useEffect(() => {
+    document.getElementById("app-scroll")?.scrollTo(0, 0);
+  }, [asClient]);
+
+  if (asClient) return <ClientView invoice={invoice} onClose={() => setAsClient(false)} />;
 
   return (
     <div data-focus-flow>
@@ -144,18 +192,11 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
         onBack={onBack}
         aside={<Status status={status} />}
       />
-      <Panel className="mt-4 py-7 text-center">
+      <Panel className="mt-4 py-6 text-center">
         <p className="text-sm text-primary-muted">{t(paid ? "Paid by" : "Waiting for")}</p>
         <p className="mt-1 truncate text-base font-bold">{t(invoice.client)}</p>
-        <BigMoney value={invoice.amount} className="mt-3" />
+        <BigMoney value={invoice.amount} className="mt-2" />
       </Panel>
-      <Details>
-        <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
-        <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
-        <DetailRow
-          label={t(paid ? "Paid into" : "Pays into")}
-        >{`${t("Business account")} ${ownAccount}`}</DetailRow>
-      </Details>
 
       {paid ? (
         <Link
@@ -164,27 +205,51 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
           className="press mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 text-sm"
         >
           <span className="flex-1">
-            <span className="block font-semibold">{t("Matched to a transfer")}</span>
+            <span className="block font-semibold">{t("Matched to a CliQ transfer")}</span>
             <span className="block text-xs">{t("Tap to see the payment")}</span>
           </span>
           <ChevronIcon className="size-4" />
         </Link>
       ) : (
+        <button
+          onClick={() =>
+            void shareInvoice(invoice).then((shared) => shared && markSent(invoice.id))
+          }
+          className="btn-main group mt-3"
+        >
+          {t(status === "late" ? "Send a reminder" : "Send to client")}
+          <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
+            <ShareIcon />
+          </span>
+        </button>
+      )}
+
+      <Progress
+        steps={[
+          { label: t("Created"), done: true },
+          { label: t("Registered with JoFotara"), detail: t("Your tax invoice"), done: true },
+          { label: t("Sent to the client"), done: !!invoice.sent },
+          {
+            label: t("Paid with CliQ"),
+            detail: paid ? undefined : t("The app marks it as paid for you"),
+            done: paid,
+          },
+        ]}
+      />
+      <Details>
+        <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
+        <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
+        {paid ? (
+          <DetailRow label={t("Paid into")}>{`${t("Business account")} ${ownAccount}`}</DetailRow>
+        ) : (
+          <DetailRow label={t("Your CliQ name")}>{cliqName}</DetailRow>
+        )}
+      </Details>
+
+      {!paid && (
         <>
-          <button onClick={() => void shareInvoice(invoice)} className="btn-main group mt-5">
-            {t(status === "late" ? "Send a reminder" : "Send to client")}
-            <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
-              <ShareIcon />
-            </span>
-          </button>
-          <button
-            onClick={() => {
-              receivePayment(invoice);
-              successFeedback();
-            }}
-            className="btn-quiet mt-3"
-          >
-            {t("Demo: the client pays now")}
+          <button onClick={() => setAsClient(true)} className="btn-quiet mt-5">
+            <EyeIcon /> {t("See what the client sees")}
           </button>
           <button
             onClick={() => {
@@ -200,6 +265,49 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
           </button>
         </>
       )}
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        {t("Demo: CliQ and JoFotara aren't connected yet.")}
+      </p>
+    </div>
+  );
+}
+
+/** The page a client opens from the invoice. Paying here sends a CliQ transfer to this account. */
+function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
+  useBackButton(onClose, true);
+
+  return (
+    <div data-focus-flow>
+      <BackTitle title={t("What the client sees")} onBack={onClose} />
+      <Panel className="mt-4 py-6 text-center">
+        <p className="text-sm text-primary-muted">
+          {t("Invoice {n} from {name}", { n: invoice.number, name: t(owner.name) })}
+        </p>
+        <BigMoney value={invoice.amount} className="mt-2" />
+      </Panel>
+      <Details>
+        <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
+        <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
+        <DetailRow label={t("CliQ name")}>{cliqName}</DetailRow>
+        <DetailRow label={t("Note")}>{invoice.number}</DetailRow>
+      </Details>
+      <p className="mt-3 px-5 text-xs text-muted-foreground">
+        {t("The note has the invoice number, so the app knows what was paid.")}
+      </p>
+      <button
+        onClick={() => {
+          receiveCliq(invoice.client, invoice.amount, String(invoice.number));
+          successFeedback();
+          onClose();
+        }}
+        className="btn-main group mt-5"
+      >
+        {t("Pay with CliQ")}
+        <ButtonArrow />
+      </button>
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        {t("Demo: no real money moves.")}
+      </p>
     </div>
   );
 }
