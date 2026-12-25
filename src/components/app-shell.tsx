@@ -16,11 +16,15 @@ const nav = [
   { label: "Analytics", icon: AnalyticsIcon, to: "/analytics" as const },
 ];
 
+// Toasts sit just above the floating bar.
+const toastBottom = "calc(5.75rem + env(safe-area-inset-bottom))";
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const router = useRouter();
   const lang = useLang();
   const { signedOut } = useAccount();
+  const tab = nav.findIndex((item) => item.to === pathname);
 
   useEffect(
     () =>
@@ -41,7 +45,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="app-scroll"
-          className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))]"
+          className={cn(
+            "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-[calc(1rem+env(safe-area-inset-top))]",
+            // Screens scroll under the floating bar, so they end above it.
+            signedOut
+              ? "pb-6"
+              : "scroll-pb-28 pb-[calc(6.25rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:scroll-pb-0 group-has-data-focus-flow/shell:pb-6",
+          )}
         >
           {/* A new key redraws the screen in the new language. */}
           <Fragment key={lang}>{signedOut ? <Welcome /> : children}</Fragment>
@@ -49,27 +59,40 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Hidden while signed out, or while a screen marks itself as a focused flow, so its button stays in view. */}
         {!signedOut && (
-          <nav className="group-has-data-focus-flow/shell:hidden z-30 flex shrink-0 items-stretch border-t border-border bg-card px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-            {nav.map((item) => (
-              <Link
-                key={item.label}
-                to={item.to}
+          <nav className="glass absolute inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-[1.75rem] p-1.5 group-has-data-focus-flow/shell:hidden">
+            <div className="relative flex">
+              {/* One pill slides between the tabs. It fades out on screens that aren't a tab. */}
+              <span
+                aria-hidden="true"
                 className={cn(
-                  "flex flex-1 flex-col items-center gap-1 press rounded-xl py-1.5",
-                  pathname === item.to ? "bg-accent-soft text-accent" : "text-muted-foreground",
+                  "absolute inset-y-0 start-0 w-1/5 rounded-[1.375rem] bg-primary shadow-card transition duration-300 ease-out",
+                  tab < 0 && "opacity-0",
                 )}
-              >
-                <item.icon className="size-5" />
-                <span className="text-xs font-semibold">{t(item.label)}</span>
-              </Link>
-            ))}
+                style={{
+                  transform: `translateX(${Math.max(0, tab) * (lang === "ar" ? -100 : 100)}%)`,
+                }}
+              />
+              {nav.map((item, i) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className={cn(
+                    "relative flex h-13 w-1/5 flex-col items-center justify-center gap-1 rounded-[1.375rem] transition duration-300 ease-out active:scale-95",
+                    i === tab ? "text-primary-foreground" : "text-foreground",
+                  )}
+                >
+                  <item.icon className="size-5" />
+                  <span className="text-xs font-semibold tracking-tight">{t(item.label)}</span>
+                </Link>
+              ))}
+            </div>
           </nav>
         )}
         <Toaster
           position="bottom-center"
           duration={3000}
-          offset={{ bottom: 88 }}
-          mobileOffset={{ bottom: 88 }}
+          offset={{ bottom: toastBottom }}
+          mobileOffset={{ bottom: toastBottom }}
           dir={lang === "ar" ? "rtl" : "ltr"}
           style={{ position: "absolute" }}
         />

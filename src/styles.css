@@ -143,6 +143,24 @@
   }
 }
 
+/* Frosted glass, for the tab bar only. It stays light enough for navy text when dark panels pass under it. */
+@utility glass {
+  border: 1px solid oklch(1 0 0 / 0.8);
+  background-color: oklch(1 0 0 / 0.95);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.9),
+    0 1px 3px oklch(0.2 0.03 265 / 0.08),
+    0 12px 32px oklch(0.2 0.03 265 / 0.18);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: oklch(1 0 0 / 0.66);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-card);
+  }
+}
+
 @utility btn-main {
   @apply press flex h-14 w-full items-center justify-between rounded-full bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
 }
