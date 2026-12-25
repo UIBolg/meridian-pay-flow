@@ -1,8 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { LockIcon, LogoMark, SignOutIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { PageTitle, Panel, Section, Toggle } from "@/components/kit";
+import { BackTitle, Panel, Section, Toggle } from "@/components/kit";
+import { PinCheck } from "@/components/pin-check";
+import { resetAccount } from "@/lib/account";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -54,13 +56,28 @@ function SwitchRow({
 function SettingsPage() {
   const [notifications, setNotifications] = useState({ email: true, push: true, weekly: false });
   const [twoFactor, setTwoFactor] = useState(true);
+  const [checking, setChecking] = useState(false);
+  const router = useRouter();
 
   const toggleNotification = (key: keyof typeof notifications) =>
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  if (checking)
+    return (
+      <PinCheck
+        detail="To turn off two-factor authentication"
+        onBack={() => setChecking(false)}
+        onPass={() => {
+          setChecking(false);
+          setTwoFactor(false);
+          toast("Two-factor authentication is off");
+        }}
+      />
+    );
+
   return (
     <div className="space-y-5">
-      <PageTitle title="Settings" detail="Manage your security and notifications" />
+      <BackTitle title="Settings" onBack={() => void router.navigate({ to: "/" })} />
 
       <Panel className="flex items-center gap-4">
         <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-soft text-base font-bold">
@@ -77,12 +94,9 @@ function SettingsPage() {
           <SwitchRow
             checked={twoFactor}
             onChange={() => {
-              setTwoFactor((v) => !v);
-              toast(
-                twoFactor
-                  ? "Two-factor authentication disabled"
-                  : "Two-factor authentication enabled",
-              );
+              if (twoFactor) return setChecking(true);
+              setTwoFactor(true);
+              toast("Two-factor authentication is on");
             }}
             label="Two-factor authentication"
             description="Ask for a code from your phone at sign in"
@@ -118,9 +132,24 @@ function SettingsPage() {
         </div>
       </Section>
 
+      <div className="space-y-3">
+        <Link to="/people" className="btn-quiet">
+          Manage people
+        </Link>
+        <button
+          onClick={() => {
+            resetAccount();
+            toast("The sample data is back");
+          }}
+          className="btn-quiet"
+        >
+          Reset the demo
+        </button>
+      </div>
+
       <button
         onClick={() => toast("Sign out isn't wired up in this prototype")}
-        className="press flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-destructive"
+        className="btn-quiet text-destructive"
       >
         <SignOutIcon className="size-4" /> Sign out
       </button>

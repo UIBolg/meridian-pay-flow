@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FreezeIcon } from "@/components/icons";
-import { PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
-import { limitUsed, setFrozen, useAccount } from "@/lib/account";
+import { Field, PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
+import { limitUsed, setFrozen, setLimit, useAccount } from "@/lib/account";
 import { money } from "@/lib/mock-data";
+import { useBackButton } from "@/lib/native";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cards")({
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/cards")({
 function CardsPage() {
   const { cards, transactions } = useAccount();
   const [activeId, setActiveId] = useState(cards[0]!.id);
+
+  const [editing, setEditing] = useState<string | null>(null);
 
   const active = cards.find((c) => c.id === activeId) ?? cards[0]!;
   const activeTxns = transactions.filter((t) => t.cardId === active.id);
@@ -86,6 +89,17 @@ function CardsPage() {
                   style={{ width: `${used}%` }}
                 />
               </div>
+              {editing === card.id ? (
+                <LimitForm card={card} onDone={() => setEditing(null)} />
+              ) : (
+                <button
+                  onClick={() => setEditing(card.id)}
+                  aria-label={`Change limit for ${card.label}`}
+                  className="press -mb-3 -ml-3 mt-1 h-11 px-3 text-sm font-semibold text-accent"
+                >
+                  Change limit
+                </button>
+              )}
             </div>
           </div>
         );
@@ -104,5 +118,55 @@ function CardsPage() {
         </ul>
       </Section>
     </div>
+  );
+}
+
+function LimitForm({
+  card,
+  onDone,
+}: {
+  card: { id: string; label: string; spent: number; limit: number };
+  onDone: () => void;
+}) {
+  const [value, setValue] = useState(String(card.limit));
+  const [tried, setTried] = useState(false);
+  const error =
+    Number(value) < card.spent && `Must be at least ${money(card.spent)}, already spent`;
+  useBackButton(onDone, true);
+
+  return (
+    <form
+      noValidate
+      className="mt-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setTried(true);
+        if (error) return;
+        setLimit(card.id, Number(value));
+        toast(`${card.label} limit is now ${money(Number(value))}`);
+        onDone();
+      }}
+    >
+      <Field
+        label="Monthly limit in dollars"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={7}
+        value={value}
+        onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))}
+        error={tried && error}
+      />
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={onDone} className="btn-quiet">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="press h-12 w-full rounded-full bg-accent text-sm font-bold text-accent-foreground"
+        >
+          Save
+        </button>
+      </div>
+    </form>
   );
 }

@@ -1,6 +1,6 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { AnalyticsIcon, CardIcon, HomeIcon, SettingsIcon, TransferIcon } from "@/components/icons";
+import { AnalyticsIcon, CardIcon, HomeIcon, InvoiceIcon, TransferIcon } from "@/components/icons";
 import { leaveApp, listenForBack } from "@/lib/native";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
@@ -8,9 +8,9 @@ import { Toaster } from "@/components/ui/sonner";
 const nav = [
   { label: "Home", icon: HomeIcon, to: "/" as const },
   { label: "Transfer", icon: TransferIcon, to: "/transfer" as const },
+  { label: "Invoices", icon: InvoiceIcon, to: "/invoices" as const },
   { label: "Cards", icon: CardIcon, to: "/cards" as const },
   { label: "Analytics", icon: AnalyticsIcon, to: "/analytics" as const },
-  { label: "Settings", icon: SettingsIcon, to: "/settings" as const },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

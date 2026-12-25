@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { MoneyInIcon, MoneyOutIcon, WalletIcon } from "@/components/icons";
 import { Initials, PageTitle, Panel, Section } from "@/components/kit";
+import { useAccount } from "@/lib/account";
 import { cn } from "@/lib/utils";
-import { categories, monthly, money, transactions } from "@/lib/mock-data";
+import { categories, monthly, money } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
@@ -24,6 +25,7 @@ const ranges = [
 ] as const;
 
 function AnalyticsPage() {
+  const { transactions } = useAccount();
   const [range, setRange] = useState<(typeof ranges)[number]["count"]>(6);
 
   const [month, setMonth] = useState<string | null>(null);
@@ -34,12 +36,11 @@ function AnalyticsPage() {
   const net = totalIncome - totalSpent;
   const max = Math.max(...data.map((m) => Math.max(m.spent, m.income)));
   const picked = data.find((m) => m.month === month);
-  const categoryTotal = categories.reduce((a, c) => a + c.amount, 0);
 
   const topMerchants = useMemo(() => {
     const byMerchant = new Map<string, { merchant: string; initials: string; total: number }>();
     for (const t of transactions) {
-      if (t.amount >= 0) continue;
+      if (t.amount >= 0 || !t.cardId) continue;
       const entry = byMerchant.get(t.merchant) ?? {
         merchant: t.merchant,
         initials: t.initials,
@@ -49,7 +50,7 @@ function AnalyticsPage() {
       byMerchant.set(t.merchant, entry);
     }
     return [...byMerchant.values()].sort((a, b) => b.total - a.total).slice(0, 5);
-  }, []);
+  }, [transactions]);
 
   return (
     <div className="space-y-5">
@@ -156,24 +157,19 @@ function AnalyticsPage() {
 
       <Section title="Spending by category">
         <ul className="mt-4 space-y-4">
-          {[...categories]
-            .sort((a, b) => b.amount - a.amount)
-            .map((c) => {
-              const pct = Math.round((c.amount / categoryTotal) * 100);
-              return (
-                <li key={c.name}>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold">{c.name}</span>
-                    <span className="tabular-nums text-muted-foreground">
-                      {money(c.amount)} · {pct}%
-                    </span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
-                  </div>
-                </li>
-              );
-            })}
+          {categories.map((c) => (
+            <li key={c.name}>
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-semibold">{c.name}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {money((totalSpent * c.share) / 100)} · {c.share}%
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
+                <div className="h-full rounded-full bg-accent" style={{ width: `${c.share}%` }} />
+              </div>
+            </li>
+          ))}
         </ul>
       </Section>
 

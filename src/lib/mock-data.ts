@@ -7,6 +7,11 @@ export type Txn = {
   initials: string;
   /** Missing for account transfers, which don't use a card. */
   cardId?: string;
+  /** The other side's bank account, for transfers. */
+  account?: string | undefined;
+  note?: string | undefined;
+  /** Set when this money paid an invoice. */
+  invoiceId?: string;
 };
 
 export const transactions: Txn[] = [
@@ -64,6 +69,80 @@ export const transactions: Txn[] = [
     initials: "DL",
     cardId: "c3",
   },
+  {
+    id: "t7",
+    merchant: "Elena Vasquez",
+    category: "Invoice 1040",
+    amount: 2600.0,
+    when: "Mar 10",
+    initials: "EV",
+    account: "BofA •••• 4417",
+    invoiceId: "i1040",
+  },
+];
+
+export type Invoice = {
+  id: string;
+  number: number;
+  client: string;
+  initials: string;
+  work: string;
+  amount: number;
+  due: string;
+  status: "unpaid" | "late" | "paid";
+  /** The payment that settled it. */
+  txnId?: string | undefined;
+};
+
+export const invoices: Invoice[] = [
+  {
+    id: "i1043",
+    number: 1043,
+    client: "Harper Studios",
+    initials: "HS",
+    work: "Social media kit",
+    amount: 900,
+    due: "Mar 27",
+    status: "unpaid",
+  },
+  {
+    id: "i1042",
+    number: 1042,
+    client: "Maya Chen",
+    initials: "MC",
+    work: "Website design, first half",
+    amount: 1400,
+    due: "Mar 20",
+    status: "unpaid",
+  },
+  {
+    id: "i1041",
+    number: 1041,
+    client: "Northwind Studio LLC",
+    initials: "NS",
+    work: "Logo and brand guide",
+    amount: 1850,
+    due: "Mar 7",
+    status: "late",
+  },
+  {
+    id: "i1040",
+    number: 1040,
+    client: "Elena Vasquez",
+    initials: "EV",
+    work: "Landing page",
+    amount: 2600,
+    due: "Mar 14",
+    status: "paid",
+    txnId: "t7",
+  },
+];
+
+/** Due dates offered for a new invoice. The sample data is set on March 13. */
+export const dueDates = [
+  { label: "7 days", date: "Mar 20" },
+  { label: "14 days", date: "Mar 27" },
+  { label: "30 days", date: "Apr 12" },
 ];
 
 export const weekly = [
@@ -76,11 +155,13 @@ export const weekly = [
   { day: "Sun", amount: 74 },
 ];
 
+/** Share of spending, in percent. Adds up to 100. */
 export const categories = [
-  { name: "Groceries", amount: 412.6 },
-  { name: "Transport", amount: 168.2 },
-  { name: "Subscriptions", amount: 96.0 },
-  { name: "Dining", amount: 254.15 },
+  { name: "Groceries", share: 31 },
+  { name: "Travel", share: 26 },
+  { name: "Dining", share: 21 },
+  { name: "Transport", share: 14 },
+  { name: "Subscriptions", share: 8 },
 ];
 
 export const cards = [
@@ -119,23 +200,25 @@ export const cards = [
   },
 ];
 
-export type Person = { id: string; name: string; bank: string; initials: string };
+export type Person = { id: string; name: string; bank: string; last4: string; initials: string };
+
+export const accountOf = (p: Person) => `${p.bank} •••• ${p.last4}`;
 
 export const recentRecipients: Person[] = [
-  { id: "p1", name: "Maya Chen", bank: "Chase •••• 2210", initials: "MC" },
-  { id: "p2", name: "Daniel Ortiz", bank: "Wells Fargo •••• 8873", initials: "DO" },
-  { id: "p3", name: "Priya Raman", bank: "Wared •••• 1145", initials: "PR" },
-  { id: "p4", name: "Tom Whitaker", bank: "Citi •••• 6402", initials: "TW" },
-  { id: "p5", name: "Sofia Lindqvist", bank: "Revolut •••• 3391", initials: "SL" },
-  { id: "p6", name: "Jamal Baptiste", bank: "Amex •••• 7728", initials: "JB" },
+  { id: "p1", name: "Maya Chen", bank: "Chase", last4: "2210", initials: "MC" },
+  { id: "p2", name: "Daniel Ortiz", bank: "Wells Fargo", last4: "8873", initials: "DO" },
+  { id: "p3", name: "Priya Raman", bank: "Wared", last4: "1145", initials: "PR" },
+  { id: "p4", name: "Tom Whitaker", bank: "Citi", last4: "6402", initials: "TW" },
+  { id: "p5", name: "Sofia Lindqvist", bank: "Revolut", last4: "3391", initials: "SL" },
+  { id: "p6", name: "Jamal Baptiste", bank: "Amex", last4: "7728", initials: "JB" },
 ];
 
 export const allRecipients: Person[] = [
   ...recentRecipients,
-  { id: "p7", name: "Northwind Studio LLC", bank: "Mercury •••• 0092", initials: "NS" },
-  { id: "p8", name: "Elena Vasquez", bank: "BofA •••• 4417", initials: "EV" },
-  { id: "p9", name: "Kai Nakamura", bank: "Wared •••• 8830", initials: "KN" },
-  { id: "p10", name: "Harper Studios", bank: "Chase •••• 5561", initials: "HS" },
+  { id: "p7", name: "Northwind Studio LLC", bank: "Mercury", last4: "0092", initials: "NS" },
+  { id: "p8", name: "Elena Vasquez", bank: "BofA", last4: "4417", initials: "EV" },
+  { id: "p9", name: "Kai Nakamura", bank: "Wared", last4: "8830", initials: "KN" },
+  { id: "p10", name: "Harper Studios", bank: "Chase", last4: "5561", initials: "HS" },
 ];
 
 export const balance = 24582.1;

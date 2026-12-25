@@ -1,5 +1,13 @@
-import type { ReactNode } from "react";
-import { ArrowRightIcon } from "@/components/icons";
+import { Link } from "@tanstack/react-router";
+import { useId, type ComponentProps, type ReactNode } from "react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CloseIcon,
+  DeleteIcon,
+  SearchIcon,
+} from "@/components/icons";
+import { tapFeedback } from "@/lib/native";
 import { money, type Txn } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -60,24 +68,29 @@ export function Initials({ children, className }: { children: string; className?
 export function TxnRow({ txn }: { txn: Txn }) {
   const incoming = txn.amount > 0;
   return (
-    <li className="flex items-center gap-3 py-3">
-      <Initials>{txn.initials}</Initials>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">{txn.merchant}</p>
-        <p className="truncate text-xs text-muted-foreground">{txn.category}</p>
-      </div>
-      <div className="text-right">
-        <p
-          className={cn(
-            "text-sm font-bold tabular-nums",
-            incoming ? "text-success" : "text-destructive",
-          )}
-        >
-          {incoming ? "+" : "−"}
-          {money(Math.abs(txn.amount))}
-        </p>
-        <p className="text-xs text-muted-foreground">{txn.when}</p>
-      </div>
+    <li>
+      <Link to="/payments" search={{ id: txn.id }} className="press flex items-center gap-3 py-3">
+        <Initials>{txn.initials}</Initials>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{txn.merchant}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {txn.category}
+            {txn.note && ` · ${txn.note}`}
+          </p>
+        </div>
+        <div className="text-right">
+          <p
+            className={cn(
+              "text-sm font-bold tabular-nums",
+              incoming ? "text-success" : "text-destructive",
+            )}
+          >
+            {incoming ? "+" : "−"}
+            {money(Math.abs(txn.amount))}
+          </p>
+          <p className="text-xs text-muted-foreground">{txn.when}</p>
+        </div>
+      </Link>
     </li>
   );
 }
@@ -123,5 +136,165 @@ export function ButtonArrow() {
     <span className="grid size-10 place-items-center rounded-full bg-accent-strong transition-transform duration-150 group-active:translate-x-0.5 group-disabled:bg-transparent">
       <ArrowRightIcon />
     </span>
+  );
+}
+
+/** Title row for a screen that opens on top of another one. */
+export function BackTitle({
+  title,
+  onBack,
+  aside,
+}: {
+  title: string;
+  onBack?: (() => void) | undefined;
+  aside?: ReactNode;
+}) {
+  return (
+    <div className="flex h-11 items-center gap-3">
+      {onBack && (
+        <button
+          onClick={onBack}
+          aria-label="Back"
+          className="press grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-card"
+        >
+          <ArrowLeftIcon />
+        </button>
+      )}
+      <h1 className="min-w-0 flex-1 truncate text-xl font-bold">{title}</h1>
+      {aside}
+    </div>
+  );
+}
+
+export function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-6 py-2.5">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="truncate font-semibold">{children}</dd>
+    </div>
+  );
+}
+
+export function Details({ children }: { children: ReactNode }) {
+  return (
+    <dl className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 text-sm shadow-card">
+      {children}
+    </dl>
+  );
+}
+
+export function Field({
+  label,
+  error,
+  ...input
+}: { label: string; error?: string | false | undefined } & ComponentProps<"input">) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
+        {label}
+      </label>
+      <input
+        id={id}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn("field", error && "ring-2 ring-destructive")}
+        {...input}
+      />
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function SearchField({
+  value,
+  onChange,
+  label,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  placeholder: string;
+}) {
+  return (
+    <div className="relative">
+      <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={label}
+        placeholder={placeholder}
+        className="field pl-12 pr-12"
+      />
+      {value && (
+        <button
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+          className="press absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full text-muted-foreground"
+        >
+          <CloseIcon className="size-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Row of options where one is picked. */
+export function Choices<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { label: string; value: T }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex rounded-xl bg-border p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "press h-11 flex-1 rounded-lg text-sm font-semibold",
+            value === o.value ? "bg-card" : "text-muted-foreground",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Keypad({ onKey, dot = true }: { onKey: (key: string) => void; dot?: boolean }) {
+  return (
+    <div className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-1">
+      {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) =>
+        k === "." && !dot ? (
+          <span key={k} />
+        ) : (
+          <button
+            key={k}
+            type="button"
+            onClick={() => {
+              tapFeedback();
+              onKey(k);
+            }}
+            aria-label={k === "back" ? "Delete last digit" : `Enter ${k}`}
+            className="flex h-11 items-center justify-center rounded-full text-xl font-semibold press active:bg-accent-soft"
+          >
+            {k === "back" ? <DeleteIcon className="size-6" /> : k}
+          </button>
+        ),
+      )}
+    </div>
   );
 }

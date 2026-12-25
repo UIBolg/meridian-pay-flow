@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { CardIcon, ChevronIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
+import { CardIcon, ChevronIcon, EyeIcon, EyeOffIcon, InvoiceIcon } from "@/components/icons";
 import { GetApp } from "@/components/get-app";
 import { ButtonArrow, PageTitle, Panel, Section, TxnRow } from "@/components/kit";
-import { limitUsed, useAccount } from "@/lib/account";
+import { limitUsed, owed, useAccount } from "@/lib/account";
 import { money, weekly } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,8 @@ const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
 const weekMax = Math.max(...weekly.map((w) => w.amount));
 
 function Dashboard() {
-  const { balance, transactions, cards } = useAccount();
+  const { balance, transactions, cards, invoices } = useAccount();
+  const waiting = owed(invoices);
   const [hidden, setHidden] = useState(false);
   const [day, setDay] = useState<string | null>(null);
   const picked = weekly.find((w) => w.day === day);
@@ -70,6 +71,26 @@ function Dashboard() {
           <ButtonArrow />
         </Link>
       </Panel>
+
+      {waiting.count > 0 && (
+        <Link
+          to="/invoices"
+          className="press flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+            <InvoiceIcon />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">
+              Clients owe you {money(waiting.total)}
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {waiting.count} not paid{waiting.late > 0 && ` · ${waiting.late} late`}
+            </span>
+          </span>
+          <ChevronIcon className="size-4 text-muted-foreground" />
+        </Link>
+      )}
 
       {nearLimit.map((card) => (
         <Link
@@ -127,9 +148,19 @@ function Dashboard() {
         </div>
       </Section>
 
-      <Section title="Recent transactions">
+      <Section
+        title="Recent payments"
+        aside={
+          <Link
+            to="/payments"
+            className="press -my-3 -mr-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
+          >
+            See all
+          </Link>
+        }
+      >
         <ul className="mt-2 divide-y divide-border">
-          {transactions.map((t) => (
+          {transactions.slice(0, 6).map((t) => (
             <TxnRow key={t.id} txn={t} />
           ))}
         </ul>
