@@ -1,32 +1,31 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, CreditCard, Home, PieChart, Send, Settings, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
+import {
+  AnalyticsIcon,
+  CardIcon,
+  HomeIcon,
+  LogoMark,
+  SettingsIcon,
+  TransferIcon,
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 
 const nav = [
-  { label: "Home", icon: Home, to: "/" as const },
-  { label: "Transfer", icon: Send, to: "/transfer" as const },
-  { label: "Cards", icon: CreditCard, to: "/cards" as const },
-  { label: "Analytics", icon: PieChart, to: "/analytics" as const },
-  { label: "Settings", icon: Settings, to: "/settings" as const },
+  { label: "Home", icon: HomeIcon, to: "/" as const },
+  { label: "Transfer", icon: TransferIcon, to: "/transfer" as const },
+  { label: "Cards", icon: CardIcon, to: "/cards" as const },
+  { label: "Analytics", icon: AnalyticsIcon, to: "/analytics" as const },
+  { label: "Settings", icon: SettingsIcon, to: "/settings" as const },
 ];
 
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
       <div className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" aria-hidden="true">
-          <path
-            d="M12 3.2 20 8H4l8-4.8ZM4 10h16M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3 20.5h18"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <LogoMark />
       </div>
-      <span className="text-[17px] font-extrabold tracking-tight">Central Bank</span>
+      <span className="text-base font-bold tracking-tight">Central Bank</span>
     </div>
   );
 }
@@ -42,9 +41,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             to="/settings"
             aria-label="Open settings"
-            className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+            className="press grid size-11 place-items-center"
           >
-            AM
+            <span className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              AM
+            </span>
           </Link>
         </header>
 
@@ -59,12 +60,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={item.label}
               to={item.to}
               className={cn(
-                "flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 transition-colors duration-150",
+                "flex flex-1 flex-col items-center gap-1 press rounded-xl py-1.5",
                 pathname === item.to ? "bg-accent-soft text-accent" : "text-muted-foreground",
               )}
             >
               <item.icon className="size-5" />
-              <span className="text-[11px] font-semibold">{item.label}</span>
+              <span className="text-xs font-semibold">{item.label}</span>
             </Link>
           ))}
         </nav>

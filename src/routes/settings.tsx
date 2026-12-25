@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LockIcon, SignOutIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { Panel } from "@/components/premium";
-import { cn } from "@/lib/utils";
+import { PageTitle, Panel, Section, Toggle } from "@/components/kit";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -47,23 +46,7 @@ function SwitchRow({
         <p className="text-sm font-semibold">{label}</p>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
-      <button
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        onClick={onChange}
-        className={cn(
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-150",
-          checked ? "bg-accent" : "bg-input",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute left-0.5 top-0.5 size-4 rounded-full bg-background shadow transition-transform duration-150",
-            checked && "translate-x-4",
-          )}
-        />
-      </button>
+      <Toggle checked={checked} onChange={onChange} label={label} />
     </div>
   );
 }
@@ -76,26 +59,20 @@ function SettingsPage() {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
 
   return (
-    <div className="animate-fade-up mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your security and notifications</p>
-      </div>
+    <div className="space-y-5">
+      <PageTitle title="Settings" detail="Manage your security and notifications" />
 
-      <Panel>
-        <div className="flex items-center gap-4">
-          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-accent text-lg font-bold text-accent-foreground">
-            AM
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-bold">Alex Moreau</p>
-            <p className="text-sm opacity-70">alex@northwind.co</p>
-          </div>
+      <Panel className="flex items-center gap-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-soft text-base font-bold">
+          AM
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-bold">Alex Moreau</p>
+          <p className="truncate text-sm text-primary-muted">alex@northwind.co</p>
         </div>
       </Panel>
 
-      <section className="rounded-2xl bg-card p-6 shadow-card">
-        <h2 className="text-sm font-bold">Security</h2>
+      <Section title="Security">
         <div className="mt-1 divide-y divide-border">
           <SwitchRow
             checked={twoFactor}
@@ -108,27 +85,26 @@ function SettingsPage() {
               );
             }}
             label="Two-factor authentication"
-            description="Require a code from your phone when signing in"
+            description="Ask for a code from your phone at sign in"
           />
-          <div className="flex items-center justify-between gap-4 py-3.5">
+          <div className="flex items-center justify-between gap-4 pt-3">
             <div>
               <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                <ShieldCheck className="size-4 text-success" /> Password
+                <LockIcon className="size-4" /> Password
               </p>
               <p className="text-xs text-muted-foreground">Last changed 3 months ago</p>
             </div>
             <button
               onClick={() => toast("Password changes aren't wired up in this prototype")}
-              className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-secondary"
+              className="press h-11 rounded-full border border-border px-5 text-sm font-semibold"
             >
               Change
             </button>
           </div>
         </div>
-      </section>
+      </Section>
 
-      <section className="rounded-2xl bg-card p-6 shadow-card">
-        <h2 className="text-sm font-bold">Notifications</h2>
+      <Section title="Notifications">
         <div className="mt-1 divide-y divide-border">
           {notificationRows.map((row) => (
             <SwitchRow
@@ -140,13 +116,13 @@ function SettingsPage() {
             />
           ))}
         </div>
-      </section>
+      </Section>
 
       <button
         onClick={() => toast("Sign out isn't wired up in this prototype")}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-bold text-destructive shadow-card transition-colors duration-150 hover:bg-secondary"
+        className="press flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-destructive"
       >
-        <LogOut className="size-4" /> Sign out
+        <SignOutIcon className="size-4" /> Sign out
       </button>
     </div>
   );

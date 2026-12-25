@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { ButtonArrow, Panel } from "@/components/premium";
+import { CardIcon, ChevronIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
+import { ButtonArrow, PageTitle, Panel, Section, TxnRow } from "@/components/kit";
+import { limitUsed, useAccount } from "@/lib/account";
+import { money, weekly } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
-import { useAccount } from "@/lib/account";
-import { cards, money, weekly } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,142 +25,104 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
+const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
+const weekMax = Math.max(...weekly.map((w) => w.amount));
+
 function Dashboard() {
-  const { balance, transactions } = useAccount();
+  const { balance, transactions, cards } = useAccount();
   const [hidden, setHidden] = useState(false);
-  const max = Math.max(...weekly.map((w) => w.amount));
+  const [day, setDay] = useState<string | null>(null);
+  const picked = weekly.find((w) => w.day === day);
+  const nearLimit = cards.filter((c) => limitUsed(c) > 90);
 
   return (
-    <div className="animate-fade-up space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-extrabold">Good morning, Alex</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Thursday, March 13</p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageTitle title="Good morning, Alex" detail="Thursday, March 13" />
 
-      <div className="grid min-w-0 gap-5">
-        <Panel>
-          <div className="flex flex-col items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm/6 opacity-70">Total balance</p>
-              <div className="mt-1 flex items-center gap-3">
+      <Panel>
+        <p className="text-sm text-primary-muted">Total balance</p>
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <p className="text-4xl font-bold tabular-nums tracking-tight">
+            {hidden ? "••••••" : money(balance)}
+          </p>
+          <button
+            aria-label={hidden ? "Show balance" : "Hide balance"}
+            onClick={() => setHidden((v) => !v)}
+            className="press grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft"
+          >
+            {hidden ? <EyeOffIcon /> : <EyeIcon />}
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-primary-muted">Business checking · •••• 4821</p>
+        <Link to="/transfer" className="btn-main group mt-6">
+          Send money
+          <ButtonArrow />
+        </Link>
+      </Panel>
+
+      {nearLimit.map((card) => (
+        <Link
+          key={card.id}
+          to="/cards"
+          className="press flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-destructive-soft text-destructive">
+            <CardIcon />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">
+              {card.label} is near its limit
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {limitUsed(card)}% used{card.frozen && " · Frozen"}
+            </span>
+          </span>
+          <ChevronIcon className="size-4 text-muted-foreground" />
+        </Link>
+      ))}
+
+      <Section title="Spending" aside={picked ? picked.day : "Last 7 days"}>
+        <p aria-live="polite" className="mt-1 text-2xl font-bold tabular-nums">
+          {money(picked ? picked.amount : weekTotal)}
+        </p>
+        <div className="mt-5 flex h-36">
+          {weekly.map((w) => (
+            <button
+              key={w.day}
+              aria-label={`${w.day}, ${money(w.amount)}`}
+              aria-pressed={w.day === day}
+              onClick={() => setDay(w.day === day ? null : w.day)}
+              className="group flex flex-1 flex-col items-center gap-2 px-1"
+            >
+              <span className="flex w-full flex-1 items-end">
                 <span
                   className={cn(
-                    "text-4xl font-extrabold tracking-tight transition-all duration-200",
-                    hidden && "blur-md select-none",
+                    "w-full rounded-t-md transition-colors duration-150",
+                    w.day === day ? "bg-accent" : "bg-accent/25 group-active:bg-accent/50",
                   )}
-                >
-                  {money(balance)}
-                </span>
-                <button
-                  aria-label={hidden ? "Show balance" : "Hide balance"}
-                  onClick={() => setHidden((v) => !v)}
-                  className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 transition-colors duration-150 hover:bg-white/20"
-                >
-                  {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-              <p className="mt-3 text-sm opacity-70">Business checking · •••• 4821</p>
-            </div>
-          </div>
-          <Link to="/transfer" className="btn-main group mt-6">
-            Send money
-            <ButtonArrow />
-          </Link>
-        </Panel>
-
-        <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold">Your cards</h2>
-            <span className="text-xs text-muted-foreground">{cards.length} cards</span>
-          </div>
-          <div className="no-scrollbar -mx-1 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1">
-            {cards.map((card) => (
-              <article
-                key={card.id}
-                className="w-[230px] shrink-0 snap-start gradient-hero rounded-2xl p-4 text-primary-foreground transition-transform duration-200 hover:-translate-y-1"
+                  style={{ height: `${(w.amount / weekMax) * 100}%` }}
+                />
+              </span>
+              <span
+                className={cn(
+                  "text-xs",
+                  w.day === day ? "font-bold text-accent" : "text-muted-foreground",
+                )}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider opacity-70">
-                    {card.label}
-                  </span>
-                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold">
-                    {card.network}
-                  </span>
-                </div>
-                <p className="mt-6 whitespace-nowrap font-mono text-sm tracking-[0.1em]">
-                  •••• •••• •••• {card.last4}
-                </p>
-                <div className="mt-4 flex items-end justify-between text-[11px] opacity-80">
-                  <span>{card.holder}</span>
-                  <span>{card.expiry}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      </div>
+                {w.day}
+              </span>
+            </button>
+          ))}
+        </div>
+      </Section>
 
-      <div className="grid gap-5">
-        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-bold">Spending overview</h2>
-            <span className="text-xs text-muted-foreground">Last 7 days</span>
-          </div>
-          <p className="mt-3 text-2xl font-extrabold">
-            {money(weekly.reduce((a, b) => a + b.amount, 0))}
-          </p>
-          <div className="mt-5 flex h-32 gap-2">
-            {weekly.map((w) => (
-              <div key={w.day} className="group flex flex-1 flex-col items-center gap-2">
-                <div className="flex w-full flex-1 items-end">
-                  <div
-                    className="w-full rounded-t-md bg-accent/25 transition-colors duration-200 group-hover:bg-accent"
-                    style={{ height: `${(w.amount / max) * 100}%` }}
-                    title={money(w.amount)}
-                  />
-                </div>
-                <span className="text-[11px] text-muted-foreground">{w.day}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="min-w-0 rounded-2xl bg-card p-6 shadow-card">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold">Recent transactions</h2>
-          </div>
-          <ul className="mt-2 divide-y divide-border">
-            {transactions.map((t) => (
-              <li
-                key={t.id}
-                className="flex items-center gap-3 py-3.5 transition-colors duration-150 hover:bg-secondary/60"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-muted-foreground">
-                  {t.initials}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{t.merchant}</p>
-                  <p className="truncate text-xs text-muted-foreground">{t.category}</p>
-                </div>
-                <div className="text-right">
-                  <p
-                    className={cn(
-                      "text-sm font-bold tabular-nums",
-                      t.amount > 0 ? "text-success" : "text-destructive",
-                    )}
-                  >
-                    {t.amount > 0 ? "+" : "−"}
-                    {money(Math.abs(t.amount))}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t.when}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <Section title="Recent transactions">
+        <ul className="mt-2 divide-y divide-border">
+          {transactions.map((t) => (
+            <TxnRow key={t.id} txn={t} />
+          ))}
+        </ul>
+      </Section>
     </div>
   );
 }

@@ -1,0 +1,90 @@
+import type { ReactNode } from "react";
+
+/**
+ * Central Bank's own icon set. One 24px grid, one 1.75 stroke and round ends,
+ * matching the roof and columns of the logo.
+ */
+function icon(paths: ReactNode) {
+  return function Icon({ className = "size-5" }: { className?: string }) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className={className}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {paths}
+      </svg>
+    );
+  };
+}
+
+export const LogoMark = icon(
+  <path d="M12 3.2 20 8H4l8-4.8ZM5.5 11v6.5M10 11v6.5M14 11v6.5M18.5 11v6.5M3.5 20.5h17" />,
+);
+export const HomeIcon = icon(<path d="M3.5 10.5 12 4l8.5 6.5M5.5 9.2V20h13V9.2M10 20v-5.5h4V20" />);
+export const TransferIcon = icon(<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4" />);
+export const CardIcon = icon(
+  <>
+    <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+    <path d="M3 10h18M7 14.5h3.5" />
+  </>,
+);
+export const AnalyticsIcon = icon(<path d="M3.5 20.5h17M6.5 17v-5M12 17V4.5M17.5 17V8.5" />);
+export const SettingsIcon = icon(
+  <>
+    <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
+    <circle cx="16" cy="8" r="3" />
+    <circle cx="8" cy="16" r="3" />
+  </>,
+);
+export const EyeIcon = icon(
+  <>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </>,
+);
+export const EyeOffIcon = icon(
+  <>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <path d="M4.5 19.5l15-15" />
+  </>,
+);
+export const ArrowRightIcon = icon(<path d="M5 12h14M13 6l6 6-6 6" />);
+export const ArrowLeftIcon = icon(<path d="M19 12H5M11 6l-6 6 6 6" />);
+export const ChevronIcon = icon(<path d="M9.5 6l6 6-6 6" />);
+export const CheckIcon = icon(<path d="M5 12.5l4.5 4.5L19 7.5" />);
+export const CloseIcon = icon(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />);
+export const DeleteIcon = icon(
+  <path d="M9 5.5h10.5A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12l6-6.5ZM11.5 9.5l5 5M16.5 9.5l-5 5" />,
+);
+export const SearchIcon = icon(
+  <>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </>,
+);
+export const FreezeIcon = icon(
+  <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
+);
+export const MoneyOutIcon = icon(<path d="M7 17 17 7M9 7h8v8" />);
+export const MoneyInIcon = icon(<path d="M17 7 7 17M15 17H7V9" />);
+export const WalletIcon = icon(
+  <>
+    <rect x="3" y="6" width="18" height="13" rx="2.5" />
+    <path d="M21 10.5h-5a2 2 0 0 0 0 4h5" />
+  </>,
+);
+export const LockIcon = icon(
+  <>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+  </>,
+);
+export const SignOutIcon = icon(
+  <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9.5 12H20M16 8l4 4-4 4" />,
+);

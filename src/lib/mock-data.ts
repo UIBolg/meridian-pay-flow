@@ -77,10 +77,10 @@ export const weekly = [
 ];
 
 export const categories = [
-  { name: "Groceries", amount: 412.6, token: "bg-chart-1" },
-  { name: "Transport", amount: 168.2, token: "bg-chart-2" },
-  { name: "Subscriptions", amount: 96.0, token: "bg-chart-3" },
-  { name: "Dining", amount: 254.15, token: "bg-chart-5" },
+  { name: "Groceries", amount: 412.6 },
+  { name: "Transport", amount: 168.2 },
+  { name: "Subscriptions", amount: 96.0 },
+  { name: "Dining", amount: 254.15 },
 ];
 
 export const cards = [
