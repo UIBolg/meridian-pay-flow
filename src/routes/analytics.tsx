@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { MoneyInIcon, MoneyOutIcon, WalletIcon } from "@/components/icons";
-import { Initials, PageTitle, Panel, Section } from "@/components/kit";
-import { useAccount } from "@/lib/account";
+import { BigMoney, Initials, PageTitle, Panel, Section } from "@/components/kit";
+import { groupsOf, monthsOf, useAccount } from "@/lib/account";
+import { formatDate, isArabic, money, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { categories, monthly, money } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
@@ -30,31 +30,38 @@ function AnalyticsPage() {
 
   const [month, setMonth] = useState<string | null>(null);
 
-  const data = useMemo(() => monthly.slice(-range), [range]);
+  const data = useMemo(() => monthsOf(transactions, range), [transactions, range]);
+  const groups = groupsOf(data);
+  const arabic = isArabic();
+  const monthName = (date: Date) => formatDate(date, { month: "long" });
+  // Arabic month names are too long for a bar, so the chart uses month numbers there.
+  const shortMonth = (date: Date) =>
+    arabic
+      ? String(date.getMonth() + 1)
+      : formatDate(date, { month: range === 12 ? "narrow" : "short" });
   const totalSpent = data.reduce((a, b) => a + b.spent, 0);
   const totalIncome = data.reduce((a, b) => a + b.income, 0);
   const net = totalIncome - totalSpent;
   const max = Math.max(...data.map((m) => Math.max(m.spent, m.income)));
-  const picked = data.find((m) => m.month === month);
+  const picked = data.find((m) => m.key === month);
 
   const topMerchants = useMemo(() => {
-    const byMerchant = new Map<string, { merchant: string; initials: string; total: number }>();
-    for (const t of transactions) {
-      if (t.amount >= 0 || !t.cardId) continue;
-      const entry = byMerchant.get(t.merchant) ?? {
-        merchant: t.merchant,
-        initials: t.initials,
+    const byMerchant = new Map<string, { merchant: string; total: number }>();
+    for (const x of transactions) {
+      if (x.amount >= 0 || !x.cardId) continue;
+      const entry = byMerchant.get(x.merchant) ?? {
+        merchant: x.merchant,
         total: 0,
       };
-      entry.total += Math.abs(t.amount);
-      byMerchant.set(t.merchant, entry);
+      entry.total += Math.abs(x.amount);
+      byMerchant.set(x.merchant, entry);
     }
     return [...byMerchant.values()].sort((a, b) => b.total - a.total).slice(0, 5);
   }, [transactions]);
 
   return (
     <div className="space-y-5">
-      <PageTitle title="Analytics" detail="How money has moved through your account" />
+      <PageTitle title={t("Analytics")} detail={t("How money has moved through your account")} />
 
       <div className="flex rounded-xl bg-border p-1">
         {ranges.map((r) => (
@@ -67,7 +74,7 @@ function AnalyticsPage() {
               range === r.count ? "bg-card" : "text-muted-foreground",
             )}
           >
-            {r.label}
+            {t(r.label)}
           </button>
         ))}
       </div>
@@ -77,7 +84,7 @@ function AnalyticsPage() {
           <span className="grid size-10 place-items-center rounded-full bg-destructive-soft text-destructive">
             <MoneyOutIcon />
           </span>
-          <p className="mt-3 text-xs font-semibold text-muted-foreground">Total spent</p>
+          <p className="mt-3 text-xs font-semibold text-muted-foreground">{t("Total spent")}</p>
           <p className="mt-1 whitespace-nowrap text-base font-bold tabular-nums min-[360px]:text-xl">
             {money(totalSpent)}
           </p>
@@ -86,7 +93,7 @@ function AnalyticsPage() {
           <span className="grid size-10 place-items-center rounded-full bg-success-soft text-success">
             <MoneyInIcon />
           </span>
-          <p className="mt-3 text-xs font-semibold text-muted-foreground">Total income</p>
+          <p className="mt-3 text-xs font-semibold text-muted-foreground">{t("Total income")}</p>
           <p className="mt-1 whitespace-nowrap text-base font-bold tabular-nums min-[360px]:text-xl">
             {money(totalIncome)}
           </p>
@@ -95,37 +102,41 @@ function AnalyticsPage() {
           <span className="grid size-10 place-items-center rounded-full bg-primary-soft">
             <WalletIcon />
           </span>
-          <p className="mt-4 text-xs font-semibold text-primary-muted">Net change</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">
-            {net >= 0 ? "+" : "−"}
-            {money(Math.abs(net))}
-          </p>
+          <p className="mt-4 text-xs font-semibold text-primary-muted">{t("Net change")}</p>
+          <BigMoney value={net} sign className="mt-1 text-2xl max-[359px]:text-2xl" />
         </Panel>
       </div>
 
-      <Section title="Income and spending" aside={picked ? picked.month : "Tap a month"}>
+      <Section
+        title={t("Income and spending")}
+        aside={picked ? monthName(picked.date) : t("Tap a month")}
+      >
         <div
           aria-live="polite"
           className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold tabular-nums"
         >
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-success" /> Income
+            <span className="size-2 rounded-full bg-success" /> {t("Income")}
             {picked && ` ${money(picked.income)}`}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-accent" /> Spent
+            <span className="size-2 rounded-full bg-accent" /> {t("Spent")}
             {picked && ` ${money(picked.spent)}`}
           </span>
         </div>
         <div className={cn("mt-5 flex h-48", range === 12 && "max-[359px]:-mx-5")}>
           {data.map((m) => {
-            const on = m.month === month;
+            const on = m.key === month;
             return (
               <button
-                key={m.month}
-                aria-label={`${m.month}, income ${money(m.income)}, spent ${money(m.spent)}`}
+                key={m.key}
+                aria-label={t("{month}, income {income}, spent {spent}", {
+                  month: monthName(m.date),
+                  income: money(m.income),
+                  spent: money(m.spent),
+                })}
                 aria-pressed={on}
-                onClick={() => setMonth(on ? null : m.month)}
+                onClick={() => setMonth(on ? null : m.key)}
                 className="flex min-w-0 flex-1 flex-col items-center gap-2"
               >
                 <span className="flex w-full flex-1 items-end gap-0.5 px-[12%]">
@@ -147,7 +158,7 @@ function AnalyticsPage() {
                 <span
                   className={cn("text-xs", on ? "font-bold text-accent" : "text-muted-foreground")}
                 >
-                  {range === 12 ? m.month[0] : m.month}
+                  {shortMonth(m.date)}
                 </span>
               </button>
             );
@@ -155,30 +166,30 @@ function AnalyticsPage() {
         </div>
       </Section>
 
-      <Section title="Spending by category">
+      <Section title={t("Spending by category")}>
         <ul className="mt-4 space-y-4">
-          {categories.map((c) => (
+          {groups.map((c) => (
             <li key={c.name}>
               <div className="flex items-center justify-between text-sm">
-                <span className="font-semibold">{c.name}</span>
+                <span className="font-semibold">{t(c.name)}</span>
                 <span className="tabular-nums text-muted-foreground">
-                  {money((totalSpent * c.share) / 100)} · {c.share}%
+                  {money(c.amount)} · {c.percent}%
                 </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${c.share}%` }} />
+                <div className="h-full rounded-full bg-accent" style={{ width: `${c.percent}%` }} />
               </div>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section title="Top merchants">
+      <Section title={t("Top merchants")}>
         <ul className="mt-2 divide-y divide-border">
           {topMerchants.map((m) => (
             <li key={m.merchant} className="flex items-center gap-3 py-3">
-              <Initials>{m.initials}</Initials>
-              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{m.merchant}</p>
+              <Initials name={m.merchant} />
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t(m.merchant)}</p>
               <p className="text-sm font-bold tabular-nums">{money(m.total)}</p>
             </li>
           ))}

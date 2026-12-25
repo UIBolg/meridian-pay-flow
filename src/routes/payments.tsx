@@ -3,15 +3,18 @@ import { useState } from "react";
 import { ShareIcon } from "@/components/icons";
 import {
   BackTitle,
+  BigMoney,
   Choices,
   DetailRow,
   Details,
   Panel,
   SearchField,
   TxnRow,
+  txnType,
 } from "@/components/kit";
-import { useAccount } from "@/lib/account";
-import { money, type Txn } from "@/lib/mock-data";
+import { accountOf, matches, useAccount } from "@/lib/account";
+import { amountOnly, dayLabel, t } from "@/lib/i18n";
+import type { Txn } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
 import { shareReceipt } from "@/lib/share";
 
@@ -34,7 +37,7 @@ function PaymentsPage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]["value"]>("all");
-  const open = transactions.find((t) => t.id === id);
+  const open = transactions.find((x) => x.id === id);
   // Opened from Home, Cards or an invoice: go back there, not to the list.
   const back = () =>
     router.history.canGoBack() ? router.history.back() : void router.navigate({ to: "/" });
@@ -42,34 +45,44 @@ function PaymentsPage() {
 
   if (open) return <Payment txn={open} onBack={back} />;
 
-  const search = query.trim().toLowerCase();
   const list = transactions.filter(
-    (t) =>
-      (filter === "all" || (filter === "in") === t.amount > 0) &&
-      [t.merchant, t.category, t.note, t.when, money(Math.abs(t.amount)), Math.abs(t.amount)]
-        .join(" ")
-        .toLowerCase()
-        .includes(search),
+    (x) =>
+      (filter === "all" || (filter === "in") === x.amount > 0) &&
+      matches(query, [
+        x.merchant,
+        x.category,
+        x.invoiceNumber,
+        x.note,
+        dayLabel(x.day),
+        amountOnly(x.amount),
+        Math.abs(x.amount),
+      ]),
   );
 
   return (
     <div>
-      <BackTitle title="Payments" onBack={back} />
+      <BackTitle title={t("Payments")} onBack={back} />
       <div className="mt-4 space-y-3">
         <SearchField
           value={query}
           onChange={setQuery}
-          label="Search payments"
-          placeholder="Search name, amount or invoice"
+          label={t("Search payments")}
+          placeholder={t("Search name, amount or invoice")}
         />
-        <Choices options={filters} value={filter} onChange={setFilter} />
+        <Choices
+          options={filters.map((f) => ({ ...f, label: t(f.label) }))}
+          value={filter}
+          onChange={setFilter}
+        />
       </div>
       <ul className="mt-5 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
-        {list.map((t) => (
-          <TxnRow key={t.id} txn={t} />
+        {list.map((x) => (
+          <TxnRow key={x.id} txn={x} />
         ))}
         {list.length === 0 && (
-          <li className="py-6 text-center text-sm text-muted-foreground">No payments found.</li>
+          <li className="py-6 text-center text-sm text-muted-foreground">
+            {t("No payments found.")}
+          </li>
         )}
       </ul>
     </div>
@@ -83,29 +96,28 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
 
   return (
     <div data-focus-flow>
-      <BackTitle title="Payment" onBack={onBack} />
+      <BackTitle title={t("Payment")} onBack={onBack} />
       <Panel className="mt-4 py-7 text-center">
-        <p className="text-sm text-primary-muted">{incoming ? "Received from" : "Paid to"}</p>
-        <p className="mt-1 truncate text-base font-bold">{txn.merchant}</p>
-        <p className="mt-3 text-4xl font-bold tabular-nums tracking-tight">
-          {incoming ? "+" : "−"}
-          {money(Math.abs(txn.amount))}
-        </p>
+        <p className="text-sm text-primary-muted">{t(incoming ? "Received from" : "Paid to")}</p>
+        <p className="mt-1 truncate text-base font-bold">{t(txn.merchant)}</p>
+        <BigMoney value={txn.amount} sign className="mt-3" />
       </Panel>
       <Details>
-        <DetailRow label="Date">{txn.when}</DetailRow>
-        <DetailRow label="Type">{txn.category}</DetailRow>
-        {card && <DetailRow label="Card">{`${card.label} •••• ${card.last4}`}</DetailRow>}
-        {txn.account && (
-          <DetailRow label={incoming ? "From account" : "To account"}>{txn.account}</DetailRow>
+        <DetailRow label={t("Date")}>{dayLabel(txn.day)}</DetailRow>
+        <DetailRow label={t("Type")}>{txnType(txn)}</DetailRow>
+        {card && <DetailRow label={t("Card")}>{`${t(card.label)} •••• ${card.last4}`}</DetailRow>}
+        {txn.bank && txn.last4 && (
+          <DetailRow label={t(incoming ? "From account" : "To account")}>
+            {accountOf({ bank: txn.bank, last4: txn.last4 })}
+          </DetailRow>
         )}
-        {txn.note && <DetailRow label="Note">{txn.note}</DetailRow>}
+        {txn.note && <DetailRow label={t("Note")}>{txn.note}</DetailRow>}
       </Details>
       <button onClick={() => void shareReceipt(txn)} className="btn-quiet mt-5">
-        <ShareIcon /> Share receipt
+        <ShareIcon /> {t("Share receipt")}
       </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        Your balance is never on the receipt.
+        {t("Your balance is never on the receipt.")}
       </p>
     </div>
   );

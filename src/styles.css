@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "@fontsource-variable/manrope/wght.css";
+@import "@fontsource-variable/readex-pro/wght.css";
 @source "../src";
 /* Only the toast is used from the UI library. Skipping the rest keeps the stylesheet small. */
 @source not "../src/components/ui";
@@ -16,7 +17,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -143,7 +144,7 @@
 }
 
 @utility btn-main {
-  @apply press flex h-14 w-full items-center justify-between rounded-full bg-accent pl-6 pr-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
+  @apply press flex h-14 w-full items-center justify-between rounded-full bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
 }
 
 @utility btn-quiet {

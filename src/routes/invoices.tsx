@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ChevronIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
   BackTitle,
+  BigMoney,
   ButtonArrow,
   Choices,
   DetailRow,
@@ -14,8 +15,17 @@ import {
   Panel,
 } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
-import { createInvoice, owed, receivePayment, removeInvoice, useAccount } from "@/lib/account";
-import { accountOf, dueDates, money, type Invoice, type Person } from "@/lib/mock-data";
+import {
+  accountOf,
+  createInvoice,
+  owed,
+  receivePayment,
+  removeInvoice,
+  statusOf,
+  useAccount,
+} from "@/lib/account";
+import { dayKey, dayLabel, money, t, westernDigits } from "@/lib/i18n";
+import { ownAccount, type Invoice, type Person } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { shareInvoice } from "@/lib/share";
 import { cn } from "@/lib/utils";
@@ -31,13 +41,19 @@ const statuses = {
   paid: { label: "Paid", className: "bg-success-soft text-success" },
 };
 
-function Status({ status }: { status: Invoice["status"] }) {
+function Status({ status }: { status: ReturnType<typeof statusOf> }) {
   return (
     <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", statuses[status].className)}>
-      {statuses[status].label}
+      {t(statuses[status].label)}
     </span>
   );
 }
+
+const dueIn = [
+  { label: "7 days", value: "7" },
+  { label: "14 days", value: "14" },
+  { label: "30 days", value: "30" },
+];
 
 const filters = [
   { label: "Not paid", value: "open" },
@@ -60,50 +76,55 @@ function InvoicesPage() {
 
   const { total, count, late } = owed(invoices);
   const list = invoices
-    .filter((i) => (i.status === "paid") === (filter === "paid"))
-    .sort((a, b) => Number(b.status === "late") - Number(a.status === "late"));
+    .filter((i) => !!i.txnId === (filter === "paid"))
+    .sort((a, b) => Number(statusOf(b) === "late") - Number(statusOf(a) === "late"));
 
   return (
     <div className="space-y-5">
-      <PageTitle title="Invoices" detail="See who paid you and who didn't" />
+      <PageTitle title={t("Invoices")} detail={t("See who paid you and who didn't")} />
       <Panel>
-        <p className="text-sm text-primary-muted">Clients owe you</p>
-        <p className="mt-1 text-4xl font-bold tabular-nums tracking-tight">{money(total)}</p>
+        <p className="text-sm text-primary-muted">{t("Clients owe you")}</p>
+        <BigMoney value={total} className="mt-1" />
         <p className="mt-1 text-sm text-primary-muted">
-          {count} not paid{late > 0 && ` · ${late} late`}
+          {t("{n} not paid", { n: count })}
+          {late > 0 && ` · ${t("{n} late", { n: late })}`}
         </p>
         <button onClick={() => setView("new")} className="btn-main group mt-6">
-          New invoice
+          {t("New invoice")}
           <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
             <PlusIcon />
           </span>
         </button>
       </Panel>
-      <Choices options={filters} value={filter} onChange={setFilter} />
+      <Choices
+        options={filters.map((f) => ({ ...f, label: t(f.label) }))}
+        value={filter}
+        onChange={setFilter}
+      />
       <ul className="divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
         {list.map((i) => (
           <li key={i.id}>
             <button
               onClick={() => setView(i.id)}
-              className="press flex w-full items-center gap-3 py-3 text-left"
+              className="press flex w-full items-center gap-3 py-3 text-start"
             >
-              <Initials>{i.initials}</Initials>
+              <Initials name={i.client} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{i.client}</span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {i.number} · Due {i.due}
+                <span className="block truncate text-sm font-semibold">{t(i.client)}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {i.number} · {t("Due {date}", { date: dayLabel(i.due) })}
                 </span>
               </span>
               <span className="flex flex-col items-end gap-1">
                 <span className="text-sm font-bold tabular-nums">{money(i.amount)}</span>
-                <Status status={i.status} />
+                <Status status={statusOf(i)} />
               </span>
             </button>
           </li>
         ))}
         {list.length === 0 && (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            {filter === "open" ? "Everyone has paid you." : "No paid invoices yet."}
+            {t(filter === "open" ? "Everyone has paid you." : "No paid invoices yet.")}
           </li>
         )}
       </ul>
@@ -112,27 +133,28 @@ function InvoicesPage() {
 }
 
 function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => void }) {
-  const paid = invoice.status === "paid";
+  const status = statusOf(invoice);
+  const paid = status === "paid";
   useBackButton(onBack, true);
 
   return (
     <div data-focus-flow>
       <BackTitle
-        title={`Invoice ${invoice.number}`}
+        title={t("Invoice {n}", { n: invoice.number })}
         onBack={onBack}
-        aside={<Status status={invoice.status} />}
+        aside={<Status status={status} />}
       />
       <Panel className="mt-4 py-7 text-center">
-        <p className="text-sm text-primary-muted">{paid ? "Paid by" : "Waiting for"}</p>
-        <p className="mt-1 truncate text-base font-bold">{invoice.client}</p>
-        <p className="mt-3 text-4xl font-bold tabular-nums tracking-tight">
-          {money(invoice.amount)}
-        </p>
+        <p className="text-sm text-primary-muted">{t(paid ? "Paid by" : "Waiting for")}</p>
+        <p className="mt-1 truncate text-base font-bold">{t(invoice.client)}</p>
+        <BigMoney value={invoice.amount} className="mt-3" />
       </Panel>
       <Details>
-        <DetailRow label="Work">{invoice.work}</DetailRow>
-        <DetailRow label="Due">{invoice.due}</DetailRow>
-        <DetailRow label={paid ? "Paid into" : "Pays into"}>Checking •••• 4821</DetailRow>
+        <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
+        <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
+        <DetailRow
+          label={t(paid ? "Paid into" : "Pays into")}
+        >{`${t("Business account")} ${ownAccount}`}</DetailRow>
       </Details>
 
       {paid ? (
@@ -142,15 +164,15 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
           className="press mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 text-sm"
         >
           <span className="flex-1">
-            <span className="block font-semibold">Matched to a transfer</span>
-            <span className="block text-xs">Tap to see the payment</span>
+            <span className="block font-semibold">{t("Matched to a transfer")}</span>
+            <span className="block text-xs">{t("Tap to see the payment")}</span>
           </span>
           <ChevronIcon className="size-4" />
         </Link>
       ) : (
         <>
           <button onClick={() => void shareInvoice(invoice)} className="btn-main group mt-5">
-            {invoice.status === "late" ? "Send a reminder" : "Send to client"}
+            {t(status === "late" ? "Send a reminder" : "Send to client")}
             <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
               <ShareIcon />
             </span>
@@ -159,23 +181,22 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
             onClick={() => {
               receivePayment(invoice);
               successFeedback();
-              toast(`${invoice.client} paid invoice ${invoice.number}`);
             }}
             className="btn-quiet mt-3"
           >
-            Demo: the client pays now
+            {t("Demo: the client pays now")}
           </button>
           <button
             onClick={() => {
               const undo = removeInvoice(invoice.id);
-              toast(`Invoice ${invoice.number} deleted`, {
-                action: { label: "Undo", onClick: undo },
+              toast(t("Invoice {n} deleted", { n: invoice.number }), {
+                action: { label: t("Undo"), onClick: undo },
               });
               onBack();
             }}
             className="press mt-1 h-12 w-full rounded-full text-sm font-bold text-destructive"
           >
-            Delete invoice
+            {t("Delete invoice")}
           </button>
         </>
       )}
@@ -195,7 +216,7 @@ function NewInvoice({
   const [picking, setPicking] = useState<"list" | "new" | null>("list");
   const [work, setWork] = useState("");
   const [amount, setAmount] = useState("");
-  const [due, setDue] = useState(dueDates[1]!.date);
+  const [due, setDue] = useState("14");
   const [tried, setTried] = useState(false);
   const leavePicker = client ? () => setPicking(null) : onBack;
   useBackButton(picking ? leavePicker : onBack, picking !== "new");
@@ -210,29 +231,29 @@ function NewInvoice({
   if (picking === "list" || !client)
     return (
       <div data-focus-flow>
-        <BackTitle title="Who is it for?" onBack={leavePicker} />
+        <BackTitle title={t("Who is it for?")} onBack={leavePicker} />
         <ul className="mt-4 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
           <li>
             <button
               onClick={() => setPicking("new")}
-              className="press flex w-full items-center gap-3 py-3 text-left text-sm font-semibold text-accent"
+              className="press flex w-full items-center gap-3 py-3 text-start text-sm font-semibold text-accent"
             >
               <span className="grid size-10 place-items-center rounded-full bg-accent text-accent-foreground">
                 <PlusIcon />
               </span>
-              Add a new client
+              {t("Add a new client")}
             </button>
           </li>
           {[...people]
-            .sort((a, b) => a.name.localeCompare(b.name))
+            .sort((a, b) => t(a.name).localeCompare(t(b.name)))
             .map((p) => (
               <li key={p.id}>
                 <button
                   onClick={() => pick(p)}
-                  className="press flex w-full items-center gap-3 py-3 text-left"
+                  className="press flex w-full items-center gap-3 py-3 text-start"
                 >
-                  <Initials>{p.initials}</Initials>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
+                  <Initials name={p.name} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t(p.name)}</span>
                   <ChevronIcon className="size-4 text-muted-foreground" />
                 </button>
               </li>
@@ -242,8 +263,8 @@ function NewInvoice({
     );
 
   const errors = {
-    work: !work.trim() && "Say what the work was",
-    amount: !(Number(amount) > 0) && "Enter an amount",
+    work: !work.trim() && t("Say what the work was"),
+    amount: !(Number(amount) > 0) && t("Enter an amount"),
   };
 
   return (
@@ -254,54 +275,55 @@ function NewInvoice({
         e.preventDefault();
         setTried(true);
         if (errors.work || errors.amount) return;
-        onCreated(createInvoice(client, work.trim(), Number(amount), due).id);
+        onCreated(createInvoice(client, work.trim(), Number(amount), dayKey(Number(due))).id);
       }}
     >
-      <BackTitle title="New invoice" onBack={onBack} />
+      <BackTitle title={t("New invoice")} onBack={onBack} />
       <button
         type="button"
         onClick={() => setPicking("list")}
-        className="press mt-4 flex w-full items-center gap-3 rounded-2xl bg-card px-5 py-3 text-left shadow-card"
+        className="press mt-4 flex w-full items-center gap-3 rounded-2xl bg-card px-5 py-3 text-start shadow-card"
       >
-        <Initials>{client.initials}</Initials>
+        <Initials name={client.name} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{client.name}</span>
+          <span className="block truncate text-sm font-semibold">{t(client.name)}</span>
           <span className="block truncate text-xs text-muted-foreground">{accountOf(client)}</span>
         </span>
-        <span className="text-sm font-semibold text-accent">Change</span>
+        <span className="text-sm font-semibold text-accent">{t("Change")}</span>
       </button>
       <div className="mt-5 space-y-5">
         <Field
-          label="Work"
+          label={t("Work")}
           autoComplete="off"
-          placeholder="For example, logo design"
+          placeholder={t("For example, logo design")}
           maxLength={60}
           value={work}
           onChange={(e) => setWork(e.target.value)}
           error={tried && errors.work}
         />
         <Field
-          label="Amount in dollars"
+          label={t("Amount in dinars")}
           autoComplete="off"
           inputMode="decimal"
-          placeholder="0.00"
+          placeholder="0.000"
           value={amount}
           onChange={(e) => {
-            if (/^\d{0,7}(\.\d{0,2})?$/.test(e.target.value)) setAmount(e.target.value);
+            const typed = westernDigits(e.target.value);
+            if (/^\d{0,6}(\.\d{0,3})?$/.test(typed)) setAmount(typed);
           }}
           error={tried && errors.amount}
         />
         <div>
-          <p className="mb-2 text-sm font-semibold">Due in</p>
+          <p className="mb-2 text-sm font-semibold">{t("Due in")}</p>
           <Choices
-            options={dueDates.map((d) => ({ label: d.label, value: d.date }))}
+            options={dueIn.map((d) => ({ ...d, label: t(d.label) }))}
             value={due}
             onChange={setDue}
           />
         </div>
       </div>
       <button type="submit" className="btn-main group mt-7">
-        Create invoice
+        {t("Create invoice")}
         <ButtonArrow />
       </button>
     </form>

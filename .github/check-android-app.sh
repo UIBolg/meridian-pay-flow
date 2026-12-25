@@ -10,7 +10,7 @@ screen() {
 expect() {
   for _ in $(seq 1 20); do
     if screen | grep -q "isn&apos;t responding\|isn't responding"; then tap "Wait"; fi
-    if screen | grep -q "$1"; then
+    if screen | grep -qE "$1"; then
       echo "ok: $1"
       return
     fi
@@ -34,16 +34,16 @@ adb shell settings put global hide_error_dialogs 1
 
 adb install -r Wared.apk
 adb shell am start -W -n com.wared.app/.MainActivity
-expect "Good morning, Alex"
+expect "Good (morning|afternoon|evening), Rana"
 if screen | grep -q "Get the Wared app"; then
   echo "The install message must not show inside the app"
   exit 1
 fi
 tap "Send money"
 expect "Send money to"
-tap "Maya"
+tap "Omar"
 expect "Enter amount"
 adb shell input keyevent KEYCODE_BACK
 expect "Send money to"
 adb shell input keyevent KEYCODE_BACK
-expect "Good morning, Alex"
+expect "Good (morning|afternoon|evening), Rana"

@@ -2,9 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CardIcon, ChevronIcon, EyeIcon, EyeOffIcon, InvoiceIcon } from "@/components/icons";
 import { GetApp } from "@/components/get-app";
-import { ButtonArrow, PageTitle, Panel, Section, TxnRow } from "@/components/kit";
-import { limitUsed, owed, useAccount } from "@/lib/account";
-import { money, weekly } from "@/lib/mock-data";
+import {
+  BigMoney,
+  ButtonArrow,
+  Initials,
+  PageTitle,
+  Panel,
+  Section,
+  TxnRow,
+} from "@/components/kit";
+import { limitUsed, owed, useAccount, weekOf } from "@/lib/account";
+import { formatDate, greeting, isArabic, money, t } from "@/lib/i18n";
+import { ownAccount, owner } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -25,12 +34,19 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
-const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
-const weekMax = Math.max(...weekly.map((w) => w.amount));
+function weekday(day: string, size: "short" | "long") {
+  const date = new Date(`${day}T12:00`);
+  // Arabic has no short weekday names that fit under a bar, only single letters.
+  const weekday = size === "short" && isArabic() ? "narrow" : size;
+  return formatDate(date, { weekday });
+}
 
 function Dashboard() {
   const { balance, transactions, cards, invoices } = useAccount();
   const waiting = owed(invoices);
+  const weekly = weekOf(transactions);
+  const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
+  const weekMax = Math.max(...weekly.map((w) => w.amount));
   const [hidden, setHidden] = useState(false);
   const [day, setDay] = useState<string | null>(null);
   const picked = weekly.find((w) => w.day === day);
@@ -41,33 +57,43 @@ function Dashboard() {
       <GetApp />
 
       <div className="flex items-center justify-between gap-3">
-        <PageTitle title="Good morning, Alex" detail="Thursday, March 13" />
+        <PageTitle
+          title={greeting(owner.firstName)}
+          detail={formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })}
+        />
         <Link
           to="/settings"
-          aria-label="Open settings"
-          className="press grid size-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+          aria-label={t("Open settings")}
+          className="press shrink-0 rounded-full"
         >
-          AM
+          <Initials
+            name={owner.name}
+            className="size-11 bg-primary text-sm text-primary-foreground"
+          />
         </Link>
       </div>
 
       <Panel>
-        <p className="text-sm text-primary-muted">Total balance</p>
+        <p className="text-sm text-primary-muted">{t("Total balance")}</p>
         <div className="mt-1 flex items-center justify-between gap-3">
-          <p className="text-4xl font-bold tabular-nums tracking-tight">
-            {hidden ? "••••••" : money(balance)}
-          </p>
+          {hidden ? (
+            <p className="text-4xl font-bold tracking-tight max-[359px]:text-3xl">••••••</p>
+          ) : (
+            <BigMoney value={balance} />
+          )}
           <button
-            aria-label={hidden ? "Show balance" : "Hide balance"}
+            aria-label={t(hidden ? "Show balance" : "Hide balance")}
             onClick={() => setHidden((v) => !v)}
             className="press grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft"
           >
             {hidden ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
-        <p className="mt-1 text-sm text-primary-muted">Business checking · •••• 4821</p>
+        <p className="mt-1 text-sm text-primary-muted">
+          {t("Business account")} · {ownAccount}
+        </p>
         <Link to="/transfer" className="btn-main group mt-6">
-          Send money
+          {t("Send money")}
           <ButtonArrow />
         </Link>
       </Panel>
@@ -81,11 +107,12 @@ function Dashboard() {
             <InvoiceIcon />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">
-              Clients owe you {money(waiting.total)}
+            <span className="block text-sm font-semibold">
+              {t("Clients owe you {amount}", { amount: money(waiting.total) })}
             </span>
             <span className="block text-xs text-muted-foreground">
-              {waiting.count} not paid{waiting.late > 0 && ` · ${waiting.late} late`}
+              {t("{n} not paid", { n: waiting.count })}
+              {waiting.late > 0 && ` · ${t("{n} late", { n: waiting.late })}`}
             </span>
           </span>
           <ChevronIcon className="size-4 text-muted-foreground" />
@@ -103,17 +130,21 @@ function Dashboard() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">
-              {card.label} is near its limit
+              {t("{name} is near its limit", { name: t(card.label) })}
             </span>
             <span className="block text-xs text-muted-foreground">
-              {limitUsed(card)}% used{card.frozen && " · Frozen"}
+              {t("{n}% used", { n: limitUsed(card) })}
+              {card.frozen && ` · ${t("Frozen")}`}
             </span>
           </span>
           <ChevronIcon className="size-4 text-muted-foreground" />
         </Link>
       ))}
 
-      <Section title="Spending" aside={picked ? picked.day : "Last 7 days"}>
+      <Section
+        title={t("Spending")}
+        aside={picked ? weekday(picked.day, "long") : t("Last 7 days")}
+      >
         <p aria-live="polite" className="mt-1 text-2xl font-bold tabular-nums">
           {money(picked ? picked.amount : weekTotal)}
         </p>
@@ -121,7 +152,7 @@ function Dashboard() {
           {weekly.map((w) => (
             <button
               key={w.day}
-              aria-label={`${w.day}, ${money(w.amount)}`}
+              aria-label={`${weekday(w.day, "long")}, ${money(w.amount)}`}
               aria-pressed={w.day === day}
               onClick={() => setDay(w.day === day ? null : w.day)}
               className="group flex flex-1 flex-col items-center gap-2 px-1"
@@ -141,7 +172,7 @@ function Dashboard() {
                   w.day === day ? "font-bold text-accent" : "text-muted-foreground",
                 )}
               >
-                {w.day}
+                {weekday(w.day, "short")}
               </span>
             </button>
           ))}
@@ -149,19 +180,19 @@ function Dashboard() {
       </Section>
 
       <Section
-        title="Recent payments"
+        title={t("Recent payments")}
         aside={
           <Link
             to="/payments"
-            className="press -my-3 -mr-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
+            className="press -my-3 -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
           >
-            See all
+            {t("See all")}
           </Link>
         }
       >
         <ul className="mt-2 divide-y divide-border">
-          {transactions.slice(0, 6).map((t) => (
-            <TxnRow key={t.id} txn={t} />
+          {transactions.slice(0, 6).map((x) => (
+            <TxnRow key={x.id} txn={x} />
           ))}
         </ul>
       </Section>

@@ -1,83 +1,87 @@
+import { dayKey } from "@/lib/i18n";
+
+/** The account holder in the sample data. */
+export const owner = { name: "Rana Haddad", firstName: "Rana", email: "rana@studiorana.jo" };
+export const ownAccount = "•••• 4821";
+
 export type Txn = {
   id: string;
   merchant: string;
   category: string;
   amount: number;
-  when: string;
-  initials: string;
+  /** Like "2026-12-25". */
+  day: string;
   /** Missing for account transfers, which don't use a card. */
   cardId?: string;
-  /** The other side's bank account, for transfers. */
-  account?: string | undefined;
+  /** The other side's bank and account, for transfers. */
+  bank?: string | undefined;
+  last4?: string | undefined;
   note?: string | undefined;
   /** Set when this money paid an invoice. */
-  invoiceId?: string;
+  invoiceNumber?: number;
+  /** Made in the app, so it is added on top of the sample charts. */
+  added?: boolean;
 };
 
-export const transactions: Txn[] = [
+export const sampleTransactions = (): Txn[] => [
   {
     id: "t1",
-    merchant: "Whole Foods Market",
+    merchant: "Carrefour",
     category: "Groceries",
-    amount: -128.42,
-    when: "Today",
-    initials: "WF",
+    amount: -42.35,
+    day: dayKey(),
     cardId: "c1",
   },
   {
     id: "t2",
-    merchant: "Stripe Payout",
-    category: "Income",
-    amount: 3250.0,
-    when: "Today",
-    initials: "ST",
-    cardId: "c1",
+    merchant: "Petra Travel Co.",
+    category: "CliQ transfer",
+    amount: 750,
+    day: dayKey(),
+    bank: "Cairo Amman Bank",
+    last4: "7315",
   },
   {
     id: "t3",
-    merchant: "Uber",
+    merchant: "Careem",
     category: "Transport",
-    amount: -24.8,
-    when: "Yesterday",
-    initials: "UB",
+    amount: -4.25,
+    day: dayKey(-1),
     cardId: "c3",
   },
   {
     id: "t4",
     merchant: "Figma",
     category: "Subscriptions",
-    amount: -45.0,
-    when: "Yesterday",
-    initials: "FG",
+    amount: -10.65,
+    day: dayKey(-1),
     cardId: "c2",
   },
   {
     id: "t5",
-    merchant: "Blue Bottle Coffee",
+    merchant: "Blue Fig",
     category: "Dining",
-    amount: -8.75,
-    when: "Mar 12",
-    initials: "BB",
+    amount: -6.5,
+    day: dayKey(-2),
     cardId: "c1",
   },
   {
     id: "t6",
-    merchant: "Delta Air Lines",
+    merchant: "Royal Jordanian",
     category: "Travel",
-    amount: -412.3,
-    when: "Mar 11",
-    initials: "DL",
+    amount: -186.4,
+    day: dayKey(-3),
     cardId: "c3",
   },
   {
     id: "t7",
-    merchant: "Elena Vasquez",
-    category: "Invoice 1040",
-    amount: 2600.0,
-    when: "Mar 10",
-    initials: "EV",
-    account: "BofA •••• 4417",
-    invoiceId: "i1040",
+    merchant: "Salma Nasser",
+    category: "Invoice",
+    amount: 620,
+    day: dayKey(-4),
+    bank: "Arab Bank",
+    last4: "4417",
+    invoiceNumber: 1040,
   },
 ];
 
@@ -85,77 +89,70 @@ export type Invoice = {
   id: string;
   number: number;
   client: string;
-  initials: string;
   work: string;
   amount: number;
+  /** Like "2026-12-25". */
   due: string;
-  status: "unpaid" | "late" | "paid";
-  /** The payment that settled it. */
-  txnId?: string | undefined;
+  /** The payment that settled it. Missing until it is paid. */
+  txnId?: string;
 };
 
-export const invoices: Invoice[] = [
+export const sampleInvoices = (): Invoice[] => [
   {
     id: "i1043",
     number: 1043,
-    client: "Harper Studios",
-    initials: "HS",
+    client: "Jasmine Bakery",
     work: "Social media kit",
-    amount: 900,
-    due: "Mar 27",
-    status: "unpaid",
+    amount: 280,
+    due: dayKey(14),
   },
   {
     id: "i1042",
     number: 1042,
-    client: "Maya Chen",
-    initials: "MC",
+    client: "Omar Khalil",
     work: "Website design, first half",
-    amount: 1400,
-    due: "Mar 20",
-    status: "unpaid",
+    amount: 450,
+    due: dayKey(7),
   },
   {
     id: "i1041",
     number: 1041,
-    client: "Northwind Studio LLC",
-    initials: "NS",
+    client: "Petra Travel Co.",
     work: "Logo and brand guide",
-    amount: 1850,
-    due: "Mar 7",
-    status: "late",
+    amount: 550,
+    due: dayKey(-6),
   },
   {
     id: "i1040",
     number: 1040,
-    client: "Elena Vasquez",
-    initials: "EV",
+    client: "Salma Nasser",
     work: "Landing page",
-    amount: 2600,
-    due: "Mar 14",
-    status: "paid",
+    amount: 620,
+    due: dayKey(1),
     txnId: "t7",
   },
 ];
 
-/** Due dates offered for a new invoice. The sample data is set on March 13. */
-export const dueDates = [
-  { label: "7 days", date: "Mar 20" },
-  { label: "14 days", date: "Mar 27" },
-  { label: "30 days", date: "Apr 12" },
+/** Outgoing money per day for the last seven days, today last. */
+export const weeklySpending = [38.5, 61.2, 24, 186.4, 22.75, 31.4, 42.35];
+
+/** The last twelve months, this month last. */
+export const monthlyTotals = [
+  { spent: 780, income: 1650 },
+  { spent: 710, income: 1650 },
+  { spent: 990, income: 1900 },
+  { spent: 845, income: 1700 },
+  { spent: 1050, income: 2100 },
+  { spent: 895, income: 1650 },
+  { spent: 740, income: 1800 },
+  { spent: 1120, income: 2250 },
+  { spent: 940, income: 1700 },
+  { spent: 1010, income: 1950 },
+  { spent: 830, income: 1700 },
+  { spent: 1165, income: 2480 },
 ];
 
-export const weekly = [
-  { day: "Mon", amount: 182 },
-  { day: "Tue", amount: 96 },
-  { day: "Wed", amount: 244 },
-  { day: "Thu", amount: 138 },
-  { day: "Fri", amount: 312 },
-  { day: "Sat", amount: 208 },
-  { day: "Sun", amount: 74 },
-];
-
-/** Share of spending, in percent. Adds up to 100. */
+/** Share of card spending, in percent. Adds up to 100. */
 export const categories = [
   { name: "Groceries", share: 31 },
   { name: "Travel", share: 26 },
@@ -164,79 +161,52 @@ export const categories = [
   { name: "Subscriptions", share: 8 },
 ];
 
-export const cards = [
+export const sampleCards = [
   {
     id: "c1",
-    label: "Business Debit",
+    label: "Business card",
     last4: "4821",
-    holder: "Alex Moreau",
     expiry: "08/29",
     network: "VISA",
-    limit: 5000,
-    spent: 1892.4,
+    limit: 1500,
+    spent: 612.4,
     frozen: false,
   },
   {
     id: "c2",
-    label: "Virtual · Subscriptions",
+    label: "Online card",
     last4: "9034",
-    holder: "Alex Moreau",
     expiry: "01/28",
     network: "MC",
-    limit: 500,
-    spent: 312.0,
+    limit: 200,
+    spent: 94.65,
     frozen: false,
   },
   {
     id: "c3",
-    label: "Travel Card",
+    label: "Travel card",
     last4: "5517",
-    holder: "Alex Moreau",
-    expiry: "11/27",
-    network: "AMEX",
-    limit: 3000,
-    spent: 2740.6,
+    expiry: "11/28",
+    network: "VISA",
+    limit: 500,
+    spent: 457.9,
     frozen: true,
   },
 ];
 
-export type Person = { id: string; name: string; bank: string; last4: string; initials: string };
+export type Person = { id: string; name: string; bank: string; last4: string };
 
-export const accountOf = (p: Person) => `${p.bank} •••• ${p.last4}`;
-
-export const recentRecipients: Person[] = [
-  { id: "p1", name: "Maya Chen", bank: "Chase", last4: "2210", initials: "MC" },
-  { id: "p2", name: "Daniel Ortiz", bank: "Wells Fargo", last4: "8873", initials: "DO" },
-  { id: "p3", name: "Priya Raman", bank: "Wared", last4: "1145", initials: "PR" },
-  { id: "p4", name: "Tom Whitaker", bank: "Citi", last4: "6402", initials: "TW" },
-  { id: "p5", name: "Sofia Lindqvist", bank: "Revolut", last4: "3391", initials: "SL" },
-  { id: "p6", name: "Jamal Baptiste", bank: "Amex", last4: "7728", initials: "JB" },
+export const samplePeople: Person[] = [
+  { id: "p1", name: "Omar Khalil", bank: "Arab Bank", last4: "2210" },
+  { id: "p2", name: "Lina Mansour", bank: "Bank al Etihad", last4: "8873" },
+  { id: "p3", name: "Yazan Odeh", bank: "Wared", last4: "1145" },
+  { id: "p4", name: "Dina Saleh", bank: "Housing Bank", last4: "6402" },
+  { id: "p5", name: "Tareq Zoubi", bank: "Zain Cash", last4: "3391" },
+  { id: "p6", name: "Hala Qasem", bank: "Orange Money", last4: "7728" },
+  { id: "p7", name: "Petra Travel Co.", bank: "Cairo Amman Bank", last4: "7315" },
+  { id: "p8", name: "Salma Nasser", bank: "Arab Bank", last4: "4417" },
+  { id: "p9", name: "Kareem Haddadin", bank: "Wared", last4: "8830" },
+  { id: "p10", name: "Jasmine Bakery", bank: "Jordan Kuwait Bank", last4: "5561" },
 ];
 
-export const allRecipients: Person[] = [
-  ...recentRecipients,
-  { id: "p7", name: "Northwind Studio LLC", bank: "Mercury", last4: "0092", initials: "NS" },
-  { id: "p8", name: "Elena Vasquez", bank: "BofA", last4: "4417", initials: "EV" },
-  { id: "p9", name: "Kai Nakamura", bank: "Wared", last4: "8830", initials: "KN" },
-  { id: "p10", name: "Harper Studios", bank: "Chase", last4: "5561", initials: "HS" },
-];
-
-export const balance = 24582.1;
-
-export const monthly = [
-  { month: "Jan", spent: 3120, income: 8400 },
-  { month: "Feb", spent: 2840, income: 8400 },
-  { month: "Mar", spent: 3960, income: 9150 },
-  { month: "Apr", spent: 3380, income: 8400 },
-  { month: "May", spent: 4210, income: 9700 },
-  { month: "Jun", spent: 3590, income: 8400 },
-  { month: "Jul", spent: 2970, income: 8900 },
-  { month: "Aug", spent: 4480, income: 10200 },
-  { month: "Sep", spent: 3760, income: 8400 },
-  { month: "Oct", spent: 4050, income: 9150 },
-  { month: "Nov", spent: 3330, income: 8400 },
-  { month: "Dec", spent: 4670, income: 11600 },
-];
-
-export const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+export const openingBalance = 8420.5;

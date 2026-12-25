@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 /**
+ * `flip` mirrors icons that point somewhere in right-to-left languages.
  * Wared's own icon set. One 24px grid, one 1.75 stroke and round ends, matching the logo.
  */
-function icon(paths: ReactNode) {
+function icon(paths: ReactNode, { flip = false } = {}) {
   return function Icon({ className = "size-5" }: { className?: string }) {
     return (
       <svg
         viewBox="0 0 24 24"
-        className={className}
+        className={cn(className, flip && "rtl:-scale-x-100")}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
@@ -56,9 +58,9 @@ export const EyeOffIcon = icon(
     <path d="M4.5 19.5l15-15" />
   </>,
 );
-export const ArrowRightIcon = icon(<path d="M5 12h14M13 6l6 6-6 6" />);
-export const ArrowLeftIcon = icon(<path d="M19 12H5M11 6l-6 6 6 6" />);
-export const ChevronIcon = icon(<path d="M9.5 6l6 6-6 6" />);
+export const ArrowRightIcon = icon(<path d="M5 12h14M13 6l6 6-6 6" />, { flip: true });
+export const ArrowLeftIcon = icon(<path d="M19 12H5M11 6l-6 6 6 6" />, { flip: true });
+export const ChevronIcon = icon(<path d="M9.5 6l6 6-6 6" />, { flip: true });
 export const CheckIcon = icon(<path d="M5 12.5l4.5 4.5L19 7.5" />);
 export const CloseIcon = icon(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />);
 export const DeleteIcon = icon(
@@ -89,9 +91,16 @@ export const LockIcon = icon(
 );
 export const SignOutIcon = icon(
   <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9.5 12H20M16 8l4 4-4 4" />,
+  { flip: true },
 );
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
 export const InvoiceIcon = icon(
   <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17ZM9.5 8.5h5M9.5 12.5h5" />,
 );
 export const ShareIcon = icon(<path d="M12 14.5V3.5M8 7l4-3.5L16 7M7 11H5.5v9.5h13V11H17" />);
+export const GlobeIcon = icon(
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
+  </>,
+);

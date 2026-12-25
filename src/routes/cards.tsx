@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { FreezeIcon } from "@/components/icons";
 import { Field, PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
 import { limitUsed, setFrozen, setLimit, useAccount } from "@/lib/account";
-import { money } from "@/lib/mock-data";
+import { money, t, westernDigits } from "@/lib/i18n";
+import { owner } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
 import { cn } from "@/lib/utils";
 
@@ -28,13 +29,16 @@ function CardsPage() {
   const [editing, setEditing] = useState<string | null>(null);
 
   const active = cards.find((c) => c.id === activeId) ?? cards[0]!;
-  const activeTxns = transactions.filter((t) => t.cardId === active.id);
+  const activeTxns = transactions.filter((x) => x.cardId === active.id);
 
   return (
     <div className="space-y-5">
       <PageTitle
-        title="Cards"
-        detail={`${cards.length} cards · ${cards.filter((c) => !c.frozen).length} active`}
+        title={t("Cards")}
+        detail={t("{n} cards · {active} active", {
+          n: cards.length,
+          active: cards.filter((c) => !c.frozen).length,
+        })}
       />
 
       {cards.map((card) => {
@@ -46,20 +50,20 @@ function CardsPage() {
               onClick={() => setActiveId(card.id)}
               aria-pressed={isActive}
               className={cn(
-                "press w-full rounded-2xl p-5 text-left text-primary-foreground",
+                "press w-full rounded-2xl p-5 text-start text-primary-foreground",
                 card.frozen ? "bg-frozen" : "bg-primary",
                 isActive && "ring-2 ring-accent ring-offset-2 ring-offset-background",
               )}
             >
               <span className="flex items-center justify-between text-sm">
-                <span className="font-semibold">{card.label}</span>
+                <span className="font-semibold">{t(card.label)}</span>
                 <span className="font-bold">{card.network}</span>
               </span>
               <span className="mt-7 block text-base font-semibold tabular-nums tracking-widest">
-                •••• •••• •••• {card.last4}
+                <span dir="ltr">•••• •••• •••• {card.last4}</span>
               </span>
               <span className="mt-5 flex items-end justify-between text-xs">
-                <span>{card.holder}</span>
+                <span>{t(owner.name)}</span>
                 <span className="tabular-nums">{card.expiry}</span>
               </span>
             </button>
@@ -68,20 +72,28 @@ function CardsPage() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-sm font-semibold">
                   <FreezeIcon className="size-4" />
-                  {card.frozen ? "Frozen" : "Freeze card"}
+                  {t(card.frozen ? "Frozen" : "Freeze card")}
                 </span>
                 <Toggle
                   checked={card.frozen}
-                  label={`Freeze ${card.label}`}
+                  label={t("Freeze {name}", { name: t(card.label) })}
                   onChange={() => {
                     setFrozen(card.id, !card.frozen);
-                    toast(`${card.label} ${card.frozen ? "unfrozen" : "frozen"}`);
+                    toast(
+                      t(card.frozen ? "{name} is active" : "{name} is frozen", {
+                        name: t(card.label),
+                      }),
+                    );
                   }}
                 />
               </div>
               <div className="mt-4 flex items-baseline justify-between text-xs tabular-nums">
-                <span className="font-semibold">{money(card.spent)} spent</span>
-                <span className="text-muted-foreground">of {money(card.limit)}</span>
+                <span className="font-semibold">
+                  {t("{amount} spent", { amount: money(card.spent) })}
+                </span>
+                <span className="text-muted-foreground">
+                  {t("of {amount}", { amount: money(card.limit) })}
+                </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
                 <div
@@ -94,10 +106,10 @@ function CardsPage() {
               ) : (
                 <button
                   onClick={() => setEditing(card.id)}
-                  aria-label={`Change limit for ${card.label}`}
-                  className="press -mb-3 -ml-3 mt-1 h-11 px-3 text-sm font-semibold text-accent"
+                  aria-label={t("Change limit for {name}", { name: t(card.label) })}
+                  className="press -mb-3 -ms-3 mt-1 h-11 px-3 text-sm font-semibold text-accent"
                 >
-                  Change limit
+                  {t("Change limit")}
                 </button>
               )}
             </div>
@@ -105,14 +117,14 @@ function CardsPage() {
         );
       })}
 
-      <Section title="Card activity" aside={`${active.label} •••• ${active.last4}`}>
+      <Section title={t("Card activity")} aside={`${t(active.label)} •••• ${active.last4}`}>
         <ul className="mt-2 divide-y divide-border">
-          {activeTxns.map((t) => (
-            <TxnRow key={t.id} txn={t} />
+          {activeTxns.map((x) => (
+            <TxnRow key={x.id} txn={x} />
           ))}
           {activeTxns.length === 0 && (
             <li className="py-6 text-center text-sm text-muted-foreground">
-              No activity yet on this card.
+              {t("No activity yet on this card.")}
             </li>
           )}
         </ul>
@@ -131,7 +143,8 @@ function LimitForm({
   const [value, setValue] = useState(String(card.limit));
   const [tried, setTried] = useState(false);
   const error =
-    Number(value) < card.spent && `Must be at least ${money(card.spent)}, already spent`;
+    Number(value) < card.spent &&
+    t("Must be at least {amount}, already spent", { amount: money(card.spent) });
   useBackButton(onDone, true);
 
   return (
@@ -143,28 +156,33 @@ function LimitForm({
         setTried(true);
         if (error) return;
         setLimit(card.id, Number(value));
-        toast(`${card.label} limit is now ${money(Number(value))}`);
+        toast(
+          t("{name} limit is now {amount}", {
+            name: t(card.label),
+            amount: money(Number(value)),
+          }),
+        );
         onDone();
       }}
     >
       <Field
-        label="Monthly limit in dollars"
+        label={t("Monthly limit in dinars")}
         inputMode="numeric"
         autoComplete="off"
         maxLength={7}
         value={value}
-        onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))}
+        onChange={(e) => setValue(westernDigits(e.target.value).replace(/\D/g, ""))}
         error={tried && error}
       />
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={onDone} className="btn-quiet">
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="submit"
           className="press h-12 w-full rounded-full bg-accent text-sm font-bold text-accent-foreground"
         >
-          Save
+          {t("Save")}
         </button>
       </div>
     </form>

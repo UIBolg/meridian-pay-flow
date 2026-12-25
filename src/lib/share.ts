@@ -1,6 +1,8 @@
 import { Share } from "@capacitor/share";
 import { toast } from "sonner";
-import { money, type Invoice, type Txn } from "@/lib/mock-data";
+import { statusOf } from "@/lib/account";
+import { dayLabel, money, t } from "@/lib/i18n";
+import { ownAccount, owner, type Invoice, type Txn } from "@/lib/mock-data";
 
 /** Opens the phone's share sheet. Copies the text where there is none. */
 async function share(title: string, lines: (string | false | undefined)[]) {
@@ -12,27 +14,28 @@ async function share(title: string, lines: (string | false | undefined)[]) {
   }
   try {
     await navigator.clipboard.writeText(text);
-    toast("Copied. Paste it in a message.");
+    toast(t("Copied. Paste it in a message."));
   } catch {
-    toast("Sharing isn't available on this device");
+    toast(t("Sharing isn't available on this device"));
   }
 }
 
 /** Never includes the balance. */
 export const shareReceipt = (txn: Txn) =>
-  share("Wared receipt", [
-    "Wared receipt",
-    `${txn.amount < 0 ? "Paid to" : "Received from"} ${txn.merchant}`,
+  share(t("Wared receipt"), [
+    t("Wared receipt"),
+    `${t(txn.amount < 0 ? "Paid to" : "Received from")} ${t(txn.merchant)}`,
     money(Math.abs(txn.amount)),
-    txn.when,
-    txn.note && `Note: ${txn.note}`,
+    dayLabel(txn.day),
+    txn.note && `${t("Note")}: ${txn.note}`,
   ]);
 
 export const shareInvoice = (invoice: Invoice) =>
-  share(`Invoice ${invoice.number}`, [
-    invoice.status === "late" && "A reminder: this invoice is late.",
-    `Invoice ${invoice.number} from Alex Moreau`,
-    invoice.work,
-    `${money(invoice.amount)}, due ${invoice.due}`,
-    "Pay to: Wared •••• 4821",
+  share(t("Invoice {n}", { n: invoice.number }), [
+    statusOf(invoice) === "late" && t("A reminder: this invoice is late."),
+    t("Invoice {n} from {name}", { n: invoice.number, name: t(owner.name) }),
+    t(invoice.work),
+    `${t("Amount")}: ${money(invoice.amount)}`,
+    `${t("Due")}: ${dayLabel(invoice.due)}`,
+    `${t("Pay to")}: ${t("Wared")} ${ownAccount}`,
   ]);

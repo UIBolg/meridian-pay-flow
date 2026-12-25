@@ -2,9 +2,11 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { LockIcon, LogoMark, SignOutIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { BackTitle, Panel, Section, Toggle } from "@/components/kit";
-import { PinCheck } from "@/components/pin-check";
-import { resetAccount } from "@/lib/account";
+import { BackTitle, Choices, Initials, Panel, Section, Toggle } from "@/components/kit";
+import { PinCheck, PinCreate } from "@/components/pin-check";
+import { resetAccount, setSetting, setSignedOut, useAccount } from "@/lib/account";
+import { setLang, t, useLang } from "@/lib/i18n";
+import { owner } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -19,7 +21,12 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
-type ToggleRow = { key: string; label: string; description: string };
+type ToggleRow = { key: "email" | "push" | "weekly"; label: string; description: string };
+
+const languages = [
+  { label: "English", value: "en" },
+  { label: "العربية", value: "ar" },
+] as const;
 
 const notificationRows: ToggleRow[] = [
   { key: "email", label: "Email alerts", description: "Receipts, statements, and account updates" },
@@ -54,79 +61,102 @@ function SwitchRow({
 }
 
 function SettingsPage() {
-  const [notifications, setNotifications] = useState({ email: true, push: true, weekly: false });
-  const [twoFactor, setTwoFactor] = useState(true);
-  const [checking, setChecking] = useState(false);
+  const { settings, pin } = useAccount();
+  const [view, setView] = useState<"two-factor" | "old-pin" | "new-pin" | null>(null);
   const router = useRouter();
+  const lang = useLang();
+  const close = () => setView(null);
 
-  const toggleNotification = (key: keyof typeof notifications) =>
-    setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
-
-  if (checking)
+  if (view === "two-factor")
     return (
       <PinCheck
-        detail="To turn off two-factor authentication"
-        onBack={() => setChecking(false)}
+        detail={t("To turn off two-factor authentication")}
+        onBack={close}
         onPass={() => {
-          setChecking(false);
-          setTwoFactor(false);
-          toast("Two-factor authentication is off");
+          close();
+          setSetting("twoFactor", false);
+          toast(t("Two-factor authentication is off"));
+        }}
+      />
+    );
+  if (view === "old-pin")
+    return (
+      <PinCheck
+        detail={t("Type your current PIN first")}
+        onBack={close}
+        onPass={() => setView("new-pin")}
+      />
+    );
+  if (view === "new-pin")
+    return (
+      <PinCreate
+        onBack={close}
+        onDone={() => {
+          close();
+          toast(t("Your new PIN is ready"));
         }}
       />
     );
 
   return (
     <div className="space-y-5">
-      <BackTitle title="Settings" onBack={() => void router.navigate({ to: "/" })} />
+      <BackTitle title={t("Settings")} onBack={() => void router.navigate({ to: "/" })} />
 
       <Panel className="flex items-center gap-4">
-        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-soft text-base font-bold">
-          AM
-        </span>
+        <Initials
+          name={owner.name}
+          className="size-14 bg-primary-soft text-base text-primary-foreground"
+        />
         <div className="min-w-0 flex-1">
-          <p className="text-base font-bold">Alex Moreau</p>
-          <p className="truncate text-sm text-primary-muted">alex@northwind.co</p>
+          <p className="text-base font-bold">{t(owner.name)}</p>
+          <p className="truncate text-sm text-primary-muted">{owner.email}</p>
         </div>
       </Panel>
 
-      <Section title="Security">
+      <Section title={t("Language")}>
+        <div className="mt-3">
+          <Choices options={languages} value={lang} onChange={setLang} />
+        </div>
+      </Section>
+
+      <Section title={t("Security")}>
         <div className="mt-1 divide-y divide-border">
           <SwitchRow
-            checked={twoFactor}
+            checked={settings.twoFactor}
             onChange={() => {
-              if (twoFactor) return setChecking(true);
-              setTwoFactor(true);
-              toast("Two-factor authentication is on");
+              if (settings.twoFactor) return setView("two-factor");
+              setSetting("twoFactor", true);
+              toast(t("Two-factor authentication is on"));
             }}
-            label="Two-factor authentication"
-            description="Ask for a code from your phone at sign in"
+            label={t("Two-factor authentication")}
+            description={t("Ask for a code from your phone at sign in")}
           />
           <div className="flex items-center justify-between gap-4 pt-3">
             <div>
               <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                <LockIcon className="size-4" /> Password
+                <LockIcon className="size-4" /> {t("PIN")}
               </p>
-              <p className="text-xs text-muted-foreground">Last changed 3 months ago</p>
+              <p className="text-xs text-muted-foreground">{t("Asked before you send money")}</p>
             </div>
             <button
-              onClick={() => toast("Password changes aren't wired up in this prototype")}
-              className="press h-11 rounded-full border border-border px-5 text-sm font-semibold"
+              onClick={() => setView(pin ? "old-pin" : "new-pin")}
+              className="press h-11 shrink-0 rounded-full border border-border px-5 text-sm font-semibold"
             >
-              Change
+              {t(pin ? "Change PIN" : "Create PIN")}
             </button>
           </div>
         </div>
       </Section>
 
-      <Section title="Notifications">
+      <Section title={t("Notifications")}>
         <div className="mt-1 divide-y divide-border">
           {notificationRows.map((row) => (
             <SwitchRow
               key={row.key}
-              checked={notifications[row.key as keyof typeof notifications]}
-              onChange={() => toggleNotification(row.key as keyof typeof notifications)}
-              label={row.label}
-              description={row.description}
+              checked={settings[row.key]}
+              onChange={() => setSetting(row.key, !settings[row.key])}
+              label={t(row.label)}
+              description={t(row.description)}
             />
           ))}
         </div>
@@ -134,28 +164,30 @@ function SettingsPage() {
 
       <div className="space-y-3">
         <Link to="/people" className="btn-quiet">
-          Manage people
+          {t("Manage people")}
         </Link>
         <button
           onClick={() => {
-            resetAccount();
-            toast("The sample data is back");
+            const undo = resetAccount();
+            toast(t("The sample data is back"), { action: { label: t("Undo"), onClick: undo } });
           }}
           className="btn-quiet"
         >
-          Reset the demo
+          {t("Reset the demo")}
+        </button>
+        <button
+          onClick={() => {
+            void router.navigate({ to: "/" });
+            setSignedOut(true);
+          }}
+          className="btn-quiet text-destructive"
+        >
+          <SignOutIcon className="size-4" /> {t("Sign out")}
         </button>
       </div>
 
-      <button
-        onClick={() => toast("Sign out isn't wired up in this prototype")}
-        className="btn-quiet text-destructive"
-      >
-        <SignOutIcon className="size-4" /> Sign out
-      </button>
-
       <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-        <LogoMark className="size-4" /> Wared 1.0
+        <LogoMark className="size-4" /> {t("Wared")} 1.0
       </p>
     </div>
   );

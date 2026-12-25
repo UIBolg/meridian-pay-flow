@@ -8,7 +8,8 @@ import {
   SearchIcon,
 } from "@/components/icons";
 import { tapFeedback } from "@/lib/native";
-import { money, type Txn } from "@/lib/mock-data";
+import { amountOnly, currency, dayLabel, isArabic, money, t } from "@/lib/i18n";
+import type { Txn } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 /** The one dark surface on a screen. Only for the figure that matters most. */
@@ -52,43 +53,91 @@ export function PageTitle({ title, detail }: { title: string; detail: string }) 
   );
 }
 
-export function Initials({ children, className }: { children: string; className?: string }) {
+/** The first letters of a name, in the language on screen. */
+export function Initials({ name, className }: { name: string; className?: string }) {
+  const words = t(name)
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/^ال(?=..)/, ""));
+  const letters = (words.length > 1 ? words.slice(0, 2) : [...(words[0] ?? "")].slice(0, 2)).map(
+    (part) => [...part][0]?.toUpperCase(),
+  );
+  // Arabic letters would join up without a space.
+  const arabic = /[\u0600-\u06ff]/.test(letters.join(""));
   return (
     <span
+      aria-hidden="true"
       className={cn(
         "grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent",
         className,
       )}
     >
-      {children}
+      {letters.join(arabic ? " " : "")}
     </span>
   );
 }
+
+/** The key figure on a screen, with a smaller currency. */
+export function BigMoney({
+  value,
+  sign,
+  className,
+}: {
+  value: number;
+  sign?: boolean;
+  className?: string;
+}) {
+  const mark = sign && (value < 0 ? "−" : "+");
+  const unit = <span className="text-[0.55em] font-semibold">{currency()}</span>;
+  return (
+    <p
+      className={cn(
+        "whitespace-nowrap text-4xl font-bold tabular-nums tracking-tight max-[359px]:text-3xl",
+        className,
+      )}
+    >
+      <span className="sr-only">{money(value, { sign: !!sign })}</span>
+      <span aria-hidden="true" className="inline-flex items-baseline gap-1.5 rtl:flex-row-reverse">
+        <span>
+          {!isArabic() && mark}
+          {unit}
+        </span>
+        <span dir="ltr">
+          {isArabic() && mark}
+          {amountOnly(value)}
+        </span>
+      </span>
+    </p>
+  );
+}
+
+/** What a payment is, like "Transport" or "Invoice 1040". */
+export const txnType = (txn: Txn) =>
+  txn.invoiceNumber ? t("Invoice {n}", { n: txn.invoiceNumber }) : t(txn.category);
 
 export function TxnRow({ txn }: { txn: Txn }) {
   const incoming = txn.amount > 0;
   return (
     <li>
       <Link to="/payments" search={{ id: txn.id }} className="press flex items-center gap-3 py-3">
-        <Initials>{txn.initials}</Initials>
+        <Initials name={txn.merchant} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{txn.merchant}</p>
+          <p className="truncate text-sm font-semibold">{t(txn.merchant)}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {txn.category}
+            {txnType(txn)}
             {txn.note && ` · ${txn.note}`}
           </p>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <p
             className={cn(
               "text-sm font-bold tabular-nums",
               incoming ? "text-success" : "text-destructive",
             )}
           >
-            {incoming ? "+" : "−"}
-            {money(Math.abs(txn.amount))}
+            {money(txn.amount, { sign: true })}
           </p>
-          <p className="text-xs text-muted-foreground">{txn.when}</p>
+          <p className="text-xs text-muted-foreground">{dayLabel(txn.day)}</p>
         </div>
       </Link>
     </li>
@@ -121,8 +170,8 @@ export function Toggle({
       >
         <span
           className={cn(
-            "absolute left-0.5 top-0.5 size-5 rounded-full bg-card transition-transform duration-150 group-active:scale-90",
-            checked && "translate-x-4",
+            "absolute start-0.5 top-0.5 size-5 rounded-full bg-card transition-transform duration-150 group-active:scale-90",
+            checked && "translate-x-4 rtl:-translate-x-4",
           )}
         />
       </span>
@@ -133,7 +182,7 @@ export function Toggle({
 /** Arrow on the right of a `btn-main` button. */
 export function ButtonArrow() {
   return (
-    <span className="grid size-10 place-items-center rounded-full bg-accent-strong transition-transform duration-150 group-active:translate-x-0.5 group-disabled:bg-transparent">
+    <span className="grid size-10 place-items-center rounded-full bg-accent-strong transition-transform duration-150 group-active:translate-x-0.5 rtl:group-active:-translate-x-0.5 group-disabled:bg-transparent">
       <ArrowRightIcon />
     </span>
   );
@@ -154,7 +203,7 @@ export function BackTitle({
       {onBack && (
         <button
           onClick={onBack}
-          aria-label="Back"
+          aria-label={t("Back")}
           className="press grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-card"
         >
           <ArrowLeftIcon />
@@ -170,7 +219,7 @@ export function DetailRow({ label, children }: { label: string; children: ReactN
   return (
     <div className="flex items-center justify-between gap-6 py-2.5">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="truncate font-semibold">{children}</dd>
+      <dd className="min-w-0 break-words text-end font-semibold">{children}</dd>
     </div>
   );
 }
@@ -223,19 +272,19 @@ export function SearchField({
 }) {
   return (
     <div className="relative">
-      <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+      <SearchIcon className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
         placeholder={placeholder}
-        className="field pl-12 pr-12"
+        className="field ps-12 pe-12"
       />
       {value && (
         <button
-          aria-label="Clear search"
+          aria-label={t("Clear search")}
           onClick={() => onChange("")}
-          className="press absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full text-muted-foreground"
+          className="press absolute end-0.5 top-0.5 grid size-11 place-items-center rounded-full text-muted-foreground"
         >
           <CloseIcon className="size-4" />
         </button>
@@ -276,7 +325,7 @@ export function Choices<T extends string>({
 
 export function Keypad({ onKey, dot = true }: { onKey: (key: string) => void; dot?: boolean }) {
   return (
-    <div className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-1">
+    <div dir="ltr" className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-1">
       {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) =>
         k === "." && !dot ? (
           <span key={k} />
@@ -288,7 +337,7 @@ export function Keypad({ onKey, dot = true }: { onKey: (key: string) => void; do
               tapFeedback();
               onKey(k);
             }}
-            aria-label={k === "back" ? "Delete last digit" : `Enter ${k}`}
+            aria-label={k === "back" ? t("Delete last digit") : t("Enter {n}", { n: k })}
             className="flex h-11 items-center justify-center rounded-full text-xl font-semibold press active:bg-accent-soft"
           >
             {k === "back" ? <DeleteIcon className="size-6" /> : k}

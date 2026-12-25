@@ -1,17 +1,20 @@
 import { useSyncExternalStore } from "react";
+import { dayKey, t } from "@/lib/i18n";
 import {
-  accountOf,
-  allRecipients,
-  balance as openingBalance,
-  cards as openingCards,
-  invoices as openingInvoices,
-  transactions as openingTransactions,
+  categories,
+  monthlyTotals,
+  openingBalance,
+  sampleCards,
+  sampleInvoices,
+  samplePeople,
+  sampleTransactions,
+  weeklySpending,
   type Invoice,
   type Person,
   type Txn,
 } from "@/lib/mock-data";
 
-type Card = (typeof openingCards)[number];
+type Card = (typeof sampleCards)[number];
 type Account = {
   balance: number;
   transactions: Txn[];
@@ -20,19 +23,26 @@ type Account = {
   /** Ids of the last people paid, newest first. */
   recent: string[];
   invoices: Invoice[];
+  settings: { twoFactor: boolean; email: boolean; push: boolean; weekly: boolean };
+  /** Chosen the first time it is needed. A real bank would keep it on its server. */
+  pin: string | null;
+  signedOut: boolean;
 };
 
 const opening: Account = {
   balance: openingBalance,
-  transactions: openingTransactions,
-  cards: openingCards,
-  people: allRecipients,
+  transactions: sampleTransactions(),
+  cards: sampleCards,
+  people: samplePeople,
   recent: ["p1", "p2", "p3", "p4", "p5"],
-  invoices: openingInvoices,
+  invoices: sampleInvoices(),
+  settings: { twoFactor: true, email: true, push: true, weekly: false },
+  pin: null,
+  signedOut: false,
 };
 
 /** Change the number when the saved shape changes, so old saves are ignored. */
-const STORAGE_KEY = "wared-account-1";
+const STORAGE_KEY = "wared-account-2";
 
 function load(): Account {
   try {
@@ -46,7 +56,8 @@ function load(): Account {
 let account = load();
 const listeners = new Set<() => void>();
 
-const toCents = (value: number) => Math.round(value * 100);
+/** Whole fils, so sums stay exact. */
+const toFils = (value: number) => Math.round(value * 1000);
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 function update(next: Partial<Account>) {
@@ -75,12 +86,22 @@ export function useAccount() {
   );
 }
 
-export const resetAccount = () => update(opening);
+/** Returns a function that brings everything back. */
+export function resetAccount() {
+  const before = account;
+  update(opening);
+  return () => update(before);
+}
 
-function addTxn(txn: Omit<Txn, "id" | "when">) {
-  const added: Txn = { ...txn, id: newId(), when: "Today" };
+export const setPin = (pin: string) => update({ pin });
+export const setSignedOut = (signedOut: boolean) => update({ signedOut });
+export const setSetting = (key: keyof Account["settings"], on: boolean) =>
+  update({ settings: { ...account.settings, [key]: on } });
+
+function addTxn(txn: Omit<Txn, "id" | "day" | "added">) {
+  const added: Txn = { ...txn, id: newId(), day: dayKey(), added: true };
   update({
-    balance: (toCents(account.balance) + toCents(txn.amount)) / 100,
+    balance: (toFils(account.balance) + toFils(txn.amount)) / 1000,
     transactions: [added, ...account.transactions],
   });
   return added;
@@ -92,8 +113,8 @@ export function sendMoney(person: Person, amount: number, note: string) {
     merchant: person.name,
     category: "Transfer",
     amount: -amount,
-    initials: person.initials,
-    account: accountOf(person),
+    bank: person.bank,
+    last4: person.last4,
     note: note.trim() || undefined,
   });
 }
@@ -108,18 +129,11 @@ export function setLimit(cardId: string, limit: number) {
 
 export const limitUsed = (card: Card) => Math.min(100, Math.round((card.spent / card.limit) * 100));
 
-function initialsOf(name: string) {
-  const words = name.trim().split(/\s+/);
-  const letters =
-    words.length > 1 ? [words[0], words[1]].map((w) => [...w!][0]) : [...name.trim()].slice(0, 2);
-  return letters.join("").toUpperCase();
-}
-
 export type PersonDetails = Pick<Person, "name" | "bank" | "last4">;
 
 /** Adds a person, or updates the one with `id`. */
 export function savePerson(details: PersonDetails, id?: string) {
-  const person: Person = { ...details, id: id ?? newId(), initials: initialsOf(details.name) };
+  const person: Person = { ...details, id: id ?? newId() };
   update({
     people: id
       ? account.people.map((p) => (p.id === id ? person : p))
@@ -144,11 +158,9 @@ export function createInvoice(client: Person, work: string, amount: number, due:
     id: newId(),
     number,
     client: client.name,
-    initials: client.initials,
     work,
     amount,
     due,
-    status: "unpaid",
   };
   update({ invoices: [invoice, ...account.invoices] });
   return invoice;
@@ -166,25 +178,81 @@ export function receivePayment(invoice: Invoice) {
   const client = account.people.find((p) => p.name === invoice.client);
   const txn = addTxn({
     merchant: invoice.client,
-    category: `Invoice ${invoice.number}`,
+    category: "Invoice",
     amount: invoice.amount,
-    initials: invoice.initials,
-    account: client && accountOf(client),
-    invoiceId: invoice.id,
+    bank: client?.bank,
+    last4: client?.last4,
+    invoiceNumber: invoice.number,
   });
   update({
-    invoices: account.invoices.map((i) =>
-      i.id === invoice.id ? { ...i, status: "paid", txnId: txn.id } : i,
-    ),
+    invoices: account.invoices.map((i) => (i.id === invoice.id ? { ...i, txnId: txn.id } : i)),
   });
+}
+
+export function statusOf(invoice: Invoice) {
+  if (invoice.txnId) return "paid";
+  return invoice.due < dayKey() ? "late" : "unpaid";
 }
 
 /** What clients still owe. */
 export function owed(invoices: Invoice[]) {
-  const open = invoices.filter((i) => i.status !== "paid");
+  const open = invoices.filter((i) => !i.txnId);
   return {
     total: open.reduce((sum, i) => sum + i.amount, 0),
     count: open.length,
-    late: open.filter((i) => i.status === "late").length,
+    late: open.filter((i) => statusOf(i) === "late").length,
   };
 }
+
+const sum = (txns: Txn[]) => txns.reduce((total, txn) => total + Math.abs(txn.amount), 0);
+
+/** Spending for the last seven days, today last. Includes money sent in the app. */
+export function weekOf(transactions: Txn[]) {
+  return weeklySpending.map((amount, i) => {
+    const day = dayKey(i - 6);
+    const sent = transactions.filter((x) => x.added && x.amount < 0 && x.day === day);
+    return { day, amount: amount + sum(sent) };
+  });
+}
+
+/** Income and spending per month, this month last. Includes money moved in the app. */
+export function monthsOf(transactions: Txn[], count: number) {
+  const now = new Date();
+  return monthlyTotals
+    .map((base, i) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1, 12);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const moved = transactions.filter((x) => x.added && x.day.startsWith(key));
+      const sent = sum(moved.filter((x) => x.amount < 0));
+      return {
+        key,
+        date,
+        sent,
+        spent: base.spent + sent,
+        income: base.income + sum(moved.filter((x) => x.amount > 0)),
+      };
+    })
+    .slice(-count);
+}
+
+/** Spending by group, biggest first. Adds up to the total spent in the same months. */
+export function groupsOf(months: ReturnType<typeof monthsOf>) {
+  const total = months.reduce((all, m) => all + m.spent, 0);
+  const sent = months.reduce((all, m) => all + m.sent, 0);
+  return [
+    ...categories.map((c) => ({ name: c.name, amount: ((total - sent) * c.share) / 100 })),
+    ...(sent > 0 ? [{ name: "Transfers", amount: sent }] : []),
+  ]
+    .map((g) => ({ ...g, percent: Math.round((g.amount / total) * 100) }))
+    .sort((a, b) => b.amount - a.amount);
+}
+
+export const accountOf = (p: { bank: string; last4: string }) => `${t(p.bank)} •••• ${p.last4}`;
+
+/** Matches what is on screen and the original text, so search works in both languages. */
+export const matches = (query: string, parts: (string | number | undefined)[]) =>
+  parts
+    .flatMap((part) => (part === undefined ? [] : [String(part), t(String(part))]))
+    .join(" ")
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());

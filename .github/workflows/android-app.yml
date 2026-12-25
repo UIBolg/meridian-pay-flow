@@ -25,6 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - run: bun install --frozen-lockfile
       - run: bun run build:app
@@ -32,7 +33,8 @@ jobs:
       - name: Build the app
         working-directory: android
         run: |
-          ./gradlew assembleRelease
+          # The library servers sometimes refuse a busy GitHub machine for a minute.
+          for wait in 60 120 0; do ./gradlew assembleRelease && break; [ $wait = 0 ] && exit 1; sleep $wait; done
           cp app/build/outputs/apk/release/app-release.apk ../Wared.apk
 
       - name: Allow the emulator to use hardware speed
