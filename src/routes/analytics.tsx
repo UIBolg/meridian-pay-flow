@@ -8,11 +8,10 @@ import { categories, monthly, money, transactions } from "@/lib/mock-data";
 export const Route = createFileRoute("/analytics")({
   head: () => ({
     meta: [
-      { title: "Analytics — Central Bank" },
+      { title: "Analytics — Wared" },
       {
         name: "description",
-        content:
-          "Spending trends, category breakdown, and top merchants for your Central Bank account.",
+        content: "Spending trends, category breakdown, and top merchants for your Wared account.",
       },
     ],
   }),

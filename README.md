@@ -1,4 +1,13 @@
-# Central Bank Finance Hub
+# Wared
+
+A concept business banking app for Android and iPhone. All data is sample data.
+
+- **Android:** [download the app](https://github.com/UIBolg/meridian-pay-flow/releases/latest/download/Wared.apk) and open the file to install it.
+- **iPhone:** open https://uibolg.github.io/meridian-pay-flow/ in Safari, tap Share, then Add to Home Screen. The Xcode project for an App Store build is in `ios/`.
+
+`bun run build:app` rebuilds the screens and copies them into `android/` and `ios/`. Every push to `main` builds a new Android file.
+
+## Original brief
 
 Build a modern fintech/banking web app called "Meridian" with 2 pages: a Home Dashboard and a Send Money (Transfer) flow. Light, minimal, clean-corporate aesthetic — think a mix of a premium neobank and enterprise fintech (Mercury, Ramp, Revolut business).
 

@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { LockIcon, SignOutIcon } from "@/components/icons";
+import { LockIcon, LogoMark, SignOutIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { PageTitle, Panel, Section, Toggle } from "@/components/kit";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Central Bank" },
+      { title: "Settings — Wared" },
       {
         name: "description",
         content: "Manage your security and notification preferences.",
@@ -124,6 +124,10 @@ function SettingsPage() {
       >
         <SignOutIcon className="size-4" /> Sign out
       </button>
+
+      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <LogoMark className="size-4" /> Wared 1.0
+      </p>
     </div>
   );
 }

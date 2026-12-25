@@ -10,11 +10,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/cards")({
   head: () => ({
     meta: [
-      { title: "Cards — Central Bank" },
+      { title: "Cards — Wared" },
       {
         name: "description",
-        content:
-          "Manage your Central Bank cards: freeze, track spending limits, and review activity.",
+        content: "Manage your Wared cards: freeze, track spending limits, and review activity.",
       },
     ],
   }),

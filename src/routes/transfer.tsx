@@ -10,19 +10,20 @@ import {
 } from "@/components/icons";
 import { ButtonArrow, Initials, Panel } from "@/components/kit";
 import { cn } from "@/lib/utils";
+import { successFeedback, tapFeedback, useBackButton } from "@/lib/native";
 import { sendMoney, useAccount } from "@/lib/account";
 import { allRecipients, money, recentRecipients, type Person } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/transfer")({
   head: () => ({
     meta: [
-      { title: "Send Money — Central Bank" },
+      { title: "Send Money — Wared" },
       {
         name: "description",
         content:
-          "Send money instantly to saved recipients with Central Bank: pick a person, set an amount, confirm.",
+          "Send money instantly to saved recipients with Wared: pick a person, set an amount, confirm.",
       },
-      { property: "og:title", content: "Send Money — Central Bank" },
+      { property: "og:title", content: "Send Money — Wared" },
       {
         property: "og:description",
         content: "A three-step transfer flow: recipient, amount, review and confirm.",
@@ -70,6 +71,8 @@ function TransferPage() {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
   }, [step]);
 
+  useBackButton(() => setStep(step - 1), step === 1 || step === 2);
+
   const reset = () => {
     setStep(0);
     setPerson(null);
@@ -86,10 +89,12 @@ function TransferPage() {
   const confirm = () => {
     if (!person) return;
     sendMoney(person, numeric, note);
+    successFeedback();
     setStep(3);
   };
 
   const tapKey = (key: string) => {
+    tapFeedback();
     setAmount((prev) => {
       if (key === "back") return prev.slice(0, -1);
       if (key === ".") return prev.includes(".") ? prev : prev === "" ? "0." : prev + ".";
@@ -99,13 +104,13 @@ function TransferPage() {
     });
   };
 
-  const arrival = person?.bank.startsWith("Central Bank") ? "Instant" : "1–2 business days";
+  const arrival = person?.bank.startsWith("Wared") ? "Instant" : "1–2 business days";
   const overBalance = numeric > balance;
 
   return (
     <div data-focus-flow={step > 0 || undefined}>
       {step < 3 && (
-        <header className="-mt-2 mb-4">
+        <header className="mb-4">
           <div className="flex h-11 items-center gap-3">
             {step > 0 && (
               <button
@@ -220,7 +225,7 @@ function TransferPage() {
                 autoFocus
                 aria-label="Amount"
                 style={{ width: `${Math.max(1, amount.length) + 0.2}ch` }}
-                inputMode="decimal"
+                inputMode="none"
                 value={amount}
                 onChange={(e) => {
                   if (/^\d*\.?\d{0,2}$/.test(e.target.value)) setAmount(e.target.value);

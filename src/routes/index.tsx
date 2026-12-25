@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CardIcon, ChevronIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
+import { GetApp } from "@/components/get-app";
 import { ButtonArrow, PageTitle, Panel, Section, TxnRow } from "@/components/kit";
 import { limitUsed, useAccount } from "@/lib/account";
 import { money, weekly } from "@/lib/mock-data";
@@ -9,13 +10,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Central Bank Business Banking" },
+      { title: "Wared" },
       {
         name: "description",
-        content:
-          "See your Central Bank balance, cards, weekly spending and recent transactions in one clean dashboard.",
+        content: "See your Wared balance, cards, weekly spending and recent transactions.",
       },
-      { property: "og:title", content: "Dashboard — Central Bank Business Banking" },
+      { property: "og:title", content: "Wared" },
       {
         property: "og:description",
         content: "Balance, cards, spending insights and recent activity at a glance.",
@@ -37,7 +37,18 @@ function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <PageTitle title="Good morning, Alex" detail="Thursday, March 13" />
+      <GetApp />
+
+      <div className="flex items-center justify-between gap-3">
+        <PageTitle title="Good morning, Alex" detail="Thursday, March 13" />
+        <Link
+          to="/settings"
+          aria-label="Open settings"
+          className="press grid size-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+        >
+          AM
+        </Link>
+      </div>
 
       <Panel>
         <p className="text-sm text-primary-muted">Total balance</p>

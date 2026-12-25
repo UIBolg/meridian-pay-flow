@@ -1,0 +1,44 @@
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "package.json"
+      - "capacitor.config.ts"
+      - ".github/workflows/iphone-app.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: bun install --frozen-lockfile
+      - run: bun run build:app
+
+      - name: Build for the iPhone simulator
+        working-directory: ios/App
+        run: >
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+
+      - name: Open the app on a simulator
+        run: |
+          id=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+          pid=$(xcrun simctl launch "$id" com.wared.app | awk '{print $2}')
+          sleep 15
+          ps -p "$pid" >/dev/null && echo "The app is running"

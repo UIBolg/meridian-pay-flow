@@ -1,13 +1,7 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import {
-  AnalyticsIcon,
-  CardIcon,
-  HomeIcon,
-  LogoMark,
-  SettingsIcon,
-  TransferIcon,
-} from "@/components/icons";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+import { AnalyticsIcon, CardIcon, HomeIcon, SettingsIcon, TransferIcon } from "@/components/icons";
+import { leaveApp, listenForBack } from "@/lib/native";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -19,37 +13,31 @@ const nav = [
   { label: "Settings", icon: SettingsIcon, to: "/settings" as const },
 ];
 
-function Logo() {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-        <LogoMark />
-      </div>
-      <span className="text-base font-bold tracking-tight">Central Bank</span>
-    </div>
-  );
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
+
+  useEffect(
+    () =>
+      listenForBack(() => {
+        if (router.state.location.pathname === "/") leaveApp();
+        else void router.navigate({ to: "/" });
+      }),
+    [router],
+  );
 
   return (
     <div className="framed:grid framed:min-h-dvh framed:place-items-center framed:bg-border">
       <div className="group/shell relative flex h-dvh w-full flex-col overflow-hidden bg-background framed:h-[min(864px,calc(100dvh-2rem))] framed:w-[410px] framed:rounded-[3rem] framed:border-10 framed:border-primary framed:shadow-lift">
-        <header className="z-30 flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
-          <Logo />
-          <Link
-            to="/settings"
-            aria-label="Open settings"
-            className="press grid size-11 place-items-center"
-          >
-            <span className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-              AM
-            </span>
-          </Link>
-        </header>
+        {/* Phone frame on large screens: the camera cutout sits where a phone's would. */}
+        <div aria-hidden="true" className="hidden h-11 shrink-0 place-items-center framed:grid">
+          <span className="h-6 w-24 rounded-full bg-primary" />
+        </div>
 
-        <main id="app-scroll" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-6">
+        <main
+          id="app-scroll"
+          className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))]"
+        >
           {children}
         </main>
 

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Central Bank's own icon set. One 24px grid, one 1.75 stroke and round ends,
- * matching the roof and columns of the logo.
+ * Wared's own icon set. One 24px grid, one 1.75 stroke and round ends, matching the logo.
  */
 function icon(paths: ReactNode) {
   return function Icon({ className = "size-5" }: { className?: string }) {
@@ -24,7 +23,10 @@ function icon(paths: ReactNode) {
 }
 
 export const LogoMark = icon(
-  <path d="M12 3.2 20 8H4l8-4.8ZM5.5 11v6.5M10 11v6.5M14 11v6.5M18.5 11v6.5M3.5 20.5h17" />,
+  <>
+    <path d="M3.5 9.5 8 19.5l4-8 4 8 4.5-10" />
+    <circle cx="12" cy="5.5" r="1.6" fill="currentColor" />
+  </>,
 );
 export const HomeIcon = icon(<path d="M3.5 10.5 12 4l8.5 6.5M5.5 9.2V20h13V9.2M10 20v-5.5h4V20" />);
 export const TransferIcon = icon(<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4" />);

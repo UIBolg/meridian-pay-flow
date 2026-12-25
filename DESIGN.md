@@ -1,4 +1,4 @@
-# Central Bank design rules
+# Wared design rules
 
 - **Color:** indigo is the brand and every main action. Navy holds the one key figure on a screen. Green is money in, red is money out or a warning. No other colors, no gradients, no see-through layers.
 - **Type:** Manrope only. 12, 14, 16, 20, 24 and 36px, with 60px for the amount being typed. Weights 400, 600 and 700. Money uses equal-width digits.

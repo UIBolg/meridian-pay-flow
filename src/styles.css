@@ -111,6 +111,18 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Behave like an app: no text selection, tap flash, double-tap zoom or page bounce. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  input {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   h1,

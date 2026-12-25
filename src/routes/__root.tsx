@@ -62,7 +62,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             Try again
           </button>
           <a
-            href="/"
+            href={import.meta.env.BASE_URL}
             className="inline-flex items-center justify-center rounded-xl border border-input bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
           >
             Go home
@@ -78,23 +78,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Central Bank — Modern Business Banking" },
+      { title: "Wared" },
       {
         name: "description",
-        content:
-          "Central Bank is a modern business banking dashboard for balances, cards and instant transfers.",
+        content: "Wared is a business banking app for your balance, cards and transfers.",
       },
-      { property: "og:title", content: "Central Bank — Modern Business Banking" },
+      { property: "og:title", content: "Wared" },
       {
         property: "og:description",
-        content: "Track balances, manage cards and send money instantly with Central Bank.",
+        content: "Track balances, manage cards and send money instantly with Wared.",
       },
+      { name: "theme-color", content: "#f7f7f8" },
+      { name: "apple-mobile-web-app-title", content: "Wared" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: `${import.meta.env.BASE_URL}icon.svg`, type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}apple-touch-icon.png` },
+      { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
     ],
   }),
   shellComponent: RootShell,
