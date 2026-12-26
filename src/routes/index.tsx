@@ -98,48 +98,52 @@ function Dashboard() {
         </Link>
       </Panel>
 
-      {waiting.count > 0 && (
-        <Link
-          to="/invoices"
-          className="press flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-            <InvoiceIcon />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">
-              {t("Clients owe you {amount}", { amount: money(waiting.total) })}
-            </span>
-            <span className="block text-xs text-muted-foreground">
-              {t("{n} not paid", { n: waiting.count })}
-              {waiting.late > 0 && ` · ${t("{n} late", { n: waiting.late })}`}
-            </span>
-          </span>
-          <ChevronIcon className="size-4 text-muted-foreground" />
-        </Link>
-      )}
+      {(waiting.count > 0 || nearLimit.length > 0) && (
+        <div className="space-y-3">
+          {waiting.count > 0 && (
+            <Link
+              to="/invoices"
+              className="press flex items-center gap-3 rounded-2xl bg-card px-5 py-4 shadow-card"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+                <InvoiceIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">
+                  {t("Clients owe you {amount}", { amount: money(waiting.total) })}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("{n} not paid", { n: waiting.count })}
+                  {waiting.late > 0 && ` · ${t("{n} late", { n: waiting.late })}`}
+                </span>
+              </span>
+              <ChevronIcon className="size-4 text-muted-foreground" />
+            </Link>
+          )}
 
-      {nearLimit.map((card) => (
-        <Link
-          key={card.id}
-          to="/cards"
-          className="press flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-destructive-soft text-destructive">
-            <CardIcon />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">
-              {t("{name} is near its limit", { name: t(card.label) })}
-            </span>
-            <span className="block text-xs text-muted-foreground">
-              {t("{n}% used", { n: limitUsed(card) })}
-              {card.frozen && ` · ${t("Frozen")}`}
-            </span>
-          </span>
-          <ChevronIcon className="size-4 text-muted-foreground" />
-        </Link>
-      ))}
+          {nearLimit.map((card) => (
+            <Link
+              key={card.id}
+              to="/cards"
+              className="press flex items-center gap-3 rounded-2xl bg-card px-5 py-4 shadow-card"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-destructive-soft text-destructive">
+                <CardIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">
+                  {t("{name} is near its limit", { name: t(card.label) })}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("{n}% used", { n: limitUsed(card) })}
+                  {card.frozen && ` · ${t("Frozen")}`}
+                </span>
+              </span>
+              <ChevronIcon className="size-4 text-muted-foreground" />
+            </Link>
+          ))}
+        </div>
+      )}
 
       <Section
         title={t("Spending")}
