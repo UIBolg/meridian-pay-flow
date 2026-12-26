@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute inset-y-0 start-0 w-1/5 rounded-[1.375rem] bg-accent shadow-card transition duration-300 ease-out",
+                  "absolute inset-y-0 start-0 w-1/5 rounded-[1.375rem] bg-accent-soft/85 transition duration-300 ease-out",
                   tab < 0 && "opacity-0",
                 )}
                 style={{
@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   to={item.to}
                   className={cn(
                     "relative flex h-13 w-1/5 flex-col items-center justify-center gap-1 rounded-[1.375rem] transition duration-300 ease-out active:scale-95",
-                    i === tab ? "text-accent-foreground" : "text-foreground",
+                    i === tab ? "text-accent" : "text-foreground",
                   )}
                 >
                   <item.icon className="size-5" />
