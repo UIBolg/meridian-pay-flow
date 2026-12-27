@@ -61,11 +61,8 @@ function Dashboard() {
           title={greeting(t(owner.name).split(" ")[0] ?? "")}
           detail={formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })}
         />
-        <Link
-          to="/settings"
-          aria-label={t("Open settings")}
-          className="press shrink-0 rounded-full"
-        >
+        <Link to="/settings" className="press shrink-0 rounded-full">
+          <span className="sr-only">{t("Open settings")}</span>
           <Initials
             name={owner.name}
             className="size-11 bg-primary text-sm text-primary-foreground"
@@ -156,11 +153,11 @@ function Dashboard() {
           {weekly.map((w) => (
             <button
               key={w.day}
-              aria-label={`${weekday(w.day, "long")}, ${money(w.amount)}`}
               aria-pressed={w.day === day}
               onClick={() => setDay(w.day === day ? null : w.day)}
-              className="group flex flex-1 flex-col items-center gap-2 px-1"
+              className="group relative flex flex-1 flex-col items-center gap-2 px-1"
             >
+              <span className="sr-only">{`${weekday(w.day, "long")}, ${money(w.amount)}`}</span>
               <span className="flex w-full flex-1 items-end">
                 <span
                   className={cn(
@@ -171,6 +168,7 @@ function Dashboard() {
                 />
               </span>
               <span
+                aria-hidden="true"
                 className={cn(
                   "text-xs",
                   w.day === day ? "font-bold text-accent" : "text-muted-foreground",

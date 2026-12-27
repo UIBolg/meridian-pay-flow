@@ -30,13 +30,13 @@ const languages = [
 ] as const;
 
 const notificationRows: ToggleRow[] = [
-  { key: "email", label: "Email alerts", description: "Receipts, statements, and account updates" },
+  { key: "email", label: "Email alerts", description: "Receipts, statements and account updates" },
   {
     key: "push",
-    label: "Push notifications",
-    description: "Transfers, freezes, and large transactions",
+    label: "Phone notifications",
+    description: "Transfers, frozen cards and large payments",
   },
-  { key: "weekly", label: "Weekly summary", description: "A Monday digest of spending and income" },
+  { key: "weekly", label: "Weekly summary", description: "Your spending and income, every Monday" },
 ];
 
 function SwitchRow({
@@ -72,12 +72,12 @@ function SettingsPage() {
   if (view === "two-factor")
     return (
       <PinCheck
-        detail={t("To turn off two-factor authentication")}
+        detail={t("To turn off two-step login")}
         onBack={close}
         onPass={() => {
           close();
           setSetting("twoFactor", false);
-          toast(t("Two-factor authentication is off"));
+          toast(t("Two-step login is off"));
         }}
       />
     );
@@ -128,17 +128,17 @@ function SettingsPage() {
             onChange={() => {
               if (settings.twoFactor) return setView("two-factor");
               setSetting("twoFactor", true);
-              toast(t("Two-factor authentication is on"));
+              toast(t("Two-step login is on"));
             }}
-            label={t("Two-factor authentication")}
-            description={t("Ask for a code from your phone when you log in")}
+            label={t("Two-step login")}
+            description={t("You'll type a code from your phone when you log in")}
           />
           <div className="flex items-center justify-between gap-4 pt-3">
             <div>
               <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <LockIcon className="size-4" /> {t("PIN")}
               </p>
-              <p className="text-xs text-muted-foreground">{t("Asked before you send money")}</p>
+              <p className="text-xs text-muted-foreground">{t("You'll need it to send money")}</p>
             </div>
             <button
               onClick={() => setView(pin ? "old-pin" : "new-pin")}

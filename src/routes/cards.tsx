@@ -52,7 +52,7 @@ function CardsPage() {
         <EmptyState
           icon={<CardIcon className="size-7" />}
           title={t("Get your first card")}
-          detail={t("Name it, set a monthly limit, and freeze it whenever you want.")}
+          detail={t("Give it a name, set a monthly limit and freeze it any time.")}
           action={t("Add a card")}
           onAction={() => setAdding(true)}
         />
@@ -153,7 +153,7 @@ function CardsPage() {
           ))}
           {activeTxns.length === 0 && (
             <li className="py-6 text-center text-sm text-muted-foreground">
-              {t("No activity yet on this card.")}
+              {t("You haven't used this card yet.")}
             </li>
           )}
         </ul>
@@ -174,7 +174,7 @@ function LimitForm({
   const error =
     (!(Number(value) > 0) && t("Enter a limit above 0")) ||
     (Number(value) < card.spent &&
-      t("Must be at least {amount}, already spent", { amount: money(card.spent) }));
+      t("You already spent {amount}. The limit can't be lower", { amount: money(card.spent) }));
   useBackButton(onDone, true);
 
   return (

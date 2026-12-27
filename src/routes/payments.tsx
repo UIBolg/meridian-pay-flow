@@ -93,7 +93,7 @@ function PaymentsPage() {
         ))}
         {list.length === 0 && (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            {t("No payments found.")}
+            {t("No payments match. Try another name or amount.")}
           </li>
         )}
       </ul>

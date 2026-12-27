@@ -10,3 +10,4 @@
 - **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash screen, which shrinks into the logo on the login screen. Reduced-motion settings are respected.
 - **Touch and contrast:** tap areas are at least 44px (chart bars: 24px wide). Text meets WCAG AA.
 - **Language:** every text goes through `t()` and has an Arabic line in `src/lib/arabic.ts`. Use start and end, never left and right. Money, digits and keypads stay left to right.
+- **Words:** short and plain, one word for each thing: "Not paid" (never "Unpaid"), "two-step login", "Go to Home". Say what happens, not how it works. An error says what is wrong and what to do. Demo limits are always stated.

@@ -61,7 +61,7 @@ function AnalyticsPage() {
 
   return (
     <div className="space-y-5">
-      <PageTitle title={t("Analytics")} detail={t("How money has moved through your account")} />
+      <PageTitle title={t("Analytics")} detail={t("What you earned and what you spent")} />
 
       <div className="flex rounded-xl bg-border p-1">
         {ranges.map((r) => (
@@ -102,7 +102,7 @@ function AnalyticsPage() {
           <span className="grid size-10 place-items-center rounded-full bg-primary-soft">
             <WalletIcon />
           </span>
-          <p className="mt-4 text-xs font-semibold text-primary-muted">{t("Net change")}</p>
+          <p className="mt-4 text-xs font-semibold text-primary-muted">{t("Difference")}</p>
           <BigMoney value={net} sign className="mt-1 text-2xl max-[359px]:text-2xl" />
         </Panel>
       </div>
@@ -130,15 +130,17 @@ function AnalyticsPage() {
             return (
               <button
                 key={m.key}
-                aria-label={t("{month}, income {income}, spent {spent}", {
-                  month: monthName(m.date),
-                  income: money(m.income),
-                  spent: money(m.spent),
-                })}
                 aria-pressed={on}
                 onClick={() => setMonth(on ? null : m.key)}
-                className="flex min-w-0 flex-1 flex-col items-center gap-2"
+                className="relative flex min-w-0 flex-1 flex-col items-center gap-2"
               >
+                <span className="sr-only">
+                  {t("{month}, income {income}, spent {spent}", {
+                    month: monthName(m.date),
+                    income: money(m.income),
+                    spent: money(m.spent),
+                  })}
+                </span>
                 <span className="flex w-full flex-1 items-end gap-0.5 px-[12%]">
                   <span
                     className={cn(
@@ -156,6 +158,7 @@ function AnalyticsPage() {
                   />
                 </span>
                 <span
+                  aria-hidden="true"
                   className={cn("text-xs", on ? "font-bold text-accent" : "text-muted-foreground")}
                 >
                   {shortMonth(m.date)}
@@ -184,7 +187,7 @@ function AnalyticsPage() {
         </ul>
       </Section>
 
-      <Section title={t("Top merchants")}>
+      <Section title={t("Where you spend most")}>
         <ul className="mt-2 divide-y divide-border">
           {topMerchants.map((m) => (
             <li key={m.merchant} className="flex items-center gap-3 py-3">

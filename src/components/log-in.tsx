@@ -267,7 +267,7 @@ function ResetPassword({
     return (
       <div>
         <SuccessPanel
-          title={t("Your password is changed")}
+          title={t("Password changed")}
           detail={t("You'll choose a new PIN the next time you send money.")}
         />
         <button onClick={() => onDone(typed)} className="btn-form mt-5">

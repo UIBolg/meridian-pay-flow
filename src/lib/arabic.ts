@@ -111,7 +111,7 @@ export const arabic: Record<string, string> = {
   "Hide password": "إخفاء كلمة المرور",
   "At least 8 characters, with letters and a number": "8 خانات على الأقل، فيها أحرف ورقم",
   "I already have an account": "لديّ حساب",
-  "Demo: this isn't a secure login. Don't use a password you use elsewhere.":
+  "Demo: this login isn't secure. Don't use a real password.":
     "عرض تجريبي: الدخول هنا غير آمن. الأفضل عدم استخدام كلمة مرور مستعملة في مكان آخر.",
   "Type the code we sent to {email}": "الرمز المرسل إلى {email}",
   "6-digit code": "الرمز من 6 أرقام",
@@ -132,7 +132,7 @@ export const arabic: Record<string, string> = {
   "Enter your email": "البريد الإلكتروني مطلوب",
   "Check the email. It should look like name@example.com":
     "البريد غير صحيح. مثال: name@example.com",
-  "This email already has an account. Log in or use another one":
+  "This email already has an account. Log in or use another email":
     "لهذا البريد حساب. يمكن تسجيل الدخول أو استخدام بريد آخر",
   "Enter a password": "كلمة المرور مطلوبة",
   "Use at least 8 characters, with letters and a number":
@@ -148,6 +148,13 @@ export const arabic: Record<string, string> = {
   "Someone already uses this name. Try another one": "الاسم مستخدم. يلزم اسم آخر",
   "You're offline. Connect to the internet and try again.":
     "لا يوجد اتصال بالإنترنت. تلزم المحاولة بعد الاتصال.",
+  "This screen isn't here": "الشاشة غير موجودة",
+  "The link may be old. You can start again from Home.":
+    "قد يكون الرابط قديماً. يمكن البدء من الرئيسية.",
+  "This screen didn't open": "لم تُفتح الشاشة",
+  "Something went wrong. Try again, or go back to Home.":
+    "حدث خطأ. تلزم المحاولة مرة ثانية أو الرجوع إلى الرئيسية.",
+  "Try again": "محاولة أخرى",
   "Something went wrong. Try again.": "حدث خطأ. تلزم المحاولة مرة ثانية.",
 
   // Log in and reset password
@@ -171,7 +178,7 @@ export const arabic: Record<string, string> = {
   "The passwords are different. Type the same one twice":
     "كلمتا المرور مختلفتان. تلزم كتابة الكلمة نفسها مرتين",
   "Save password": "حفظ كلمة المرور",
-  "Your password is changed": "تم تغيير كلمة المرور",
+  "Password changed": "تم تغيير كلمة المرور",
   "You'll choose a new PIN the next time you send money.": "سيُطلب رمز سري جديد عند إرسال المال.",
 
   // PIN
@@ -179,14 +186,14 @@ export const arabic: Record<string, string> = {
   "Create a PIN": "إنشاء رمز سري",
   "Type it again": "إدخال الرمز مرة ثانية",
   "Type the same 4 digits": "نفس الأرقام الأربعة",
-  "You will need it to send money. Don't use the PIN of a real card.":
+  "You'll need it each time you send money. Don't use the PIN of a real card.":
     "سيُطلب عند إرسال المال. الأفضل عدم استخدام رمز بطاقة حقيقية.",
   "The two PINs were different. Start again.": "الرمزان مختلفان. تلزم البداية من جديد.",
   "Wrong PIN. Try again.": "الرمز غير صحيح. محاولة أخرى؟",
   "Too many tries. Wait {n} seconds.": "محاولات كثيرة. الانتظار {n} ثانية.",
   "{n} of {all} digits entered": "تم إدخال {n} من {all} أرقام",
   "To send {amount} to {name}": "لإرسال {amount} إلى {name}",
-  "To turn off two-factor authentication": "لإيقاف التحقق بخطوتين",
+  "To turn off two-step login": "لإيقاف التحقق بخطوتين",
   "Type your current PIN first": "الرمز الحالي أولاً",
   "Your new PIN is ready": "الرمز الجديد جاهز",
 
@@ -214,7 +221,7 @@ export const arabic: Record<string, string> = {
   "Email (optional)": "البريد الإلكتروني (اختياري)",
   "Usually for (optional)": "الغرض المعتاد (اختياري)",
   "Usually for": "الغرض المعتاد",
-  "Check the name and the account. Money sent to the wrong one is hard to get back.":
+  "Check the name and the account. Money sent to the wrong account is hard to get back.":
     "من المهم التأكد من الاسم والحساب. يصعب استرجاع المال إذا أُرسل إلى حساب خاطئ.",
   "Bank of Jordan": "بنك الأردن",
   "Capital Bank": "كابيتال بنك",
@@ -243,7 +250,7 @@ export const arabic: Record<string, string> = {
   All: "الكل",
   "Money in": "الوارد",
   "Money out": "الصادر",
-  "No payments found.": "لا توجد مدفوعات.",
+  "No payments match. Try another name or amount.": "لا توجد مدفوعات.",
   "Received from": "وارد من",
   "Paid to": "مدفوع إلى",
   Date: "التاريخ",
@@ -268,11 +275,10 @@ export const arabic: Record<string, string> = {
   "New invoice": "فاتورة جديدة",
   "Not paid": "غير مدفوعة",
   Paid: "مدفوعة",
-  Unpaid: "غير مدفوعة",
   Late: "متأخرة",
   "Due {date}": "الاستحقاق {date}",
   "Everyone has paid you.": "كل الفواتير مدفوعة.",
-  "No paid invoices yet.": "لا توجد فواتير مدفوعة بعد.",
+  "No paid invoices yet. They show here when a client pays.": "لا توجد فواتير مدفوعة بعد.",
   "Paid by": "مدفوعة من",
   "Waiting for": "بانتظار",
   Work: "العمل",
@@ -287,7 +293,7 @@ export const arabic: Record<string, string> = {
   "Your tax invoice": "الفاتورة الضريبية",
   "Sent to the client": "أُرسلت إلى العميل",
   "Paid with CliQ": "مدفوعة عبر كليك",
-  "The app marks it as paid for you": "التطبيق يسجّل الدفع تلقائياً",
+  "Changes to paid when the money arrives": "التطبيق يسجّل الدفع تلقائياً",
   done: "تم",
   "not yet": "ليس بعد",
   "Your CliQ name": "اسم كليك الخاص بك",
@@ -309,7 +315,7 @@ export const arabic: Record<string, string> = {
   "14 days": "14 يوماً",
   "30 days": "30 يوماً",
   "Create invoice": "إنشاء الفاتورة",
-  "Say what the work was": "وصف العمل مطلوب",
+  "Describe the work": "وصف العمل مطلوب",
   "Enter an amount": "المبلغ مطلوب",
   "A reminder: this invoice is late.": "تذكير: هذه الفاتورة متأخرة.",
   "Invoice {n} from {name}": "فاتورة {n} من {name}",
@@ -329,20 +335,21 @@ export const arabic: Record<string, string> = {
   "Change limit": "تغيير الحد",
   "Change limit for {name}": "تغيير حد {name}",
   "Monthly limit in dinars": "الحد الشهري بالدينار",
-  "Must be at least {amount}, already spent": "يجب ألا يقل عن {amount}، وهو المصروف حتى الآن",
+  "You already spent {amount}. The limit can't be lower":
+    "يجب ألا يقل عن {amount}، وهو المصروف حتى الآن",
   "{name} limit is now {amount}": "حد {name} الآن {amount}",
   "Card activity": "حركات البطاقة",
   "1 card · {active} active": "بطاقة واحدة · الفعّالة {active}",
   "Add a card": "إضافة بطاقة",
   "Pay in shops and online": "للدفع في المتاجر وعلى الإنترنت",
   "Get your first card": "البطاقة الأولى",
-  "Name it, set a monthly limit, and freeze it whenever you want.":
+  "Give it a name, set a monthly limit and freeze it any time.":
     "لها اسم وحد شهري، ويمكن تجميدها في أي وقت.",
   "Choose a card": "نوع البطاقة",
   "Card details": "بيانات البطاقة",
   Review: "مراجعة",
   "Plastic card": "بطاقة بلاستيكية",
-  "For shops and cash machines. Arrives in 3 to 5 business days.":
+  "For shops and ATMs. Arrives in 3 to 5 business days.":
     "للمتاجر والصراف الآلي. تصل خلال 3 إلى 5 أيام عمل.",
   "For websites and apps. Ready right away.": "للمواقع والتطبيقات. جاهزة فوراً.",
   "Card name": "اسم البطاقة",
@@ -351,7 +358,7 @@ export const arabic: Record<string, string> = {
   "Enter a limit above 0": "يلزم حد أكبر من 0",
   "Delivery address": "عنوان التوصيل",
   "Street, building, area, city": "الشارع، البناية، المنطقة، المدينة",
-  "Enter the address to send it to": "عنوان التوصيل مطلوب",
+  "Enter a delivery address": "عنوان التوصيل مطلوب",
   "Monthly limit": "الحد الشهري",
   "3 to 5 business days": "3 إلى 5 أيام عمل",
   "Right away": "فوراً",
@@ -366,44 +373,44 @@ export const arabic: Record<string, string> = {
   "You can use it online now, and freeze it any time.":
     "جاهزة للدفع على الإنترنت، ويمكن تجميدها في أي وقت.",
   "Card number": "رقم البطاقة",
-  "See my cards": "عرض البطاقات",
-  "No activity yet on this card.": "لا توجد حركات على هذه البطاقة.",
+  "Go to Cards": "عرض البطاقات",
+  "You haven't used this card yet.": "لا توجد حركات على هذه البطاقة.",
 
   // Analytics
-  "How money has moved through your account": "حركة المال في الحساب",
+  "What you earned and what you spent": "حركة المال في الحساب",
   "6 months": "6 أشهر",
   "12 months": "12 شهراً",
   "Total spent": "مجموع المصروفات",
   "Total income": "مجموع الدخل",
-  "Net change": "الصافي",
+  Difference: "الصافي",
   "Income and spending": "الدخل والمصروفات",
   "Tap a month": "لكل شهر تفاصيل",
   Income: "الدخل",
   Spent: "المصروف",
   "{month}, income {income}, spent {spent}": "{month}، الدخل {income}، المصروف {spent}",
   "Spending by category": "المصروفات حسب الفئة",
-  "Top merchants": "أكثر المتاجر",
+  "Where you spend most": "أكثر المتاجر",
 
   // Settings
   Language: "اللغة",
   Security: "الأمان",
-  "Two-factor authentication": "التحقق بخطوتين",
-  "Ask for a code from your phone when you log in": "رمز من الهاتف عند تسجيل الدخول",
-  "Two-factor authentication is on": "التحقق بخطوتين مفعّل",
-  "Two-factor authentication is off": "التحقق بخطوتين متوقف",
+  "Two-step login": "التحقق بخطوتين",
+  "You'll type a code from your phone when you log in": "رمز من الهاتف عند تسجيل الدخول",
+  "Two-step login is on": "التحقق بخطوتين مفعّل",
+  "Two-step login is off": "التحقق بخطوتين متوقف",
   PIN: "الرمز السري",
-  "Asked before you send money": "يُطلب قبل إرسال المال",
+  "You'll need it to send money": "يُطلب قبل إرسال المال",
   "Change PIN": "تغيير الرمز",
   "Create PIN": "إنشاء رمز",
   Notifications: "الإشعارات",
   "Email alerts": "تنبيهات البريد",
-  "Receipts, statements, and account updates": "الإيصالات والكشوفات وتحديثات الحساب",
-  "Push notifications": "إشعارات الهاتف",
-  "Transfers, freezes, and large transactions": "التحويلات والتجميد والمبالغ الكبيرة",
+  "Receipts, statements and account updates": "الإيصالات والكشوفات وتحديثات الحساب",
+  "Phone notifications": "إشعارات الهاتف",
+  "Transfers, frozen cards and large payments": "التحويلات والتجميد والمبالغ الكبيرة",
   "Weekly summary": "ملخص أسبوعي",
-  "A Monday digest of spending and income": "المصروفات والدخل كل يوم اثنين",
+  "Your spending and income, every Monday": "المصروفات والدخل كل يوم اثنين",
   Preview: "المعاينة",
-  "See the screens in cases that are hard to reach. Your choices stay until you change them.":
+  "See screens that are hard to reach, like slow internet. Your choices stay until you change them.":
     "لرؤية الشاشات في حالات يصعب الوصول إليها. يبقى الاختيار حتى تغييره.",
   Connection: "الاتصال",
   Normal: "عادي",

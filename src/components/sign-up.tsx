@@ -80,7 +80,7 @@ export function SignUp({
     email:
       emailError(email) ||
       (problem === "email-used" &&
-        t("This email already has an account. Log in or use another one")),
+        t("This email already has an account. Log in or use another email")),
     password: newPasswordError(draft.password),
     code: codeError(draft.code, problem),
     business: !draft.business.trim() && t("Enter your business name"),
@@ -276,7 +276,7 @@ export function SignUp({
             {t("I already have an account")}
           </button>
           <p className="mt-1 text-center text-xs text-balance text-muted-foreground">
-            {t("Demo: this isn't a secure login. Don't use a password you use elsewhere.")}
+            {t("Demo: this login isn't secure. Don't use a real password.")}
           </p>
         </>
       )}

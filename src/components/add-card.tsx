@@ -18,7 +18,7 @@ const options = [
     kind: "plastic",
     icon: CardIcon,
     title: "Plastic card",
-    detail: "For shops and cash machines. Arrives in 3 to 5 business days.",
+    detail: "For shops and ATMs. Arrives in 3 to 5 business days.",
   },
   {
     kind: "online",
@@ -80,7 +80,7 @@ export function AddCard({
           <DetailRow label={t("Monthly limit")}>{money(added.limit)}</DetailRow>
         </Details>
         <button onClick={() => onDone(added.id)} className="btn-form mt-5">
-          {t("See my cards")}
+          {t("Go to Cards")}
         </button>
       </div>
     );
@@ -88,7 +88,7 @@ export function AddCard({
   const errors = {
     name: !name.trim() && t("Give the card a name"),
     limit: !(Number(limit) > 0) && t("Enter a limit above 0"),
-    address: plastic && !address.trim() && t("Enter the address to send it to"),
+    address: plastic && !address.trim() && t("Enter a delivery address"),
   };
 
   const submit = async (e: FormEvent) => {

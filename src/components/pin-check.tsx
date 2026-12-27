@@ -106,7 +106,7 @@ export function PinCreate({ onDone, onBack }: { onDone: () => void; onBack: () =
       detail={
         first
           ? t("Type the same 4 digits")
-          : t("You will need it to send money. Don't use the PIN of a real card.")
+          : t("You'll need it each time you send money. Don't use the PIN of a real card.")
       }
       problem={mismatch ? t("The two PINs were different. Start again.") : ""}
       onBack={first ? () => setFirst(null) : onBack}

@@ -11,24 +11,20 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { useLang } from "@/lib/i18n";
+import { t, useLang } from "@/lib/i18n";
 import { AppShell } from "@/components/app-shell";
 
 function NotFoundComponent() {
   return (
     <div className="flex h-full items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-4xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+      <div className="w-full max-w-sm text-center">
+        <h1 className="text-xl font-semibold text-foreground">{t("This screen isn't here")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          {t("The link may be old. You can start again from Home.")}
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:opacity-90"
-          >
-            Go home
+          <Link to="/" className="btn-form">
+            {t("Go to Home")}
           </Link>
         </div>
       </div>
@@ -45,28 +41,23 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
+      <div className="w-full max-w-sm text-center">
+        <h1 className="text-xl font-semibold text-foreground">{t("This screen didn't open")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {t("Something went wrong. Try again, or go back to Home.")}
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 space-y-3">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:opacity-90"
+            className="btn-form"
           >
-            Try again
+            {t("Try again")}
           </button>
-          <a
-            href={import.meta.env.BASE_URL}
-            className="inline-flex items-center justify-center rounded-xl border border-input bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-          >
-            Go home
+          <a href={import.meta.env.BASE_URL} className="btn-form-quiet">
+            {t("Go to Home")}
           </a>
         </div>
       </div>

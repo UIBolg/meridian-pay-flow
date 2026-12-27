@@ -33,7 +33,7 @@ function PreviewPage() {
       <BackTitle title={t("Preview")} onBack={back} />
       <p className="text-sm text-muted-foreground">
         {t(
-          "See the screens in cases that are hard to reach. Your choices stay until you change them.",
+          "See screens that are hard to reach, like slow internet. Your choices stay until you change them.",
         )}
       </p>
       <Section title={t("Connection")}>

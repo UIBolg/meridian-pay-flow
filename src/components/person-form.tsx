@@ -299,7 +299,7 @@ export function PersonForm({
             {purpose && <DetailRow label={t("Usually for")}>{t(purpose)}</DetailRow>}
           </Details>
           <p className="mt-4 px-5 text-center text-sm text-balance text-muted-foreground">
-            {t("Check the name and the account. Money sent to the wrong one is hard to get back.")}
+            {t("Check the name and the account. Money sent to the wrong account is hard to get back.")}
           </p>
         </div>
       )}

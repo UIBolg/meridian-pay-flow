@@ -39,7 +39,7 @@ export const Route = createFileRoute("/invoices")({
 
 const statuses = {
   late: { label: "Late", className: "bg-destructive-soft text-destructive" },
-  unpaid: { label: "Unpaid", className: "bg-accent-soft text-accent" },
+  unpaid: { label: "Not paid", className: "bg-accent-soft text-accent" },
   paid: { label: "Paid", className: "bg-success-soft text-success" },
 };
 
@@ -126,7 +126,11 @@ function InvoicesPage() {
         ))}
         {list.length === 0 && (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            {t(filter === "open" ? "Everyone has paid you." : "No paid invoices yet.")}
+            {t(
+              filter === "open"
+                ? "Everyone has paid you."
+                : "No paid invoices yet. They show here when a client pays.",
+            )}
           </li>
         )}
       </ul>
@@ -233,7 +237,7 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
           { label: t("Sent to the client"), done: !!invoice.sent },
           {
             label: t("Paid with CliQ"),
-            detail: paid ? undefined : t("The app marks it as paid for you"),
+            detail: paid ? undefined : t("Changes to paid when the money arrives"),
             done: paid,
           },
         ]}
@@ -379,7 +383,7 @@ function NewInvoice({
     );
 
   const errors = {
-    work: !work.trim() && t("Say what the work was"),
+    work: !work.trim() && t("Describe the work"),
     amount: !(Number(amount) > 0) && t("Enter an amount"),
   };
 
