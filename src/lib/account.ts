@@ -61,23 +61,24 @@ const empty: Account = {
 const STORAGE_KEY = "wared-account-2";
 
 /** Each person's data is saved apart. */
-const isSample = () => (currentUser() ?? sampleUser).id === sampleUser.id;
-const storageKey = () => (isSample() ? STORAGE_KEY : `${STORAGE_KEY}-${currentUser()?.id}`);
+const currentId = () => (currentUser() ?? sampleUser).id;
+const startOf = (id: string) => (id === sampleUser.id ? sample : empty);
+const storageKey = (id: string) => (id === sampleUser.id ? STORAGE_KEY : `${STORAGE_KEY}-${id}`);
 
-function load(): Account {
-  const start = isSample() ? sample : empty;
+function load(id: string): Account {
+  const start = startOf(id);
   try {
-    const saved = localStorage.getItem(storageKey());
+    const saved = localStorage.getItem(storageKey(id));
     return saved ? { ...start, ...(JSON.parse(saved) as Account) } : start;
   } catch {
     return start;
   }
 }
 
-let account = load();
+let account = load(currentId());
 const listeners = new Set<() => void>();
 onUserChange(() => {
-  account = load();
+  account = load(currentId());
   listeners.forEach((notify) => notify());
 });
 
@@ -88,7 +89,7 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 function update(next: Partial<Account>) {
   account = { ...account, ...next };
   try {
-    localStorage.setItem(storageKey(), JSON.stringify(account));
+    localStorage.setItem(storageKey(currentId()), JSON.stringify(account));
   } catch {
     // Storage can be full or blocked. The app still works until it is closed.
   }
@@ -114,11 +115,26 @@ export function useAccount() {
 /** Returns a function that brings everything back. */
 export function resetAccount() {
   const before = account;
-  update(isSample() ? sample : empty);
+  update(startOf(currentId()));
   return () => update(before);
 }
 
 export const setPin = async (pin: string) => update({ pin: await scramble(pin) });
+
+/** For someone who is not signed in yet. */
+export const wantsLogInCode = (id: string) => load(id).settings.twoFactor;
+
+/** After a password reset the PIN is chosen again, so a forgotten PIN has a way out too. */
+export function forgetPin(id: string) {
+  const data = load(id);
+  if (!data.pin) return;
+  try {
+    localStorage.setItem(storageKey(id), JSON.stringify({ ...data, pin: null }));
+  } catch {
+    // Nothing is saved on this device, so there is no PIN to forget.
+  }
+  if (id === currentId()) account = load(id);
+}
 
 export async function isPin(typed: string) {
   const { pin } = account;

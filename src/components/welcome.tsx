@@ -1,8 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { LogoMark } from "@/components/icons";
 import { ButtonArrow, Panel } from "@/components/kit";
+import { LogIn } from "@/components/log-in";
 import { SignUp } from "@/components/sign-up";
 import { isArabic, setLang, t } from "@/lib/i18n";
 import { sampleUser } from "@/lib/mock-data";
@@ -10,17 +10,31 @@ import { openSession } from "@/lib/user";
 
 /** Everything a signed-out person can see. */
 export function Welcome() {
-  const [view, setView] = useState<"sign-up" | null>(null);
+  const [view, setView] = useState<"sign-up" | "log-in" | null>(null);
+  /** Typed while signing up, so it is ready on the login screen. */
+  const [email, setEmail] = useState("");
   const router = useRouter();
 
   const enter = (id: string) => {
     void router.navigate({ to: "/" });
     openSession(id);
   };
-  const logIn = () => toast(t("The login screens are the next part."));
+  const logIn = (typed: string) => {
+    setEmail(typed);
+    setView("log-in");
+  };
 
   if (view === "sign-up")
     return <SignUp onBack={() => setView(null)} onLogIn={logIn} onDone={enter} />;
+  if (view === "log-in")
+    return (
+      <LogIn
+        startEmail={email}
+        onBack={() => setView(null)}
+        onSignUp={() => setView("sign-up")}
+        onDone={enter}
+      />
+    );
 
   return (
     <div className="flex min-h-full flex-col">
@@ -44,7 +58,7 @@ export function Welcome() {
         {t("Create account")}
         <ButtonArrow />
       </button>
-      <button onClick={logIn} className="btn-quiet mt-3 shrink-0">
+      <button onClick={() => logIn("")} className="btn-quiet mt-3 shrink-0">
         {t("Log in")}
       </button>
       <button

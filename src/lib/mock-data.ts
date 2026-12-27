@@ -9,6 +9,8 @@ export const sampleUser: User = {
   cliqName: "RANASTUDIO",
   last4: "4821",
 };
+/** Shown on the login screen, so anyone can try it. */
+export const samplePassword = "wared2026";
 
 export type Txn = {
   id: string;

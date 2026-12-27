@@ -131,7 +131,7 @@ function SettingsPage() {
               toast(t("Two-factor authentication is on"));
             }}
             label={t("Two-factor authentication")}
-            description={t("Ask for a code from your phone at sign in")}
+            description={t("Ask for a code from your phone when you log in")}
           />
           <div className="flex items-center justify-between gap-4 pt-3">
             <div>
@@ -189,7 +189,7 @@ function SettingsPage() {
           }}
           className="btn-quiet text-destructive"
         >
-          <SignOutIcon className="size-4" /> {t("Sign out")}
+          <SignOutIcon className="size-4" /> {t("Log out")}
         </button>
       </div>
 

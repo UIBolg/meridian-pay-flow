@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { sampleUser } from "@/lib/mock-data";
+import { samplePassword, sampleUser } from "@/lib/mock-data";
 import { preview } from "@/lib/preview";
 
 /**
@@ -85,7 +85,15 @@ export async function scramble(secret: string, salt?: string) {
 export const isMatch = async (secret: string, scrambled: string) =>
   (await scramble(secret, scrambled.split(".")[0])) === scrambled;
 
-export type Problem = "offline" | "failed" | "email-used" | "cliq-used" | "code-wrong" | "code-old";
+export type Problem =
+  | "offline"
+  | "failed"
+  | "email-used"
+  | "cliq-used"
+  | "code-wrong"
+  | "code-old"
+  | "no-account"
+  | "log-in-wrong";
 
 /** Stands in for a trip to a server. */
 async function trip(): Promise<Problem | null> {
@@ -95,29 +103,72 @@ async function trip(): Promise<Problem | null> {
 }
 
 const CODE_LASTS = 10 * 60 * 1000;
-let sent: { email: string; code: string; until: number } | null = null;
+/** A code only works for what it was sent for. */
+export type CodeFor = "sign-up" | "log-in" | "reset";
+let sent: { email: string; use: CodeFor; code: string; until: number } | null = null;
 
-/** The code is shown on screen, because the demo can't send email. */
-export const sentCode = (email: string) => (sent?.email === email ? sent.code : null);
+/** The code is shown on screen, because the demo can't send messages. */
+export const sentCode = (email: string, use: CodeFor) =>
+  sent?.email === email && sent.use === use ? sent.code : null;
 
-function makeCode(email: string) {
-  const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, "0");
-  sent = { email, code, until: Date.now() + CODE_LASTS };
-}
+const byEmail = (email: string) => [sampleUser, ...users].find((u) => u.email === email);
 
-export async function sendSignUpCode(email: string): Promise<Problem | null> {
+export async function sendCode(email: string, use: CodeFor): Promise<Problem | null> {
   const problem = await trip();
   if (problem) return problem;
-  if ([sampleUser, ...users].some((u) => u.email === email)) return "email-used";
-  makeCode(email);
+  if (use === "sign-up" && byEmail(email)) return "email-used";
+  if (use === "reset" && !byEmail(email)) return "no-account";
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, "0");
+  sent = { email, use, code, until: Date.now() + CODE_LASTS };
   return null;
 }
 
-export async function checkCode(email: string, code: string): Promise<Problem | null> {
+export async function checkCode(
+  email: string,
+  use: CodeFor,
+  code: string,
+): Promise<Problem | null> {
   const problem = await trip();
   if (problem) return problem;
   if (preview().code === "expired" || !sent || sent.until < Date.now()) return "code-old";
-  return sent.email === email && sent.code === code ? null : "code-wrong";
+  return sentCode(email, use) === code ? null : "code-wrong";
+}
+
+/** Checks the email and password. The person stays signed out until `openSession`. */
+export async function logIn(
+  email: string,
+  password: string,
+): Promise<{ user: User } | { problem: Problem }> {
+  const problem = await trip();
+  if (problem) return { problem };
+  const found = byEmail(email);
+  const saved = users.find((u) => u.id === found?.id)?.password;
+  try {
+    // The sample password is public. It works until someone resets it.
+    const right = saved ? await isMatch(password, saved) : password === samplePassword;
+    return found && right ? { user: found } : { problem: "log-in-wrong" };
+  } catch {
+    return { problem: "failed" };
+  }
+}
+
+export async function changePassword(
+  email: string,
+  password: string,
+): Promise<{ user: User } | { problem: Problem }> {
+  const problem = await trip();
+  if (problem) return { problem };
+  const found = byEmail(email);
+  if (!found) return { problem: "no-account" };
+  try {
+    const changed: SavedUser = { ...found, password: await scramble(password) };
+    users = [...users.filter((u) => u.id !== found.id), changed];
+    write(USERS_KEY, users);
+    sent = null;
+    return { user: found };
+  } catch {
+    return { problem: "failed" };
+  }
 }
 
 /** Saves the account. The person stays signed out until `openSession`. */
@@ -127,8 +178,7 @@ export async function register(
 ): Promise<{ user: User } | { problem: Problem }> {
   const problem = await trip();
   if (problem) return { problem };
-  if ([sampleUser, ...users].some((u) => u.email === details.email))
-    return { problem: "email-used" };
+  if (byEmail(details.email)) return { problem: "email-used" };
   if ([sampleUser, ...users].some((u) => u.cliqName === details.cliqName))
     return { problem: "cliq-used" };
   try {

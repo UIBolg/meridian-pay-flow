@@ -91,7 +91,6 @@ export const arabic: Record<string, string> = {
   "Create account": "إنشاء حساب",
   "Log in": "تسجيل الدخول",
   "Try the sample account": "تجربة الحساب النموذجي",
-  "The login screens are the next part.": "شاشات تسجيل الدخول هي الجزء التالي.",
   "Your details": "بيانات الحساب",
   "Check your email": "رمز البريد",
   "Your business": "بيانات العمل",
@@ -106,7 +105,7 @@ export const arabic: Record<string, string> = {
   "Type the code we sent to {email}": "الرمز المرسل إلى {email}",
   "6-digit code": "الرمز من 6 أرقام",
   "Your code is": "الرمز هو",
-  "Demo: no email is sent, so the code is here.": "عرض تجريبي: لا يُرسل بريد، لذلك الرمز هنا.",
+  "Demo: no message is sent, so the code is here.": "عرض تجريبي: لا تُرسل رسائل، لذلك الرمز هنا.",
   "Send a new code": "إرسال رمز جديد",
   "Send a new code in {n} s": "رمز جديد بعد {n} ثانية",
   Business: "العمل",
@@ -138,7 +137,32 @@ export const arabic: Record<string, string> = {
   "Someone already uses this name. Try another one": "الاسم مستخدم. يلزم اسم آخر",
   "You're offline. Connect to the internet and try again.":
     "لا يوجد اتصال بالإنترنت. تلزم المحاولة بعد الاتصال.",
-  "Your account couldn't be saved. Try again.": "لم يُحفظ الحساب. تلزم المحاولة مرة ثانية.",
+  "Something went wrong. Try again.": "حدث خطأ. تلزم المحاولة مرة ثانية.",
+
+  // Log in and reset password
+  "Forgot password?": "نسيان كلمة المرور؟",
+  "I don't have an account": "ليس لديّ حساب",
+  "Demo: the sample account is {email} with the password {password}":
+    "عرض تجريبي: الحساب النموذجي {email} وكلمة المرور {password}",
+  "The email or password is wrong. Check both and try again":
+    "البريد أو كلمة المرور غير صحيحة. تلزم مراجعتهما ثم المحاولة",
+  "Check your phone": "رمز الهاتف",
+  "Type the code we sent to your phone": "الرمز المرسل إلى الهاتف",
+  "Reset password": "استعادة الدخول",
+  "We'll send a code to your email, so you can choose a new password.":
+    "سيُرسل رمز إلى البريد لاختيار كلمة مرور جديدة.",
+  "Send code": "إرسال الرمز",
+  "No account uses this email. Check it or create an account":
+    "لا يوجد حساب بهذا البريد. تلزم مراجعته أو إنشاء حساب",
+  "New password": "كلمة مرور جديدة",
+  "Set password": "كلمة المرور",
+  "Repeat the new password": "تكرار كلمة المرور الجديدة",
+  "Type the new password again": "يلزم تكرار كلمة المرور",
+  "The passwords are different. Type the same one twice":
+    "كلمتا المرور مختلفتان. تلزم كتابة الكلمة نفسها مرتين",
+  "Save password": "حفظ كلمة المرور",
+  "Your password is changed": "تم تغيير كلمة المرور",
+  "You'll choose a new PIN the next time you send money.": "سيُطلب رمز سري جديد عند إرسال المال.",
 
   // PIN
   "Enter your PIN": "إدخال الرمز السري",
@@ -297,7 +321,7 @@ export const arabic: Record<string, string> = {
   Language: "اللغة",
   Security: "الأمان",
   "Two-factor authentication": "التحقق بخطوتين",
-  "Ask for a code from your phone at sign in": "رمز من الهاتف عند تسجيل الدخول",
+  "Ask for a code from your phone when you log in": "رمز من الهاتف عند تسجيل الدخول",
   "Two-factor authentication is on": "التحقق بخطوتين مفعّل",
   "Two-factor authentication is off": "التحقق بخطوتين متوقف",
   PIN: "الرمز السري",
@@ -325,7 +349,7 @@ export const arabic: Record<string, string> = {
   "Manage people": "إدارة الأشخاص",
   "Reset the demo": "إعادة ضبط العرض",
   "The sample data is back": "عادت البيانات التجريبية",
-  "Sign out": "تسجيل الخروج",
+  "Log out": "تسجيل الخروج",
 
   // Sample data
   "Rana Haddad": "رنا حداد",
