@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BackTitle, Keypad } from "@/components/kit";
-import { setPin, useAccount } from "@/lib/account";
+import { isPin, setPin, useAccount } from "@/lib/account";
 import { t } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ function PinPad({
   detail: string;
   problem?: string;
   locked?: boolean;
-  onFull: (pin: string) => void;
+  onFull: (pin: string) => void | Promise<void>;
   onBack: () => void;
 }) {
   const [pin, setDigits] = useState("");
@@ -38,10 +38,13 @@ function PinPad({
     if (next.length === LENGTH) {
       checking.current = true;
       // Long enough to see the last dot fill in.
-      setTimeout(() => {
-        checking.current = false;
-        setDigits("");
-        onFull(next);
+      setTimeout(async () => {
+        try {
+          await onFull(next);
+        } finally {
+          checking.current = false;
+          setDigits("");
+        }
       }, 180);
     }
   };
@@ -105,12 +108,12 @@ export function PinCreate({ onDone, onBack }: { onDone: () => void; onBack: () =
       }
       problem={mismatch ? t("The two PINs were different. Start again.") : ""}
       onBack={first ? () => setFirst(null) : onBack}
-      onFull={(pin) => {
+      onFull={async (pin) => {
         if (!first) {
           setMismatch(false);
           setFirst(pin);
         } else if (pin === first) {
-          setPin(pin);
+          await setPin(pin);
           onDone();
         } else {
           setMismatch(true);
@@ -154,8 +157,8 @@ export function PinCheck({
       locked={locked}
       problem={locked ? t("Too many tries. Wait {n} seconds.", { n: seconds }) : problem}
       onBack={onBack}
-      onFull={(typed) => {
-        if (typed === pin) {
+      onFull={async (typed) => {
+        if (await isPin(typed)) {
           guard.wrong = 0;
           onPass();
           return;

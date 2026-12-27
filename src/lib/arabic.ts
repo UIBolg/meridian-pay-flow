@@ -85,7 +85,62 @@ export const arabic: Record<string, string> = {
   "Share receipt": "مشاركة الإيصال",
   "Send another": "تحويل آخر",
 
-  // PIN and sign in
+  // Welcome and sign up
+  "Send invoices, get paid and see where your money goes.":
+    "إرسال الفواتير واستلام المال ومعرفة أين يذهب.",
+  "Create account": "إنشاء حساب",
+  "Log in": "تسجيل الدخول",
+  "Try the sample account": "تجربة الحساب النموذجي",
+  "The login screens are the next part.": "شاشات تسجيل الدخول هي الجزء التالي.",
+  "Your details": "بيانات الحساب",
+  "Check your email": "رمز البريد",
+  "Your business": "بيانات العمل",
+  Email: "البريد الإلكتروني",
+  Password: "كلمة المرور",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "At least 8 characters, with letters and a number": "8 خانات على الأقل، فيها أحرف ورقم",
+  "I already have an account": "لديّ حساب",
+  "Demo: this isn't a secure login. Don't use a password you use elsewhere.":
+    "عرض تجريبي: الدخول هنا غير آمن. الأفضل عدم استخدام كلمة مرور مستعملة في مكان آخر.",
+  "Type the code we sent to {email}": "الرمز المرسل إلى {email}",
+  "6-digit code": "الرمز من 6 أرقام",
+  "Your code is": "الرمز هو",
+  "Demo: no email is sent, so the code is here.": "عرض تجريبي: لا يُرسل بريد، لذلك الرمز هنا.",
+  "Send a new code": "إرسال رمز جديد",
+  "Send a new code in {n} s": "رمز جديد بعد {n} ثانية",
+  Business: "العمل",
+  "Business name": "اسم العمل",
+  "Clients see it on your invoices": "يظهر للعملاء على الفواتير",
+  "Mobile number": "رقم الهاتف",
+  "Clients type it in their bank app to pay you": "يكتبه العملاء في تطبيق البنك للدفع",
+  "Your account is ready": "الحساب جاهز",
+  "Welcome, {name}": "أهلاً، {name}",
+  "Go to Home": "إلى الرئيسية",
+  Loading: "جارٍ التحميل",
+  "Enter your name": "الاسم مطلوب",
+  "Enter your email": "البريد الإلكتروني مطلوب",
+  "Check the email. It should look like name@example.com":
+    "البريد غير صحيح. مثال: name@example.com",
+  "This email already has an account. Log in or use another one":
+    "لهذا البريد حساب. يمكن تسجيل الدخول أو استخدام بريد آخر",
+  "Enter a password": "كلمة المرور مطلوبة",
+  "Use at least 8 characters, with letters and a number":
+    "كلمة المرور ضعيفة: 8 خانات على الأقل، فيها أحرف ورقم",
+  "Enter all 6 digits": "الأرقام الستة مطلوبة",
+  "That code isn't right. Check it and try again": "الرمز غير صحيح. تلزم مراجعته ثم المحاولة",
+  "This code has expired. Tap “Send a new code”": "انتهت مدة الرمز. زر «إرسال رمز جديد» يرسل غيره",
+  "Enter your business name": "اسم العمل مطلوب",
+  "Enter your mobile number": "رقم الهاتف مطلوب",
+  "Enter 10 digits, starting with 07": "10 أرقام تبدأ بـ 07",
+  "Enter a CliQ name": "اسم كليك مطلوب",
+  "Use 3 to 10 English letters or numbers": "من 3 إلى 10 أحرف إنجليزية أو أرقام",
+  "Someone already uses this name. Try another one": "الاسم مستخدم. يلزم اسم آخر",
+  "You're offline. Connect to the internet and try again.":
+    "لا يوجد اتصال بالإنترنت. تلزم المحاولة بعد الاتصال.",
+  "Your account couldn't be saved. Try again.": "لم يُحفظ الحساب. تلزم المحاولة مرة ثانية.",
+
+  // PIN
   "Enter your PIN": "إدخال الرمز السري",
   "Create a PIN": "إنشاء رمز سري",
   "Type it again": "إدخال الرمز مرة ثانية",
@@ -97,13 +152,9 @@ export const arabic: Record<string, string> = {
   "Too many tries. Wait {n} seconds.": "محاولات كثيرة. الانتظار {n} ثانية.",
   "{n} of {all} digits entered": "تم إدخال {n} من {all} أرقام",
   "To send {amount} to {name}": "لإرسال {amount} إلى {name}",
-  "To sign in as {name}": "لتسجيل الدخول باسم {name}",
   "To turn off two-factor authentication": "لإيقاف التحقق بخطوتين",
   "Type your current PIN first": "الرمز الحالي أولاً",
   "Your new PIN is ready": "الرمز الجديد جاهز",
-  "You're signed out": "تم تسجيل الخروج",
-  "Sign in": "تسجيل الدخول",
-  "Forgot your PIN? Start the demo again": "نسيان الرمز؟ بدء العرض من جديد",
 
   // People
   People: "الأشخاص",
@@ -224,6 +275,7 @@ export const arabic: Record<string, string> = {
   "Must be at least {amount}, already spent": "يجب ألا يقل عن {amount}، وهو المصروف حتى الآن",
   "{name} limit is now {amount}": "حد {name} الآن {amount}",
   "Card activity": "حركات البطاقة",
+  "No cards yet.": "لا توجد بطاقات بعد.",
   "No activity yet on this card.": "لا توجد حركات على هذه البطاقة.",
 
   // Analytics
@@ -259,6 +311,17 @@ export const arabic: Record<string, string> = {
   "Transfers, freezes, and large transactions": "التحويلات والتجميد والمبالغ الكبيرة",
   "Weekly summary": "ملخص أسبوعي",
   "A Monday digest of spending and income": "المصروفات والدخل كل يوم اثنين",
+  Preview: "المعاينة",
+  "See the screens in cases that are hard to reach. Your choices stay until you change them.":
+    "لرؤية الشاشات في حالات يصعب الوصول إليها. يبقى الاختيار حتى تغييره.",
+  Connection: "الاتصال",
+  Normal: "عادي",
+  Slow: "بطيء",
+  "No internet": "بلا إنترنت",
+  "Email code": "رمز البريد",
+  Works: "يعمل",
+  Expired: "منتهٍ",
+  "Go to the welcome screen": "إلى شاشة الترحيب",
   "Manage people": "إدارة الأشخاص",
   "Reset the demo": "إعادة ضبط العرض",
   "The sample data is back": "عادت البيانات التجريبية",

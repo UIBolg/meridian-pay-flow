@@ -11,8 +11,10 @@ import {
   weeklySpending,
   type Invoice,
   type Person,
+  sampleUser,
   type Txn,
 } from "@/lib/mock-data";
+import { currentUser, isMatch, onUserChange, scramble, useUser } from "@/lib/user";
 
 type Card = (typeof sampleCards)[number];
 type Account = {
@@ -24,12 +26,13 @@ type Account = {
   recent: string[];
   invoices: Invoice[];
   settings: { twoFactor: boolean; email: boolean; push: boolean; weekly: boolean };
-  /** Chosen the first time it is needed. A real bank would keep it on its server. */
+  /** Scrambled. Chosen the first time it is needed. A real bank would keep it on its server. */
   pin: string | null;
-  signedOut: boolean;
+  /** Adds the sample months and week to the charts. */
+  sampleCharts: boolean;
 };
 
-const opening: Account = {
+const sample: Account = {
   balance: openingBalance,
   transactions: sampleTransactions(),
   cards: sampleCards,
@@ -38,23 +41,45 @@ const opening: Account = {
   invoices: sampleInvoices(),
   settings: { twoFactor: true, email: true, push: true, weekly: false },
   pin: null,
-  signedOut: false,
+  sampleCharts: true,
+};
+
+/** What a person who just signed up starts with. */
+const empty: Account = {
+  balance: 0,
+  transactions: [],
+  cards: [],
+  people: [],
+  recent: [],
+  invoices: [],
+  settings: { twoFactor: false, email: true, push: true, weekly: false },
+  pin: null,
+  sampleCharts: false,
 };
 
 /** Change the number when the saved shape changes, so old saves are ignored. */
 const STORAGE_KEY = "wared-account-2";
 
+/** Each person's data is saved apart. */
+const isSample = () => (currentUser() ?? sampleUser).id === sampleUser.id;
+const storageKey = () => (isSample() ? STORAGE_KEY : `${STORAGE_KEY}-${currentUser()?.id}`);
+
 function load(): Account {
+  const start = isSample() ? sample : empty;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? { ...opening, ...(JSON.parse(saved) as Account) } : opening;
+    const saved = localStorage.getItem(storageKey());
+    return saved ? { ...start, ...(JSON.parse(saved) as Account) } : start;
   } catch {
-    return opening;
+    return start;
   }
 }
 
 let account = load();
 const listeners = new Set<() => void>();
+onUserChange(() => {
+  account = load();
+  listeners.forEach((notify) => notify());
+});
 
 /** Whole fils, so sums stay exact. */
 const toFils = (value: number) => Math.round(value * 1000);
@@ -63,7 +88,7 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 function update(next: Partial<Account>) {
   account = { ...account, ...next };
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(account));
+    localStorage.setItem(storageKey(), JSON.stringify(account));
   } catch {
     // Storage can be full or blocked. The app still works until it is closed.
   }
@@ -82,19 +107,30 @@ export function useAccount() {
   return useSyncExternalStore(
     subscribe,
     () => account,
-    () => opening,
+    () => sample,
   );
 }
 
 /** Returns a function that brings everything back. */
 export function resetAccount() {
   const before = account;
-  update(opening);
+  update(isSample() ? sample : empty);
   return () => update(before);
 }
 
-export const setPin = (pin: string) => update({ pin });
-export const setSignedOut = (signedOut: boolean) => update({ signedOut });
+export const setPin = async (pin: string) => update({ pin: await scramble(pin) });
+
+export async function isPin(typed: string) {
+  const { pin } = account;
+  if (!pin) return false;
+  // Earlier versions saved the four digits as they are. Scramble them the first time they are used.
+  if (/^\d{4}$/.test(pin)) {
+    if (pin === typed) await setPin(pin);
+    return pin === typed;
+  }
+  return isMatch(typed, pin);
+}
+
 export const setSetting = (key: keyof Account["settings"], on: boolean) =>
   update({ settings: { ...account.settings, [key]: on } });
 
@@ -220,7 +256,8 @@ const sum = (txns: Txn[]) => txns.reduce((total, txn) => total + Math.abs(txn.am
 
 /** Spending for the last seven days, today last. Includes money sent in the app. */
 export function weekOf(transactions: Txn[]) {
-  return weeklySpending.map((amount, i) => {
+  return weeklySpending.map((sampleAmount, i) => {
+    const amount = account.sampleCharts ? sampleAmount : 0;
     const day = dayKey(i - 6);
     const sent = transactions.filter((x) => x.added && x.amount < 0 && x.day === day);
     return { day, amount: amount + sum(sent) };
@@ -231,7 +268,8 @@ export function weekOf(transactions: Txn[]) {
 export function monthsOf(transactions: Txn[], count: number) {
   const now = new Date();
   return monthlyTotals
-    .map((base, i) => {
+    .map((sampleMonth, i) => {
+      const base = account.sampleCharts ? sampleMonth : { spent: 0, income: 0 };
       const date = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1, 12);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
       const moved = transactions.filter((x) => x.added && x.day.startsWith(key));
@@ -255,9 +293,13 @@ export function groupsOf(months: ReturnType<typeof monthsOf>) {
     ...categories.map((c) => ({ name: c.name, amount: ((total - sent) * c.share) / 100 })),
     ...(sent > 0 ? [{ name: "Transfers", amount: sent }] : []),
   ]
+    .filter((g) => g.amount > 0)
     .map((g) => ({ ...g, percent: Math.round((g.amount / total) * 100) }))
     .sort((a, b) => b.amount - a.amount);
 }
+
+/** The signed-in person. Screens are only shown after signing in. */
+export const useOwner = () => useUser() ?? sampleUser;
 
 export const accountOf = (p: { bank: string; last4: string }) => `${t(p.bank)} •••• ${p.last4}`;
 

@@ -24,9 +24,10 @@ import {
   removeInvoice,
   statusOf,
   useAccount,
+  useOwner,
 } from "@/lib/account";
 import { dayKey, dayLabel, money, t, westernDigits } from "@/lib/i18n";
-import { cliqName, ownAccount, owner, type Invoice, type Person } from "@/lib/mock-data";
+import type { Invoice, Person } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { shareInvoice } from "@/lib/share";
 import { cn } from "@/lib/utils";
@@ -175,6 +176,7 @@ function Progress({
 
 function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => void }) {
   const [asClient, setAsClient] = useState(false);
+  const owner = useOwner();
   const status = statusOf(invoice);
   const paid = status === "paid";
   useBackButton(onBack, true);
@@ -213,7 +215,7 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
       ) : (
         <button
           onClick={() =>
-            void shareInvoice(invoice).then((shared) => shared && markSent(invoice.id))
+            void shareInvoice(invoice, owner).then((shared) => shared && markSent(invoice.id))
           }
           className="btn-main group mt-3"
         >
@@ -240,9 +242,11 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
         <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
         <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
         {paid ? (
-          <DetailRow label={t("Paid into")}>{`${t("Business account")} ${ownAccount}`}</DetailRow>
+          <DetailRow
+            label={t("Paid into")}
+          >{`${t("Business account")} •••• ${owner.last4}`}</DetailRow>
         ) : (
-          <DetailRow label={t("Your CliQ name")}>{cliqName}</DetailRow>
+          <DetailRow label={t("Your CliQ name")}>{owner.cliqName}</DetailRow>
         )}
       </Details>
 
@@ -274,6 +278,7 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
 
 /** The page a client opens from the invoice. Paying here sends a CliQ transfer to this account. */
 function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
+  const owner = useOwner();
   useBackButton(onClose, true);
 
   return (
@@ -281,14 +286,17 @@ function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => voi
       <BackTitle title={t("What the client sees")} onBack={onClose} />
       <Panel className="mt-4 py-6 text-center">
         <p className="text-sm text-primary-muted">
-          {t("Invoice {n} from {name}", { n: invoice.number, name: t(owner.name) })}
+          {t("Invoice {n} from {name}", {
+            n: invoice.number,
+            name: t(owner.business ?? owner.name),
+          })}
         </p>
         <BigMoney value={invoice.amount} className="mt-2" />
       </Panel>
       <Details>
         <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
         <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
-        <DetailRow label={t("CliQ name")}>{cliqName}</DetailRow>
+        <DetailRow label={t("CliQ name")}>{owner.cliqName}</DetailRow>
         <DetailRow label={t("Note")}>{invoice.number}</DetailRow>
       </Details>
       <p className="mt-3 px-5 text-xs text-muted-foreground">

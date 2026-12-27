@@ -11,9 +11,8 @@ import {
   Section,
   TxnRow,
 } from "@/components/kit";
-import { limitUsed, owed, useAccount, weekOf } from "@/lib/account";
+import { limitUsed, owed, useAccount, useOwner, weekOf } from "@/lib/account";
 import { formatDate, greeting, isArabic, money, t } from "@/lib/i18n";
-import { ownAccount, owner } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -43,10 +42,11 @@ function weekday(day: string, size: "short" | "long") {
 
 function Dashboard() {
   const { balance, transactions, cards, invoices } = useAccount();
+  const owner = useOwner();
   const waiting = owed(invoices);
   const weekly = weekOf(transactions);
   const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
-  const weekMax = Math.max(...weekly.map((w) => w.amount));
+  const weekMax = Math.max(...weekly.map((w) => w.amount)) || 1;
   const [hidden, setHidden] = useState(false);
   const [day, setDay] = useState<string | null>(null);
   const picked = weekly.find((w) => w.day === day);
@@ -58,7 +58,7 @@ function Dashboard() {
 
       <div className="flex items-center justify-between gap-3">
         <PageTitle
-          title={greeting(owner.firstName)}
+          title={greeting(t(owner.name).split(" ")[0] ?? "")}
           detail={formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })}
         />
         <Link
@@ -90,7 +90,7 @@ function Dashboard() {
           </button>
         </div>
         <p className="mt-1 text-sm text-primary-muted">
-          {t("Business account")} · {ownAccount}
+          {t("Business account")} · •••• {owner.last4}
         </p>
         <Link to="/transfer" className="btn-main group mt-6">
           {t("Send money")}

@@ -42,7 +42,7 @@ function AnalyticsPage() {
   const totalSpent = data.reduce((a, b) => a + b.spent, 0);
   const totalIncome = data.reduce((a, b) => a + b.income, 0);
   const net = totalIncome - totalSpent;
-  const max = Math.max(...data.map((m) => Math.max(m.spent, m.income)));
+  const max = Math.max(...data.map((m) => Math.max(m.spent, m.income))) || 1;
   const picked = data.find((m) => m.key === month);
 
   const topMerchants = useMemo(() => {

@@ -1,10 +1,14 @@
 import { dayKey } from "@/lib/i18n";
+import type { User } from "@/lib/user";
 
 /** The account holder in the sample data. */
-export const owner = { name: "Rana Haddad", firstName: "Rana", email: "rana@studiorana.jo" };
-export const ownAccount = "•••• 4821";
-/** The short name clients type in their bank app to pay with CliQ. */
-export const cliqName = "RANASTUDIO";
+export const sampleUser: User = {
+  id: "sample",
+  name: "Rana Haddad",
+  email: "rana@studiorana.jo",
+  cliqName: "RANASTUDIO",
+  last4: "4821",
+};
 
 export type Txn = {
   id: string;

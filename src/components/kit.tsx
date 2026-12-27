@@ -1,14 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CloseIcon,
   DeleteIcon,
+  EyeIcon,
+  EyeOffIcon,
   SearchIcon,
+  SpinnerIcon,
 } from "@/components/icons";
 import { tapFeedback } from "@/lib/native";
-import { amountOnly, currency, dayLabel, isArabic, money, t } from "@/lib/i18n";
+import { amountOnly, currency, dayLabel, isArabic, money, t, westernDigits } from "@/lib/i18n";
 import type { Txn } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -179,8 +182,17 @@ export function Toggle({
   );
 }
 
-/** Arrow on the right of a `btn-main` button. */
-export function ButtonArrow() {
+/** Arrow on the right of a `btn-main` button. Turns into a spinner while the button is working. */
+export function ButtonArrow({ busy = false }: { busy?: boolean }) {
+  if (busy)
+    return (
+      <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
+        <SpinnerIcon className="size-5 animate-spin motion-reduce:animate-none" />
+        <span role="status" className="sr-only">
+          {t("Loading")}
+        </span>
+      </span>
+    );
   return (
     <span className="grid size-10 place-items-center rounded-full bg-accent-strong transition-transform duration-150 group-active:translate-x-0.5 rtl:group-active:-translate-x-0.5 group-disabled:bg-transparent">
       <ArrowRightIcon />
@@ -202,6 +214,7 @@ export function BackTitle({
     <div className="flex h-11 items-center gap-3">
       {onBack && (
         <button
+          type="button"
           onClick={onBack}
           aria-label={t("Back")}
           className="press grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-card"
@@ -212,6 +225,44 @@ export function BackTitle({
       <h1 className="min-w-0 flex-1 truncate text-xl font-bold">{title}</h1>
       {aside}
     </div>
+  );
+}
+
+/** Title and progress bar for a flow with a few steps. `step` starts at 0. */
+export function StepTitle({
+  title,
+  step,
+  all,
+  onBack,
+}: {
+  title: string;
+  step: number;
+  all: number;
+  onBack?: (() => void) | undefined;
+}) {
+  return (
+    <header>
+      <BackTitle
+        title={title}
+        onBack={onBack}
+        aside={
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {t("Step {n} of {all}", { n: step + 1, all })}
+          </span>
+        }
+      />
+      <div aria-hidden="true" className="mt-3 flex gap-1.5">
+        {Array.from({ length: all }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1 flex-1 rounded-full transition-colors duration-300",
+              i <= step ? "bg-accent" : "bg-border",
+            )}
+          />
+        ))}
+      </div>
+    </header>
   );
 }
 
@@ -235,21 +286,134 @@ export function Details({ children }: { children: ReactNode }) {
 export function Field({
   label,
   error,
+  hint,
+  button,
   ...input
-}: { label: string; error?: string | false | undefined } & ComponentProps<"input">) {
+}: {
+  label: string;
+  error?: string | false | undefined;
+  /** Shown under the field until there is an error. */
+  hint?: string;
+  /** Sits inside the end of the field. */
+  button?: ReactNode;
+} & ComponentProps<"input">) {
   const id = useId();
+  const box = (
+    <input
+      id={id}
+      aria-invalid={!!error}
+      aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+      className={cn("field", button && "pe-12", error && "ring-2 ring-destructive")}
+      {...input}
+    />
+  );
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm font-semibold">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={cn("field", error && "ring-2 ring-destructive")}
-        {...input}
-      />
+      {button ? (
+        <div dir={input.dir} className="relative">
+          {box}
+          {button}
+        </div>
+      ) : (
+        box
+      )}
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
+          {error}
+        </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted-foreground">
+            {hint}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
+/** A field with a button that shows or hides what was typed. */
+export function PasswordField(props: Omit<ComponentProps<typeof Field>, "type" | "button">) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field
+      {...props}
+      type={shown ? "text" : "password"}
+      dir="ltr"
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      maxLength={64}
+      button={
+        <button
+          type="button"
+          aria-label={t(shown ? "Hide password" : "Show password")}
+          onClick={() => setShown((v) => !v)}
+          className="press absolute end-0.5 top-0.5 grid size-11 place-items-center rounded-full text-muted-foreground"
+        >
+          {shown ? <EyeIcon /> : <EyeOffIcon />}
+        </button>
+      }
+    />
+  );
+}
+
+const CODE_LENGTH = 6;
+
+/** Six boxes over one real field, so the phone can fill in the code from a message. */
+export function CodeField({
+  value,
+  onChange,
+  error,
+  disabled = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  error?: string | false | undefined;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
+        {t("6-digit code")}
+      </label>
+      <div dir="ltr" className="group relative">
+        <input
+          id={id}
+          autoFocus
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          disabled={disabled}
+          maxLength={CODE_LENGTH}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          value={value}
+          onChange={(e) => onChange(westernDigits(e.target.value).replace(/\D/g, ""))}
+          // The boxes below show the digits, so the field itself is invisible.
+          className="absolute inset-0 z-10 w-full rounded-2xl bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
+        />
+        <div aria-hidden="true" className="flex gap-2">
+          {Array.from({ length: CODE_LENGTH }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "grid h-14 min-w-0 flex-1 place-items-center rounded-2xl text-2xl font-semibold transition-shadow duration-150",
+                disabled ? "bg-border text-muted-foreground" : "bg-card shadow-card",
+                error
+                  ? "ring-2 ring-destructive"
+                  : i === Math.min(value.length, CODE_LENGTH - 1) &&
+                      "ring-accent group-focus-within:ring-2",
+              )}
+            >
+              {value[i]}
+            </span>
+          ))}
+        </div>
+      </div>
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
           {error}

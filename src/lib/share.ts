@@ -3,8 +3,9 @@ import { Share } from "@capacitor/share";
 import { toast } from "sonner";
 import { statusOf } from "@/lib/account";
 import { dayKey, dayLabel, money, t } from "@/lib/i18n";
-import { cliqName, owner, type Invoice, type Txn } from "@/lib/mock-data";
+import type { Invoice, Txn } from "@/lib/mock-data";
 import { isNative } from "@/lib/native";
+import type { User } from "@/lib/user";
 
 /** Opens the phone's share sheet. Copies the text where there is none. False if it was not shared. */
 async function share(title: string, lines: (string | false | undefined)[]) {
@@ -36,14 +37,14 @@ export const shareReceipt = (txn: Txn) =>
     txn.note && `${t("Note")}: ${txn.note}`,
   ]);
 
-export const shareInvoice = (invoice: Invoice) =>
+export const shareInvoice = (invoice: Invoice, from: User) =>
   share(t("Invoice {n}", { n: invoice.number }), [
     statusOf(invoice) === "late" && t("A reminder: this invoice is late."),
-    t("Invoice {n} from {name}", { n: invoice.number, name: t(owner.name) }),
+    t("Invoice {n} from {name}", { n: invoice.number, name: t(from.business ?? from.name) }),
     t(invoice.work),
     `${t("Amount")}: ${money(invoice.amount)}`,
     `${t("Due")}: ${dayLabel(invoice.due)}`,
-    `${t("Pay with CliQ to")}: ${cliqName}`,
+    `${t("Pay with CliQ to")}: ${from.cliqName}`,
     `${t("Write this in the note")}: ${invoice.number}`,
     t("This is a demo invoice. Please don't pay it."),
   ]);

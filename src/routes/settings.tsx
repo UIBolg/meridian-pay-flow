@@ -4,9 +4,10 @@ import { LockIcon, LogoMark, SignOutIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { BackTitle, Choices, Initials, Panel, Section, Toggle } from "@/components/kit";
 import { PinCheck, PinCreate } from "@/components/pin-check";
-import { resetAccount, setSetting, setSignedOut, useAccount } from "@/lib/account";
+import { resetAccount, setSetting, useAccount, useOwner } from "@/lib/account";
 import { setLang, t, useLang } from "@/lib/i18n";
-import { owner } from "@/lib/mock-data";
+import { sampleUser } from "@/lib/mock-data";
+import { openSession } from "@/lib/user";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -62,6 +63,7 @@ function SwitchRow({
 
 function SettingsPage() {
   const { settings, pin } = useAccount();
+  const owner = useOwner();
   const [view, setView] = useState<"two-factor" | "old-pin" | "new-pin" | null>(null);
   const router = useRouter();
   const lang = useLang();
@@ -166,19 +168,24 @@ function SettingsPage() {
         <Link to="/people" className="btn-quiet">
           {t("Manage people")}
         </Link>
-        <button
-          onClick={() => {
-            const undo = resetAccount();
-            toast(t("The sample data is back"), { action: { label: t("Undo"), onClick: undo } });
-          }}
-          className="btn-quiet"
-        >
-          {t("Reset the demo")}
-        </button>
+        {owner.id === sampleUser.id && (
+          <button
+            onClick={() => {
+              const undo = resetAccount();
+              toast(t("The sample data is back"), { action: { label: t("Undo"), onClick: undo } });
+            }}
+            className="btn-quiet"
+          >
+            {t("Reset the demo")}
+          </button>
+        )}
+        <Link to="/preview" className="btn-quiet">
+          {t("Preview")}
+        </Link>
         <button
           onClick={() => {
             void router.navigate({ to: "/" });
-            setSignedOut(true);
+            openSession(null);
           }}
           className="btn-quiet text-destructive"
         >

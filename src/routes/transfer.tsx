@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { CheckIcon, ChevronIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
-  BackTitle,
   BigMoney,
   ButtonArrow,
   DetailRow,
@@ -11,14 +10,15 @@ import {
   Keypad,
   Panel,
   SearchField,
+  StepTitle,
 } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
 import { PinCheck } from "@/components/pin-check";
 import { cn } from "@/lib/utils";
 import { successFeedback, useBackButton } from "@/lib/native";
-import { accountOf, matches, sendMoney, useAccount } from "@/lib/account";
+import { accountOf, matches, sendMoney, useAccount, useOwner } from "@/lib/account";
 import { currency, money, t, westernDigits } from "@/lib/i18n";
-import { ownAccount, type Person, type Txn } from "@/lib/mock-data";
+import type { Person, Txn } from "@/lib/mock-data";
 import { shareReceipt } from "@/lib/share";
 
 export const Route = createFileRoute("/transfer")({
@@ -46,6 +46,7 @@ const quickAmounts = [20, 50, 100];
 
 function TransferPage() {
   const { balance, people, recent } = useAccount();
+  const owner = useOwner();
   const [adding, setAdding] = useState(false);
   const [sent, setSent] = useState<Txn | null>(null);
   const [step, setStep] = useState(0);
@@ -132,28 +133,14 @@ function TransferPage() {
   return (
     <div data-focus-flow={step > 0 || undefined} className="flex min-h-full flex-col">
       {step < 3 && (
-        <header className="mb-4">
-          <BackTitle
+        <div className="mb-4">
+          <StepTitle
             title={t(steps[step]!)}
+            step={step}
+            all={steps.length}
             onBack={step > 0 ? () => setStep(step - 1) : undefined}
-            aside={
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {t("Step {n} of {all}", { n: step + 1, all: steps.length })}
-              </span>
-            }
           />
-          <div aria-hidden="true" className="mt-3 flex gap-1.5">
-            {steps.map((label, i) => (
-              <span
-                key={label}
-                className={cn(
-                  "h-1 flex-1 rounded-full transition-colors duration-300",
-                  i <= step ? "bg-accent" : "bg-border",
-                )}
-              />
-            ))}
-          </div>
-        </header>
+        </div>
       )}
 
       {step === 0 && (
@@ -340,7 +327,9 @@ function TransferPage() {
           </Panel>
           <Details>
             <DetailRow label={t("To account")}>{accountOf(person)}</DetailRow>
-            <DetailRow label={t("From")}>{`${t("Business account")} ${ownAccount}`}</DetailRow>
+            <DetailRow
+              label={t("From")}
+            >{`${t("Business account")} •••• ${owner.last4}`}</DetailRow>
             <DetailRow label={t("Arrives")}>{arrival}</DetailRow>
             <DetailRow label={t("Fee")}>{t("No fee")}</DetailRow>
           </Details>

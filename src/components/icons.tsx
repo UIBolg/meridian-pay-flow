@@ -93,6 +93,8 @@ export const SignOutIcon = icon(
   <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9.5 12H20M16 8l4 4-4 4" />,
   { flip: true },
 );
+/** Turns while something is loading. */
+export const SpinnerIcon = icon(<path d="M12 4a8 8 0 1 1-8 8" />);
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
 export const InvoiceIcon = icon(
   <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17ZM9.5 8.5h5M9.5 12.5h5" />,

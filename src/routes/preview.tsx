@@ -1,0 +1,68 @@
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { BackTitle, Choices, Section } from "@/components/kit";
+import { t } from "@/lib/i18n";
+import { useBackButton } from "@/lib/native";
+import { setPreview, usePreview } from "@/lib/preview";
+import { openSession } from "@/lib/user";
+
+export const Route = createFileRoute("/preview")({
+  head: () => ({ meta: [{ title: "Preview — Wared" }] }),
+  component: PreviewPage,
+});
+
+const connections = [
+  { label: "Normal", value: "normal" },
+  { label: "Slow", value: "slow" },
+  { label: "No internet", value: "offline" },
+] as const;
+
+const codes = [
+  { label: "Works", value: "works" },
+  { label: "Expired", value: "expired" },
+] as const;
+
+/** For designers: shows the states that are hard to reach by using the app. */
+function PreviewPage() {
+  const { connection, code } = usePreview();
+  const router = useRouter();
+  const back = () => void router.navigate({ to: "/settings" });
+  useBackButton(back, true);
+
+  return (
+    <div className="space-y-5">
+      <BackTitle title={t("Preview")} onBack={back} />
+      <p className="text-sm text-muted-foreground">
+        {t(
+          "See the screens in cases that are hard to reach. Your choices stay until you change them.",
+        )}
+      </p>
+      <Section title={t("Connection")}>
+        <div className="mt-3">
+          <Choices
+            options={connections.map((o) => ({ ...o, label: t(o.label) }))}
+            value={connection}
+            onChange={(next) => setPreview({ connection: next })}
+          />
+        </div>
+      </Section>
+      <Section title={t("Email code")}>
+        <div className="mt-3">
+          <Choices
+            options={codes.map((o) => ({ ...o, label: t(o.label) }))}
+            value={code}
+            onChange={(next) => setPreview({ code: next })}
+          />
+        </div>
+      </Section>
+      <button
+        onClick={() => {
+          void router.navigate({ to: "/" });
+          openSession(null);
+        }}
+        className="btn-quiet"
+      >
+        {t("Go to the welcome screen")}
+      </button>
+    </div>
+  );
+}

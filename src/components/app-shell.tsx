@@ -2,9 +2,9 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Fragment, useEffect, type ReactNode } from "react";
 import { AnalyticsIcon, CardIcon, HomeIcon, InvoiceIcon, TransferIcon } from "@/components/icons";
 import { Welcome } from "@/components/welcome";
-import { useAccount } from "@/lib/account";
 import { t, useLang } from "@/lib/i18n";
 import { leaveApp, listenForBack } from "@/lib/native";
+import { useUser } from "@/lib/user";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -23,7 +23,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const router = useRouter();
   const lang = useLang();
-  const { signedOut } = useAccount();
+  const user = useUser();
+  const signedOut = !user;
   const tab = nav.findIndex((item) => item.to === pathname);
 
   useEffect(
@@ -49,12 +50,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-[calc(1rem+env(safe-area-inset-top))]",
             // Screens scroll under the floating bar, so they end above it.
             signedOut
-              ? "pb-6"
+              ? "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
               : "scroll-pb-28 pb-[calc(6.25rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:scroll-pb-0 group-has-data-focus-flow/shell:pb-6",
           )}
         >
-          {/* A new key redraws the screen in the new language. */}
-          <Fragment key={lang}>{signedOut ? <Welcome /> : children}</Fragment>
+          {/* A new key redraws the screen in the new language, or for another person. */}
+          <Fragment key={`${lang}-${user?.id}`}>{signedOut ? <Welcome /> : children}</Fragment>
         </main>
 
         {/* Hidden while signed out, or while a screen marks itself as a focused flow, so its button stays in view. */}

@@ -3,9 +3,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { FreezeIcon } from "@/components/icons";
 import { Field, PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
-import { limitUsed, setFrozen, setLimit, useAccount } from "@/lib/account";
+import { limitUsed, setFrozen, setLimit, useAccount, useOwner } from "@/lib/account";
 import { money, t, westernDigits } from "@/lib/i18n";
-import { owner } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
 import { cn } from "@/lib/utils";
 
@@ -24,12 +23,13 @@ export const Route = createFileRoute("/cards")({
 
 function CardsPage() {
   const { cards, transactions } = useAccount();
-  const [activeId, setActiveId] = useState(cards[0]!.id);
+  const owner = useOwner();
+  const [activeId, setActiveId] = useState(cards[0]?.id);
 
   const [editing, setEditing] = useState<string | null>(null);
 
-  const active = cards.find((c) => c.id === activeId) ?? cards[0]!;
-  const activeTxns = transactions.filter((x) => x.cardId === active.id);
+  const active = cards.find((c) => c.id === activeId) ?? cards[0];
+  const activeTxns = transactions.filter((x) => x.cardId === active?.id);
 
   return (
     <div className="space-y-5">
@@ -43,7 +43,7 @@ function CardsPage() {
 
       {cards.map((card) => {
         const used = limitUsed(card);
-        const isActive = card.id === active.id;
+        const isActive = card.id === active?.id;
         return (
           <div key={card.id} className="space-y-3">
             <button
@@ -117,18 +117,25 @@ function CardsPage() {
         );
       })}
 
-      <Section title={t("Card activity")} aside={`${t(active.label)} •••• ${active.last4}`}>
-        <ul className="mt-2 divide-y divide-border">
-          {activeTxns.map((x) => (
-            <TxnRow key={x.id} txn={x} />
-          ))}
-          {activeTxns.length === 0 && (
-            <li className="py-6 text-center text-sm text-muted-foreground">
-              {t("No activity yet on this card.")}
-            </li>
-          )}
-        </ul>
-      </Section>
+      {active && (
+        <Section title={t("Card activity")} aside={`${t(active.label)} •••• ${active.last4}`}>
+          <ul className="mt-2 divide-y divide-border">
+            {activeTxns.map((x) => (
+              <TxnRow key={x.id} txn={x} />
+            ))}
+            {activeTxns.length === 0 && (
+              <li className="py-6 text-center text-sm text-muted-foreground">
+                {t("No activity yet on this card.")}
+              </li>
+            )}
+          </ul>
+        </Section>
+      )}
+      {!active && (
+        <p className="rounded-2xl bg-card px-5 py-7 text-center text-sm text-muted-foreground shadow-card">
+          {t("No cards yet.")}
+        </p>
+      )}
     </div>
   );
 }

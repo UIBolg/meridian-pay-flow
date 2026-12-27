@@ -15,6 +15,7 @@ import { Route as CardsRouteImport } from './routes/cards'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as PeopleRouteImport } from './routes/people'
+import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TransferRouteImport } from './routes/transfer'
 
@@ -48,6 +49,11 @@ const PeopleRoute = PeopleRouteImport.update({
   path: '/people',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreviewRoute = PreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof InvoicesRoute
   '/payments': typeof PaymentsRoute
   '/people': typeof PeopleRoute
+  '/preview': typeof PreviewRoute
   '/settings': typeof SettingsRoute
   '/transfer': typeof TransferRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof InvoicesRoute
   '/payments': typeof PaymentsRoute
   '/people': typeof PeopleRoute
+  '/preview': typeof PreviewRoute
   '/settings': typeof SettingsRoute
   '/transfer': typeof TransferRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/invoices': typeof InvoicesRoute
   '/payments': typeof PaymentsRoute
   '/people': typeof PeopleRoute
+  '/preview': typeof PreviewRoute
   '/settings': typeof SettingsRoute
   '/transfer': typeof TransferRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/payments'
     | '/people'
+    | '/preview'
     | '/settings'
     | '/transfer'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/payments'
     | '/people'
+    | '/preview'
     | '/settings'
     | '/transfer'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/payments'
     | '/people'
+    | '/preview'
     | '/settings'
     | '/transfer'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   InvoicesRoute: typeof InvoicesRoute
   PaymentsRoute: typeof PaymentsRoute
   PeopleRoute: typeof PeopleRoute
+  PreviewRoute: typeof PreviewRoute
   SettingsRoute: typeof SettingsRoute
   TransferRoute: typeof TransferRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preview': {
+      id: '/preview'
+      path: '/preview'
+      fullPath: '/preview'
+      preLoaderRoute: typeof PreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvoicesRoute: InvoicesRoute,
   PaymentsRoute: PaymentsRoute,
   PeopleRoute: PeopleRoute,
+  PreviewRoute: PreviewRoute,
   SettingsRoute: SettingsRoute,
   TransferRoute: TransferRoute,
 }
