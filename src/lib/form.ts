@@ -1,9 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { t, westernDigits } from "@/lib/i18n";
 import type { Problem } from "@/lib/user";
 
 const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
 const isStrong = (text: string) => text.length >= 8 && /\p{L}/u.test(text) && /\p{N}/u.test(text);
+
+/** CliQ names are short: English capitals and numbers. */
+export const toCliqName = (text: string) =>
+  westernDigits(text)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 10);
+
+export const cliqNameError = (name: string) =>
+  (!name && t("Enter a CliQ name")) ||
+  (name.length < 3 && t("Use 3 to 10 English letters or numbers"));
+
+/** Spaces are fine while typing. */
+export const toPhone = (text: string) => westernDigits(text).replace(/\D/g, "").slice(0, 10);
+
+export const phoneError = (phone: string) =>
+  !/^07\d{8}$/.test(phone) && t("Enter 10 digits, starting with 07");
 
 export const cleanEmail = (text: string) => text.trim().toLowerCase();
 

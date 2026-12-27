@@ -12,20 +12,21 @@ import {
   Sheet,
 } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
+import { PurposeChips } from "@/components/purpose-chips";
 import { PinCheck } from "@/components/pin-check";
 import { cn } from "@/lib/utils";
 import { successFeedback, useBackButton } from "@/lib/native";
 import {
+  accountEnd,
   accountOf,
+  CLIQ,
   matches,
-  purposes,
   sendMoney,
   useAccount,
   useOwner,
-  type Purpose,
 } from "@/lib/account";
 import { amountOnly, currency, dayLabel, money, t, westernDigits } from "@/lib/i18n";
-import type { Person, Txn } from "@/lib/mock-data";
+import type { Person, Purpose, Txn } from "@/lib/mock-data";
 import { shareReceipt } from "@/lib/share";
 
 export const Route = createFileRoute("/transfer")({
@@ -143,6 +144,8 @@ function TransferPage() {
   };
 
   const select = (p: Person) => {
+    // What was picked by hand stays. What came with the last person goes.
+    if (!purpose || purpose === person?.purpose) setPurpose(p.purpose ?? null);
     setPerson(p);
     setQuery("");
     setStep(amountOk ? "ready" : "amount");
@@ -169,7 +172,7 @@ function TransferPage() {
   const add = (value: number) =>
     setAmount(String((Math.round(numeric * 1000) + value * 1000) / 1000));
 
-  const instant = person?.bank === "Wared";
+  const instant = person?.bank === "Wared" || person?.bank === CLIQ;
   const arrival = t(instant ? "Instant" : "1–2 business days");
 
   if (adding)
@@ -359,7 +362,6 @@ function TransferPage() {
           </p>
         </div>
 
-        {/* The row runs off the edge, so it is clear that there is more. */}
         <section
           className={cn(
             "shrink-0 pb-3 [@media(max-height:765px)]:pb-2",
@@ -368,24 +370,8 @@ function TransferPage() {
           )}
         >
           <h2 className="text-sm font-bold [@media(max-height:765px)]:sr-only">{t("Purpose")}</h2>
-          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 [@media(max-height:765px)]:mt-0">
-            {purposes.map((p) => (
-              <button
-                key={p}
-                aria-pressed={purpose === p}
-                onClick={(e) => {
-                  setPurpose(purpose === p ? null : p);
-                  e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
-                }}
-                className={cn(
-                  chip,
-                  "shrink-0",
-                  purpose === p ? "bg-accent text-accent-foreground" : "bg-card shadow-card",
-                )}
-              >
-                {t(p)}
-              </button>
-            ))}
+          <div className="mt-2 [@media(max-height:765px)]:mt-0">
+            <PurposeChips oneRow value={purpose} onChange={setPurpose} />
           </div>
         </section>
 
@@ -547,7 +533,7 @@ function TransferPage() {
             >
               <span className="flex w-full items-center justify-between gap-2">
                 <Initials name={p.name} />
-                <span className="text-xs text-muted-foreground tabular-nums">•••• {p.last4}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{accountEnd(p)}</span>
               </span>
               <span className="w-full">
                 <span className="block truncate text-sm font-semibold">{t(p.name)}</span>

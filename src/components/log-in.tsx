@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CodeFields, ResendButton, SubmitButton, SuccessPanel } from "@/components/form-parts";
-import { BackTitle, ButtonArrow, Field, PasswordField, StepTitle } from "@/components/kit";
+import { LogoMark } from "@/components/icons";
+import { BackTitle, Field, PasswordField, StepTitle } from "@/components/kit";
 import { forgetPin, wantsLogInCode } from "@/lib/account";
 import {
   cleanEmail,
@@ -11,20 +12,18 @@ import {
   useAsyncForm,
   useCountdown,
 } from "@/lib/form";
-import { t } from "@/lib/i18n";
+import { isArabic, setLang, t } from "@/lib/i18n";
 import { samplePassword, sampleUser } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { changePassword, checkCode, logIn, sendCode, sentCode, type User } from "@/lib/user";
 
-/** Email and password, then a code from the phone when two-factor authentication is on. */
+/** The first screen: email and password, then a code from the phone when two-factor authentication is on. */
 export function LogIn({
   startEmail,
-  onBack,
   onSignUp,
   onDone,
 }: {
   startEmail: string;
-  onBack: () => void;
   onSignUp: () => void;
   onDone: (userId: string) => void;
 }) {
@@ -40,12 +39,11 @@ export function LogIn({
 
   const back = () => {
     if (busy) return;
-    if (!user) return onBack();
     setUser(null);
     setCode("");
     startOver();
   };
-  useBackButton(back, !resetting);
+  useBackButton(back, !!user);
 
   useEffect(() => {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
@@ -108,8 +106,37 @@ export function LogIn({
   };
 
   return (
-    <form ref={form} noValidate onSubmit={(e) => void submit(e)}>
-      <BackTitle title={t(user ? "Check your phone" : "Log in")} onBack={back} />
+    <form
+      ref={form}
+      data-focus-flow={!!user || undefined}
+      noValidate
+      onSubmit={(e) => void submit(e)}
+    >
+      {user ? (
+        <BackTitle title={t("Check your phone")} onBack={back} />
+      ) : (
+        <header className="text-center">
+          <button
+            type="button"
+            lang={isArabic() ? "en" : "ar"}
+            onClick={() => setLang(isArabic() ? "en" : "ar")}
+            className="press -mt-1 -me-1 ms-auto block h-11 rounded-xl px-3 text-sm font-semibold text-accent"
+          >
+            {isArabic() ? "English" : "العربية"}
+          </button>
+          {/* The splash screen shrinks into this. */}
+          <span
+            data-splash-target
+            className="mx-auto mt-1 grid size-20 place-items-center rounded-3xl bg-primary text-primary-foreground"
+          >
+            <LogoMark className="size-11" />
+          </span>
+          <h1 className="mt-4 text-2xl font-bold">{t("Welcome to Wared")}</h1>
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
+            {t("Send invoices, get paid and see where your money goes.")}
+          </p>
+        </header>
+      )}
 
       {user ? (
         <div key="code" className="mt-5 space-y-5">
@@ -176,13 +203,16 @@ export function LogIn({
         <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />
       ) : (
         <>
+          <button type="button" disabled={busy} onClick={onSignUp} className="btn-form-quiet mt-3">
+            {t("Create account")}
+          </button>
           <button
             type="button"
             disabled={busy}
-            onClick={onSignUp}
-            className="press mt-1 h-12 w-full rounded-full text-sm font-bold"
+            onClick={() => onDone(sampleUser.id)}
+            className="press mt-1 h-12 w-full rounded-xl text-sm font-bold"
           >
-            {t("I don't have an account")}
+            {t("Try the sample account")}
           </button>
           <p className="mt-1 text-center text-xs text-balance break-words text-muted-foreground">
             {t("Demo: the sample account is {email} with the password {password}", {
@@ -240,9 +270,8 @@ function ResetPassword({
           title={t("Your password is changed")}
           detail={t("You'll choose a new PIN the next time you send money.")}
         />
-        <button onClick={() => onDone(typed)} className="btn-main group mt-5">
+        <button onClick={() => onDone(typed)} className="btn-form mt-5">
           {t("Log in")}
-          <ButtonArrow />
         </button>
       </div>
     );
@@ -288,7 +317,7 @@ function ResetPassword({
   };
 
   return (
-    <form ref={form} noValidate onSubmit={(e) => void submit(e)}>
+    <form ref={form} data-focus-flow noValidate onSubmit={(e) => void submit(e)}>
       <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
       <div key={step} className="mt-5 space-y-5">
         {step === 0 && (

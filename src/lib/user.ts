@@ -22,6 +22,7 @@ type SavedUser = User & { password: string };
 
 const USERS_KEY = "wared-users";
 const SESSION_KEY = "wared-session";
+const LAST_EMAIL_KEY = "wared-last-email";
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -44,10 +45,22 @@ let users = read<SavedUser[]>(USERS_KEY, []);
 const find = (id: string | null): User | null =>
   id === sampleUser.id ? sampleUser : (users.find((u) => u.id === id) ?? null);
 
-let user = find(read<string | null>(SESSION_KEY, null));
+/** Like a real bank app, it asks to log in again after it is closed. */
+function savedSession() {
+  try {
+    return sessionStorage.getItem(SESSION_KEY);
+  } catch {
+    return null;
+  }
+}
+
+let user = find(savedSession());
 const listeners = new Set<() => void>();
 
 export const currentUser = () => user;
+
+/** Ready on the login screen the next time. */
+export const lastEmail = () => read(LAST_EMAIL_KEY, "");
 
 export function onUserChange(listener: () => void) {
   listeners.add(listener);
@@ -61,7 +74,13 @@ export const useUser = () => useSyncExternalStore(onUserChange, currentUser, () 
 
 export function openSession(id: string | null) {
   user = find(id);
-  write(SESSION_KEY, id);
+  try {
+    if (user) sessionStorage.setItem(SESSION_KEY, user.id);
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // The person stays signed in until the page is loaded again.
+  }
+  if (user) write(LAST_EMAIL_KEY, user.email);
   listeners.forEach((notify) => notify());
 }
 

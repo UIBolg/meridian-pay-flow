@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { CheckIcon } from "@/components/icons";
-import { ButtonArrow, CodeField, Panel } from "@/components/kit";
+import { CheckIcon, SpinnerIcon } from "@/components/icons";
+import { CodeField, Panel } from "@/components/kit";
 import { formProblem } from "@/lib/form";
 import { t } from "@/lib/i18n";
 import type { Problem } from "@/lib/user";
@@ -20,9 +20,14 @@ export function SubmitButton({
       <p role="alert" className="mt-5 text-sm font-semibold text-destructive empty:hidden">
         {formProblem(problem)}
       </p>
-      <button type="submit" aria-disabled={busy} className="btn-main group mt-5">
+      <button type="submit" aria-disabled={busy} className="btn-form mt-5">
+        {busy && (
+          <span role="status">
+            <SpinnerIcon className="size-5 animate-spin motion-reduce:animate-none" />
+            <span className="sr-only">{t("Loading")}</span>
+          </span>
+        )}
         {children}
-        <ButtonArrow busy={busy} />
       </button>
     </>
   );

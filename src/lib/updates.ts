@@ -14,8 +14,12 @@ async function update() {
     const newest = scriptIn(await page.text());
     if (!newest || newest === running || sessionStorage.getItem(TRIED_KEY) === newest) return;
     // Never interrupt a transfer or something being typed. The next time the app opens will do.
+    // The email on the login screen doesn't count, because it is filled in from the last time.
     if (document.querySelector("main [data-focus-flow]")) return;
-    if ([...document.querySelectorAll("input")].some((input) => input.value)) return;
+    if (
+      [...document.querySelectorAll("input")].some((input) => input.value && input.type !== "email")
+    )
+      return;
     sessionStorage.setItem(TRIED_KEY, newest);
     location.reload();
   } catch {

@@ -170,8 +170,17 @@
   @apply press flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold;
 }
 
+/* The button at the end of a form. */
+@utility btn-form {
+  @apply press flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
+}
+
+@utility btn-form-quiet {
+  @apply press flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-base font-bold;
+}
+
 @utility field {
-  @apply h-12 w-full rounded-full bg-card px-5 text-base shadow-card outline-none ring-accent transition-shadow duration-150 focus:ring-2 disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none;
+  @apply h-14 w-full rounded-xl bg-card px-5 text-base shadow-card outline-none ring-accent transition-shadow duration-150 focus:ring-2 disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none;
 }
 
 @utility no-scrollbar {
@@ -207,6 +216,22 @@
     opacity: 0;
     transform: translateY(0.5rem);
   }
+}
+
+/* Rings that spread once from the splash logo, like a payment landing. */
+@keyframes ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@utility animate-ripple {
+  animation: ripple 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
 }
 
 @utility animate-draw {

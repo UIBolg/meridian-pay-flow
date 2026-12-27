@@ -438,9 +438,8 @@ function NewInvoice({
           />
         </div>
       </div>
-      <button type="submit" className="btn-main group mt-7">
+      <button type="submit" className="btn-form mt-7">
         {t("Create invoice")}
-        <ButtonArrow />
       </button>
     </form>
   );

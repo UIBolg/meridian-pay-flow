@@ -3,12 +3,12 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  ChevronIcon,
   CloseIcon,
   DeleteIcon,
   EyeIcon,
   EyeOffIcon,
   SearchIcon,
-  SpinnerIcon,
 } from "@/components/icons";
 import { tapFeedback } from "@/lib/native";
 import { amountOnly, currency, dayLabel, isArabic, money, t, westernDigits } from "@/lib/i18n";
@@ -211,17 +211,8 @@ export function Toggle({
   );
 }
 
-/** Arrow on the right of a `btn-main` button. Turns into a spinner while the button is working. */
-export function ButtonArrow({ busy = false }: { busy?: boolean }) {
-  if (busy)
-    return (
-      <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
-        <SpinnerIcon className="size-5 animate-spin motion-reduce:animate-none" />
-        <span role="status" className="sr-only">
-          {t("Loading")}
-        </span>
-      </span>
-    );
+/** Arrow on the right of a `btn-main` button. */
+export function ButtonArrow() {
   return (
     <span className="grid size-10 place-items-center rounded-full bg-accent-strong transition-transform duration-150 group-active:translate-x-0.5 rtl:group-active:-translate-x-0.5 group-disabled:bg-transparent">
       <ArrowRightIcon />
@@ -382,6 +373,59 @@ export function Field({
   );
 }
 
+/** A field that opens the phone's own list to choose from. */
+export function SelectField({
+  label,
+  error,
+  placeholder,
+  options,
+  ...select
+}: {
+  label: string;
+  error?: string | false | undefined;
+  placeholder: string;
+  options: readonly { label: string; value: string }[];
+} & ComponentProps<"select">) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={cn(
+            "field appearance-none pe-12",
+            !select.value && "text-muted-foreground",
+            error && "ring-2 ring-destructive",
+          )}
+          {...select}
+        >
+          <option value="" disabled>
+            {placeholder}
+          </option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <span className="pointer-events-none absolute end-5 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <ChevronIcon className="size-4 rotate-90" />
+        </span>
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** A field with a button that shows or hides what was typed. */
 export function PasswordField(props: Omit<ComponentProps<typeof Field>, "type" | "button">) {
   const [shown, setShown] = useState(false);
@@ -399,7 +443,7 @@ export function PasswordField(props: Omit<ComponentProps<typeof Field>, "type" |
           type="button"
           aria-label={t(shown ? "Hide password" : "Show password")}
           onClick={() => setShown((v) => !v)}
-          className="press absolute end-0.5 top-0.5 grid size-11 place-items-center rounded-full text-muted-foreground"
+          className="press absolute end-1.5 top-1.5 grid size-11 place-items-center rounded-full text-muted-foreground"
         >
           {shown ? <EyeIcon /> : <EyeOffIcon />}
         </button>
@@ -448,7 +492,7 @@ export function CodeField({
             <span
               key={i}
               className={cn(
-                "grid h-14 min-w-0 flex-1 place-items-center rounded-2xl text-2xl font-semibold transition-shadow duration-150",
+                "grid h-14 min-w-0 flex-1 place-items-center rounded-xl text-2xl font-semibold transition-shadow duration-150",
                 disabled ? "bg-border text-muted-foreground" : "bg-card shadow-card",
                 error
                   ? "ring-2 ring-destructive"
@@ -495,7 +539,7 @@ export function SearchField({
         <button
           aria-label={t("Clear search")}
           onClick={() => onChange("")}
-          className="press absolute end-0.5 top-0.5 grid size-11 place-items-center rounded-full text-muted-foreground"
+          className="press absolute end-1.5 top-1.5 grid size-11 place-items-center rounded-full text-muted-foreground"
         >
           <CloseIcon className="size-4" />
         </button>

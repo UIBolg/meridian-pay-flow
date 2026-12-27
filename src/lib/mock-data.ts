@@ -208,7 +208,48 @@ export const sampleCards = [
   },
 ];
 
-export type Person = { id: string; name: string; bank: string; last4: string };
+/** What a transfer can be for. It becomes the type of the payment. */
+export const purposes = [
+  "Supplies",
+  "Salary",
+  "Rent",
+  "Services",
+  "Bills",
+  "Travel",
+  "Family",
+  "Other",
+] as const;
+export type Purpose = (typeof purposes)[number];
+
+export type Person = {
+  id: string;
+  name: string;
+  /** Or "CliQ" when the money goes to a CliQ name. */
+  bank: string;
+  /** The end of the account number, or the whole CliQ name. */
+  last4: string;
+  kind?: "person" | "business" | undefined;
+  phone?: string | undefined;
+  email?: string | undefined;
+  /** Picked for them when money is sent. */
+  purpose?: Purpose | undefined;
+};
+
+/** Banks and wallets to choose from. */
+export const banks = [
+  "Arab Bank",
+  "Bank al Etihad",
+  "Bank of Jordan",
+  "Cairo Amman Bank",
+  "Capital Bank",
+  "Housing Bank",
+  "Jordan Ahli Bank",
+  "Jordan Islamic Bank",
+  "Jordan Kuwait Bank",
+  "Orange Money",
+  "Wared",
+  "Zain Cash",
+];
 
 export const samplePeople: Person[] = [
   { id: "p1", name: "Omar Khalil", bank: "Arab Bank", last4: "2210" },
@@ -217,10 +258,24 @@ export const samplePeople: Person[] = [
   { id: "p4", name: "Dina Saleh", bank: "Housing Bank", last4: "6402" },
   { id: "p5", name: "Tareq Zoubi", bank: "Zain Cash", last4: "3391" },
   { id: "p6", name: "Hala Qasem", bank: "Orange Money", last4: "7728" },
-  { id: "p7", name: "Petra Travel Co.", bank: "Cairo Amman Bank", last4: "7315" },
+  {
+    id: "p7",
+    name: "Petra Travel Co.",
+    bank: "Cairo Amman Bank",
+    last4: "7315",
+    kind: "business",
+    purpose: "Travel",
+  },
   { id: "p8", name: "Salma Nasser", bank: "Arab Bank", last4: "4417" },
   { id: "p9", name: "Kareem Haddadin", bank: "Wared", last4: "8830" },
-  { id: "p10", name: "Jasmine Bakery", bank: "Jordan Kuwait Bank", last4: "5561" },
+  {
+    id: "p10",
+    name: "Jasmine Bakery",
+    bank: "Jordan Kuwait Bank",
+    last4: "5561",
+    kind: "business",
+    purpose: "Supplies",
+  },
 ];
 
 export const openingBalance = 8420.5;

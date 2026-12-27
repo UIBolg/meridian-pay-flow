@@ -11,6 +11,7 @@ import {
   weeklySpending,
   type Invoice,
   type Person,
+  type Purpose,
   sampleUser,
   type Txn,
 } from "@/lib/mock-data";
@@ -159,19 +160,6 @@ function addTxn(txn: Omit<Txn, "id" | "day" | "added">) {
   return added;
 }
 
-/** What a transfer can be for. It becomes the type of the payment. */
-export const purposes = [
-  "Supplies",
-  "Salary",
-  "Rent",
-  "Services",
-  "Bills",
-  "Travel",
-  "Family",
-  "Other",
-] as const;
-export type Purpose = (typeof purposes)[number];
-
 export function sendMoney(person: Person, amount: number, purpose: Purpose | null, note: string) {
   update({ recent: [person.id, ...account.recent.filter((id) => id !== person.id)].slice(0, 5) });
   return addTxn({
@@ -217,7 +205,7 @@ export function setLimit(cardId: string, limit: number) {
 
 export const limitUsed = (card: Card) => Math.min(100, Math.round((card.spent / card.limit) * 100));
 
-export type PersonDetails = Pick<Person, "name" | "bank" | "last4">;
+export type PersonDetails = Omit<Person, "id">;
 
 /** Adds a person, or updates the one with `id`. */
 export function savePerson(details: PersonDetails, id?: string) {
@@ -353,7 +341,14 @@ export function groupsOf(months: ReturnType<typeof monthsOf>) {
 /** The signed-in person. Screens are only shown after signing in. */
 export const useOwner = () => useUser() ?? sampleUser;
 
-export const accountOf = (p: { bank: string; last4: string }) => `${t(p.bank)} •••• ${p.last4}`;
+/** The bank name that stands for a CliQ name instead of an account. */
+export const CLIQ = "CliQ";
+
+/** The end of the account, or the whole CliQ name. */
+export const accountEnd = (p: { bank: string; last4: string }) =>
+  p.bank === CLIQ ? p.last4 : `•••• ${p.last4}`;
+
+export const accountOf = (p: { bank: string; last4: string }) => `${t(p.bank)} ${accountEnd(p)}`;
 
 /** Matches what is on screen and the original text, so search works in both languages. */
 export const matches = (query: string, parts: (string | number | undefined)[]) =>

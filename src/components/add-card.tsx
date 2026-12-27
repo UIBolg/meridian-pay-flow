@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CardFace } from "@/components/card-face";
 import { SubmitButton, SuccessPanel } from "@/components/form-parts";
 import { CardIcon, ChevronIcon, GlobeIcon } from "@/components/icons";
-import { ButtonArrow, DetailRow, Details, Field, StepTitle } from "@/components/kit";
+import { DetailRow, Details, Field, StepTitle } from "@/components/kit";
 import { addCard, cardKinds, useOwner, type Card, type CardKind } from "@/lib/account";
 import { useAsyncForm } from "@/lib/form";
 import { money, t, westernDigits } from "@/lib/i18n";
@@ -79,9 +79,8 @@ export function AddCard({
           </DetailRow>
           <DetailRow label={t("Monthly limit")}>{money(added.limit)}</DetailRow>
         </Details>
-        <button onClick={() => onDone(added.id)} className="btn-main group mt-5">
+        <button onClick={() => onDone(added.id)} className="btn-form mt-5">
           {t("See my cards")}
-          <ButtonArrow />
         </button>
       </div>
     );

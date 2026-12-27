@@ -152,7 +152,6 @@ export const arabic: Record<string, string> = {
 
   // Log in and reset password
   "Forgot password?": "نسيان كلمة المرور؟",
-  "I don't have an account": "ليس لديّ حساب",
   "Demo: the sample account is {email} with the password {password}":
     "عرض تجريبي: الحساب النموذجي {email} وكلمة المرور {password}",
   "The email or password is wrong. Check both and try again":
@@ -197,6 +196,30 @@ export const arabic: Record<string, string> = {
   "Tap a person to edit or delete them.": "الضغط على الاسم للتعديل أو الحذف.",
   "No people yet. Tap Add to start.": "لا يوجد أشخاص بعد. البداية من زر الإضافة.",
   "Add a person": "إضافة شخص",
+  "Welcome to Wared": "أهلًا في وارد",
+  Person: "شخص",
+  "Their account": "الحساب",
+  "Check the details": "مراجعة التفاصيل",
+  "Check the IBAN. It starts with JO and has 30 characters":
+    "رقم الآيبان غير صحيح. يبدأ بـ JO ويتكوّن من 30 خانة",
+  "Choose a bank": "اختيار البنك",
+  "Another bank": "بنك آخر",
+  "Bank name": "اسم البنك",
+  "Bank account": "حساب بنكي",
+  "CliQ name or mobile number": "اسم كليك أو رقم الهاتف",
+  "The money arrives right away": "يصل المبلغ فورًا",
+  "Account number or IBAN": "رقم الحساب أو الآيبان",
+  "Only the last 4 digits are kept": "يتم حفظ آخر 4 أرقام فقط",
+  "Mobile number (optional)": "رقم الهاتف (اختياري)",
+  "Email (optional)": "البريد الإلكتروني (اختياري)",
+  "Usually for (optional)": "الغرض المعتاد (اختياري)",
+  "Usually for": "الغرض المعتاد",
+  "Check the name and the account. Money sent to the wrong one is hard to get back.":
+    "من المهم التأكد من الاسم والحساب. يصعب استرجاع المال إذا أُرسل إلى حساب خاطئ.",
+  "Bank of Jordan": "بنك الأردن",
+  "Capital Bank": "كابيتال بنك",
+  "Jordan Ahli Bank": "البنك الأهلي الأردني",
+  "Jordan Islamic Bank": "البنك الإسلامي الأردني",
   "Edit person": "تعديل الشخص",
   "Full name": "الاسم الكامل",
   Bank: "البنك",
@@ -274,7 +297,6 @@ export const arabic: Record<string, string> = {
   "The note has the invoice number, so the app knows what was paid.":
     "الملاحظة تحمل رقم الفاتورة، فيعرف التطبيق ما تم دفعه.",
   "Pay with CliQ": "الدفع عبر كليك",
-  "Demo: no real money moves.": "نسخة تجريبية: لا يتم تحويل أي مال حقيقي.",
   "Demo: CliQ and JoFotara aren't connected yet.": "نسخة تجريبية: كليك وجو فوترة غير مرتبطين بعد.",
   "Delete invoice": "حذف الفاتورة",
   "Invoice {n} deleted": "تم حذف الفاتورة {n}",

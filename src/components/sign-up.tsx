@@ -1,16 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CodeFields, ResendButton, SubmitButton, SuccessPanel } from "@/components/form-parts";
-import { ButtonArrow, DetailRow, Details, Field, PasswordField, StepTitle } from "@/components/kit";
+import { DetailRow, Details, Field, PasswordField, StepTitle } from "@/components/kit";
 import {
   cleanEmail,
+  cliqNameError,
   codeError,
   emailError,
   newPasswordError,
+  phoneError,
   RESEND_SECONDS,
+  toCliqName,
+  toPhone,
   useAsyncForm,
   useCountdown,
 } from "@/lib/form";
-import { t, westernDigits } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { checkCode, register, sendCode, sentCode } from "@/lib/user";
 
@@ -34,12 +38,6 @@ type Draft = typeof blank;
 let kept: Draft = blank;
 
 const titles = ["Your details", "Check your email", "Your business"];
-const toCliqName = (text: string) =>
-  westernDigits(text)
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, 10);
-
 /** Registration: details, email code, business profile, then a success screen. */
 export function SignUp({
   onBack,
@@ -86,12 +84,9 @@ export function SignUp({
     password: newPasswordError(draft.password),
     code: codeError(draft.code, problem),
     business: !draft.business.trim() && t("Enter your business name"),
-    phone:
-      (!draft.phone && t("Enter your mobile number")) ||
-      (!/^07\d{8}$/.test(draft.phone) && t("Enter 10 digits, starting with 07")),
+    phone: (!draft.phone && t("Enter your mobile number")) || phoneError(draft.phone),
     cliqName:
-      (!draft.cliqName && t("Enter a CliQ name")) ||
-      (draft.cliqName.length < 3 && t("Use 3 to 10 English letters or numbers")) ||
+      cliqNameError(draft.cliqName) ||
       (problem === "cliq-used" && t("Someone already uses this name. Try another one")),
   };
   const fields = [
@@ -153,15 +148,14 @@ export function SignUp({
           </DetailRow>
           <DetailRow label={t("Your CliQ name")}>{draft.cliqName}</DetailRow>
         </Details>
-        <button onClick={() => onDone(userId)} className="btn-main group mt-5">
+        <button onClick={() => onDone(userId)} className="btn-form mt-5">
           {t("Go to Home")}
-          <ButtonArrow />
         </button>
       </div>
     );
 
   return (
-    <form ref={form} noValidate onSubmit={(e) => void submit(e)}>
+    <form ref={form} data-focus-flow noValidate onSubmit={(e) => void submit(e)}>
       <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
 
       <div key={step} className="mt-5 space-y-5">
@@ -238,11 +232,10 @@ export function SignUp({
               inputMode="numeric"
               autoComplete="tel-national"
               dir="ltr"
-              maxLength={10}
               placeholder="07XXXXXXXX"
               disabled={busy}
               value={draft.phone}
-              onChange={(e) => change({ phone: westernDigits(e.target.value).replace(/\D/g, "") })}
+              onChange={(e) => change({ phone: toPhone(e.target.value) })}
               error={tried && errors.phone}
             />
             <Field
@@ -251,7 +244,6 @@ export function SignUp({
               autoCapitalize="characters"
               spellCheck={false}
               dir="ltr"
-              maxLength={10}
               hint={t("Clients type it in their bank app to pay you")}
               disabled={busy}
               value={draft.cliqName}

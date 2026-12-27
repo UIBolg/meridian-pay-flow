@@ -5,7 +5,8 @@
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
 - **Icons:** only `src/components/icons.tsx`. 24px grid, 1.75 stroke, round ends.
 - **Transfer:** one sentence that gets filled in: who, how much, what for. The parts that can change are indigo and underlined. The keys sit on a white sheet (`Sheet`) along the bottom.
+- **Forms:** fields and form buttons (`btn-form`) are 56px high with a 20px radius (`rounded-xl`), and the label is centered. The round button with an arrow (`btn-main`) is only for moving money and moving on outside a form.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.
-- **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash logo. Reduced-motion settings are respected.
+- **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash screen, which shrinks into the logo on the login screen. Reduced-motion settings are respected.
 - **Touch and contrast:** tap areas are at least 44px (chart bars: 24px wide). Text meets WCAG AA.
 - **Language:** every text goes through `t()` and has an Arabic line in `src/lib/arabic.ts`. Use start and end, never left and right. Money, digits and keypads stay left to right.
