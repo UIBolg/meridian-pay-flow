@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CodeFields, ResendButton, SubmitButton, SuccessPanel } from "@/components/form-parts";
 import { LogoMark } from "@/components/icons";
-import { BackTitle, Field, PasswordField, StepTitle } from "@/components/kit";
+import { BottomBar, BackTitle, Field, PasswordField, StepTitle } from "@/components/kit";
 import { forgetPin, wantsLogInCode } from "@/lib/account";
 import {
   cleanEmail,
@@ -109,6 +109,7 @@ export function LogIn({
     <form
       ref={form}
       data-focus-flow={!!user || undefined}
+      className="flow"
       noValidate
       onSubmit={(e) => void submit(e)}
     >
@@ -195,14 +196,23 @@ export function LogIn({
         </div>
       )}
 
-      <SubmitButton busy={busy} problem={problem}>
-        {t("Log in")}
-      </SubmitButton>
-
       {user ? (
-        <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />
-      ) : (
         <>
+          <div className="mt-3">
+            <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />
+          </div>
+          <BottomBar>
+            <SubmitButton busy={busy} problem={problem}>
+              {t("Log in")}
+            </SubmitButton>
+          </BottomBar>
+        </>
+      ) : (
+        // Three buttons are too tall to stay in view on a small phone, so these end the screen.
+        <div className="mt-auto pt-5">
+          <SubmitButton busy={busy} problem={problem}>
+            {t("Log in")}
+          </SubmitButton>
           <button type="button" disabled={busy} onClick={onSignUp} className="btn-form-quiet mt-3">
             {t("Create account")}
           </button>
@@ -220,7 +230,7 @@ export function LogIn({
               password: samplePassword,
             })}
           </p>
-        </>
+        </div>
       )}
     </form>
   );
@@ -265,14 +275,16 @@ function ResetPassword({
 
   if (done)
     return (
-      <div>
+      <div className="flow">
         <SuccessPanel
           title={t("Password changed")}
           detail={t("You'll choose a new PIN the next time you send money.")}
         />
-        <button onClick={() => onDone(typed)} className="btn-form mt-5">
-          {t("Log in")}
-        </button>
+        <BottomBar>
+          <button onClick={() => onDone(typed)} className="btn-form">
+            {t("Log in")}
+          </button>
+        </BottomBar>
       </div>
     );
 
@@ -317,7 +329,7 @@ function ResetPassword({
   };
 
   return (
-    <form ref={form} data-focus-flow noValidate onSubmit={(e) => void submit(e)}>
+    <form ref={form} data-focus-flow className="flow" noValidate onSubmit={(e) => void submit(e)}>
       <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
       <div key={step} className="mt-5 space-y-5">
         {step === 0 && (
@@ -385,10 +397,16 @@ function ResetPassword({
           </>
         )}
       </div>
-      <SubmitButton busy={busy} problem={problem}>
-        {t(["Send code", "Continue", "Save password"][step]!)}
-      </SubmitButton>
-      {step === 1 && <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />}
+      {step === 1 && (
+        <div className="mt-3">
+          <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />
+        </div>
+      )}
+      <BottomBar>
+        <SubmitButton busy={busy} problem={problem}>
+          {t(["Send code", "Continue", "Save password"][step]!)}
+        </SubmitButton>
+      </BottomBar>
     </form>
   );
 }

@@ -177,6 +177,11 @@
   @apply press flex h-14 w-full items-center justify-between rounded-full bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
 }
 
+/* A screen that is at least as tall as the phone, so its button can sit at the bottom. */
+@utility flow {
+  @apply flex flex-1 flex-col;
+}
+
 @utility btn-quiet {
   @apply press flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold;
 }

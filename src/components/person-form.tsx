@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  BottomBar,
   BackTitle,
   Choices,
   DetailRow,
@@ -257,6 +258,7 @@ export function PersonForm({
     <form
       ref={form}
       data-focus-flow
+      className="flow"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -306,9 +308,6 @@ export function PersonForm({
         </div>
       )}
 
-      <button type="submit" className="btn-form mt-7">
-        {t(person ? "Save changes" : step < 2 ? "Continue" : "Add person")}
-      </button>
       {person && (
         <button
           type="button"
@@ -319,11 +318,16 @@ export function PersonForm({
             });
             onBack();
           }}
-          className="press mt-2 h-12 w-full rounded-xl text-sm font-bold text-destructive"
+          className="press mt-5 h-12 w-full rounded-xl text-sm font-bold text-destructive"
         >
           {t("Delete person")}
         </button>
       )}
+      <BottomBar>
+        <button type="submit" className="btn-form">
+          {t(person ? "Save changes" : step < 2 ? "Continue" : "Add person")}
+        </button>
+      </BottomBar>
     </form>
   );
 }

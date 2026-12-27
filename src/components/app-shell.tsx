@@ -50,16 +50,21 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="app-scroll"
-          className={cn(
-            "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-[calc(1rem+env(safe-area-inset-top))]",
-            // Screens scroll under the floating bar, so they end above it.
-            signedOut
-              ? "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-              : "scroll-pb-32 pb-[calc(7.5rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:scroll-pb-0 group-has-data-focus-flow/shell:pb-6",
-          )}
+          className="no-scrollbar min-h-0 flex-1 scroll-pb-32 overflow-y-auto overscroll-contain px-4 pt-[calc(1rem+env(safe-area-inset-top))]"
         >
-          {/* A new key redraws the screen in the new language, or for another person. */}
-          <Fragment key={`${lang}-${user?.id}`}>{signedOut ? <Welcome /> : children}</Fragment>
+          {/* The space at the end is in here, not on the scrolling part, so a `BottomBar` reaches the edge. */}
+          <div
+            className={cn(
+              "flex min-h-full flex-col",
+              // Screens scroll under the floating bar, so they end above it.
+              signedOut
+                ? "pb-6"
+                : "pb-[calc(7.5rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:pb-6",
+            )}
+          >
+            {/* A new key redraws the screen in the new language, or for another person. */}
+            <Fragment key={`${lang}-${user?.id}`}>{signedOut ? <Welcome /> : children}</Fragment>
+          </div>
         </main>
 
         {/* Hidden while signed out, or while a screen marks itself as a focused flow, so its button stays in view. */}

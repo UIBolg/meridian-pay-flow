@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CodeFields, ResendButton, SubmitButton, SuccessPanel } from "@/components/form-parts";
-import { DetailRow, Details, Field, PasswordField, StepTitle } from "@/components/kit";
+import { BottomBar, DetailRow, Details, Field, PasswordField, StepTitle } from "@/components/kit";
 import {
   cleanEmail,
   cliqNameError,
@@ -135,7 +135,7 @@ export function SignUp({
 
   if (userId)
     return (
-      <div>
+      <div className="flow">
         <SuccessPanel
           title={t("Your account is ready")}
           detail={t("Welcome, {name}", { name: draft.name.trim() })}
@@ -148,14 +148,16 @@ export function SignUp({
           </DetailRow>
           <DetailRow label={t("Your CliQ name")}>{draft.cliqName}</DetailRow>
         </Details>
-        <button onClick={() => onDone(userId)} className="btn-form mt-5">
-          {t("Go to Home")}
-        </button>
+        <BottomBar>
+          <button onClick={() => onDone(userId)} className="btn-form">
+            {t("Go to Home")}
+          </button>
+        </BottomBar>
       </div>
     );
 
   return (
-    <form ref={form} data-focus-flow noValidate onSubmit={(e) => void submit(e)}>
+    <form ref={form} data-focus-flow className="flow" noValidate onSubmit={(e) => void submit(e)}>
       <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
 
       <div key={step} className="mt-5 space-y-5">
@@ -256,22 +258,12 @@ export function SignUp({
         )}
       </div>
 
-      {/* Only when the same email signed up in another window meanwhile. */}
-      {step === 2 && problem === "email-used" && (
-        <p role="alert" className="mt-5 text-sm font-semibold text-destructive">
-          {errors.email}
-        </p>
-      )}
-      <SubmitButton busy={busy} problem={problem}>
-        {t(step === 2 ? "Create account" : "Continue")}
-      </SubmitButton>
-
       {step === 0 && (
         <>
           <button
             type="button"
             onClick={() => onLogIn(draft.email)}
-            className="press mt-1 h-12 w-full rounded-full text-sm font-bold"
+            className="press mt-3 h-12 w-full rounded-full text-sm font-bold"
           >
             {t("I already have an account")}
           </button>
@@ -280,7 +272,23 @@ export function SignUp({
           </p>
         </>
       )}
-      {step === 1 && <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />}
+      {step === 1 && (
+        <div className="mt-3">
+          <ResendButton seconds={seconds} busy={busy} onClick={() => void send()} />
+        </div>
+      )}
+
+      <BottomBar>
+        {/* Only when the same email signed up in another window meanwhile. */}
+        {step === 2 && problem === "email-used" && (
+          <p role="alert" className="mb-3 text-sm font-semibold text-destructive">
+            {errors.email}
+          </p>
+        )}
+        <SubmitButton busy={busy} problem={problem}>
+          {t(step === 2 ? "Create account" : "Continue")}
+        </SubmitButton>
+      </BottomBar>
     </form>
   );
 }

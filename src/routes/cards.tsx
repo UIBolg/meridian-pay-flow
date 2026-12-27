@@ -47,7 +47,7 @@ function CardsPage() {
 
   if (!active)
     return (
-      <div className="space-y-5">
+      <div className="flow gap-5">
         <PageTitle title={t("Cards")} detail={t("Pay in shops and online")} />
         <EmptyState
           icon={<CardIcon className="size-7" />}

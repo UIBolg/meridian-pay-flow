@@ -38,6 +38,7 @@ The user gave this list and wants it applied to every new UI.
 
 ## Also check
 
+- **Buttons:** on a mobile screen, the main button sits at the bottom and stays in view while the rest scrolls. On screens with a tab bar, the bar has that place.
 - **Languages:** if the product has Arabic, check right to left and the Arabic text too.
 - **States:** empty, loading, error, no results and success.
 - **Words:** short and simple, with no slogans.

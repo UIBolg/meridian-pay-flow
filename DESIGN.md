@@ -5,6 +5,7 @@
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
 - **Icons:** only `src/components/icons.tsx`. 24px grid, 1.75 stroke, round ends.
 - **Transfer:** the last person paid is the big card, with "Send again". Everyone else is a name to tap, so most lists fit without scrolling. The amount screen only asks for the amount; the purpose is picked in the review. The review is one sentence: who, how much, what for. The parts that can change are indigo and underlined. The keys sit on a white sheet (`Sheet`) along the bottom.
+- **Buttons at the bottom:** on every step, form and detail screen the main button sits at the bottom, in a `BottomBar` that stays in view while the rest scrolls. Notes and smaller actions go above it. On the five tab screens the tab bar has that place, so their button stays with the content it belongs to.
 - **Forms:** fields and form buttons (`btn-form`) are 56px high with a 20px radius (`rounded-xl`), and the label is centered. The round button with an arrow (`btn-main`) is only for moving money and moving on outside a form.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.
 - **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash screen, which shrinks into the logo on the login screen. Reduced-motion settings are respected.

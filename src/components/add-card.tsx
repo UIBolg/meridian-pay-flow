@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CardFace } from "@/components/card-face";
 import { SubmitButton, SuccessPanel } from "@/components/form-parts";
 import { CardIcon, ChevronIcon, GlobeIcon } from "@/components/icons";
-import { DetailRow, Details, Field, StepTitle } from "@/components/kit";
+import { BottomBar, DetailRow, Details, Field, StepTitle } from "@/components/kit";
 import { addCard, cardKinds, useOwner, type Card, type CardKind } from "@/lib/account";
 import { useAsyncForm } from "@/lib/form";
 import { money, t, westernDigits } from "@/lib/i18n";
@@ -63,7 +63,7 @@ export function AddCard({
 
   if (added)
     return (
-      <div data-focus-flow>
+      <div data-focus-flow className="flow">
         <SuccessPanel
           title={t(plastic ? "Your card is on its way" : "Your card is ready")}
           detail={t(
@@ -79,9 +79,11 @@ export function AddCard({
           </DetailRow>
           <DetailRow label={t("Monthly limit")}>{money(added.limit)}</DetailRow>
         </Details>
-        <button onClick={() => onDone(added.id)} className="btn-form mt-5">
-          {t("Go to Cards")}
-        </button>
+        <BottomBar>
+          <button onClick={() => onDone(added.id)} className="btn-form">
+            {t("Go to Cards")}
+          </button>
+        </BottomBar>
       </div>
     );
 
@@ -118,7 +120,7 @@ export function AddCard({
   );
 
   return (
-    <form ref={form} data-focus-flow noValidate onSubmit={(e) => void submit(e)}>
+    <form ref={form} data-focus-flow className="flow" noValidate onSubmit={(e) => void submit(e)}>
       <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
 
       {step === 0 && (
@@ -229,15 +231,17 @@ export function AddCard({
         </div>
       )}
 
-      {step > 0 && (
-        <SubmitButton busy={busy} problem={problem}>
-          {t(step === 1 ? "Continue" : plastic ? "Order card" : "Create card")}
-        </SubmitButton>
-      )}
       {step === 2 && (
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {t("Demo: this isn't a real card.")}
         </p>
+      )}
+      {step > 0 && (
+        <BottomBar>
+          <SubmitButton busy={busy} problem={problem}>
+            {t(step === 1 ? "Continue" : plastic ? "Order card" : "Create card")}
+          </SubmitButton>
+        </BottomBar>
       )}
     </form>
   );

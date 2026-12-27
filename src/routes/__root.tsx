@@ -16,18 +16,16 @@ import { AppShell } from "@/components/app-shell";
 
 function NotFoundComponent() {
   return (
-    <div className="flex h-full items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm text-center">
-        <h1 className="text-xl font-semibold text-foreground">{t("This screen isn't here")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <div data-focus-flow className="flow text-center">
+      <div className="my-auto px-4">
+        <h1 className="text-xl font-bold">{t("This screen isn't here")}</h1>
+        <p className="mt-2 text-sm text-balance text-muted-foreground">
           {t("The link may be old. You can start again from Home.")}
         </p>
-        <div className="mt-6">
-          <Link to="/" className="btn-form">
-            {t("Go to Home")}
-          </Link>
-        </div>
       </div>
+      <Link to="/" className="btn-form">
+        {t("Go to Home")}
+      </Link>
     </div>
   );
 }
@@ -40,26 +38,26 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm text-center">
-        <h1 className="text-xl font-semibold text-foreground">{t("This screen didn't open")}</h1>
+    <div className="mx-auto flex min-h-dvh max-w-sm flex-col bg-background px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
+      <div className="my-auto px-4">
+        <h1 className="text-xl font-bold">{t("This screen didn't open")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {t("Something went wrong. Try again, or go back to Home.")}
         </p>
-        <div className="mt-6 space-y-3">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="btn-form"
-          >
-            {t("Try again")}
-          </button>
-          <a href={import.meta.env.BASE_URL} className="btn-form-quiet">
-            {t("Go to Home")}
-          </a>
-        </div>
+      </div>
+      <div className="space-y-3">
+        <button
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+          className="btn-form"
+        >
+          {t("Try again")}
+        </button>
+        <a href={import.meta.env.BASE_URL} className="btn-form-quiet">
+          {t("Go to Home")}
+        </a>
       </div>
     </div>
   );

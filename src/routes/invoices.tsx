@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CheckIcon, ChevronIcon, EyeIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
+  BottomBar,
   BackTitle,
   BigMoney,
   ButtonArrow,
@@ -13,6 +14,7 @@ import {
   Initials,
   PageTitle,
   Panel,
+  PersonRow,
 } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
 import {
@@ -192,7 +194,7 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
   if (asClient) return <ClientView invoice={invoice} onClose={() => setAsClient(false)} />;
 
   return (
-    <div data-focus-flow>
+    <div data-focus-flow className="flow">
       <BackTitle
         title={t("Invoice {n}", { n: invoice.number })}
         onBack={onBack}
@@ -204,7 +206,7 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
         <BigMoney value={invoice.amount} className="mt-2" />
       </Panel>
 
-      {paid ? (
+      {paid && (
         <Link
           to="/payments"
           search={{ id: invoice.txnId }}
@@ -216,18 +218,6 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
           </span>
           <ChevronIcon className="size-4" />
         </Link>
-      ) : (
-        <button
-          onClick={() =>
-            void shareInvoice(invoice, owner).then((shared) => shared && markSent(invoice.id))
-          }
-          className="btn-main group mt-3"
-        >
-          {t(status === "late" ? "Send a reminder" : "Send to client")}
-          <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
-            <ShareIcon />
-          </span>
-        </button>
       )}
 
       <Progress
@@ -276,6 +266,21 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
       <p className="mt-3 text-center text-xs text-muted-foreground">
         {t("Demo: CliQ and JoFotara aren't connected yet.")}
       </p>
+      {!paid && (
+        <BottomBar>
+          <button
+            onClick={() =>
+              void shareInvoice(invoice, owner).then((shared) => shared && markSent(invoice.id))
+            }
+            className="btn-main group"
+          >
+            {t(status === "late" ? "Send a reminder" : "Send to client")}
+            <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
+              <ShareIcon />
+            </span>
+          </button>
+        </BottomBar>
+      )}
     </div>
   );
 }
@@ -286,7 +291,7 @@ function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => voi
   useBackButton(onClose, true);
 
   return (
-    <div data-focus-flow>
+    <div data-focus-flow className="flow">
       <BackTitle title={t("What the client sees")} onBack={onClose} />
       <Panel className="mt-4 py-6 text-center">
         <p className="text-sm text-primary-muted">
@@ -306,20 +311,22 @@ function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => voi
       <p className="mt-3 px-5 text-xs text-muted-foreground">
         {t("The note has the invoice number, so the app knows what was paid.")}
       </p>
-      <button
-        onClick={() => {
-          receiveCliq(invoice.client, invoice.amount, String(invoice.number));
-          successFeedback();
-          onClose();
-        }}
-        className="btn-main group mt-5"
-      >
-        {t("Pay with CliQ")}
-        <ButtonArrow />
-      </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
         {t("Demo: no real money moves.")}
       </p>
+      <BottomBar>
+        <button
+          onClick={() => {
+            receiveCliq(invoice.client, invoice.amount, String(invoice.number));
+            successFeedback();
+            onClose();
+          }}
+          className="btn-main group"
+        >
+          {t("Pay with CliQ")}
+          <ButtonArrow />
+        </button>
+      </BottomBar>
     </div>
   );
 }
@@ -350,35 +357,28 @@ function NewInvoice({
 
   if (picking === "list" || !client)
     return (
-      <div data-focus-flow>
+      <div data-focus-flow className="flow">
         <BackTitle title={t("Who is it for?")} onBack={leavePicker} />
-        <ul className="mt-4 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
-          <li>
-            <button
-              onClick={() => setPicking("new")}
-              className="press flex w-full items-center gap-3 py-3 text-start text-sm font-semibold text-accent"
-            >
-              <span className="grid size-10 place-items-center rounded-full bg-accent text-accent-foreground">
-                <PlusIcon />
-              </span>
-              {t("Add a new client")}
-            </button>
-          </li>
-          {[...people]
-            .sort((a, b) => t(a.name).localeCompare(t(b.name)))
-            .map((p) => (
-              <li key={p.id}>
-                <button
-                  onClick={() => pick(p)}
-                  className="press flex w-full items-center gap-3 py-3 text-start"
-                >
-                  <Initials name={p.name} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t(p.name)}</span>
-                  <ChevronIcon className="size-4 text-muted-foreground" />
-                </button>
-              </li>
-            ))}
-        </ul>
+        {people.length > 0 ? (
+          <ul className="mt-4 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+            {[...people]
+              .sort((a, b) => t(a.name).localeCompare(t(b.name)))
+              .map((p) => (
+                <li key={p.id}>
+                  <PersonRow person={p} onClick={() => pick(p)} />
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="my-auto text-center text-sm text-muted-foreground">
+            {t("No clients yet. Add the first one.")}
+          </p>
+        )}
+        <BottomBar>
+          <button onClick={() => setPicking("new")} className="btn-form">
+            <PlusIcon /> {t("Add a new client")}
+          </button>
+        </BottomBar>
       </div>
     );
 
@@ -390,6 +390,7 @@ function NewInvoice({
   return (
     <form
       data-focus-flow
+      className="flow"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -442,9 +443,11 @@ function NewInvoice({
           />
         </div>
       </div>
-      <button type="submit" className="btn-form mt-7">
-        {t("Create invoice")}
-      </button>
+      <BottomBar>
+        <button type="submit" className="btn-form">
+          {t("Create invoice")}
+        </button>
+      </BottomBar>
     </form>
   );
 }

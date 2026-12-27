@@ -63,7 +63,7 @@ function PinPad({
   }, []);
 
   return (
-    <div data-focus-flow className="flex min-h-full flex-col">
+    <div data-focus-flow className="flow">
       <BackTitle title={title} onBack={onBack} />
       <p className="mt-8 text-center text-sm text-muted-foreground">{detail}</p>
       <div

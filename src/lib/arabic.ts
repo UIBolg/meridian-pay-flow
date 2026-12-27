@@ -48,6 +48,7 @@ export const arabic: Record<string, string> = {
   "See all": "عرض الكل",
 
   // Transfer
+  "No clients yet. Add the first one.": "لا يوجد عملاء بعد. إضافة أول عميل.",
   "a person": "شخص",
   "Edit people": "تعديل الأشخاص",
   "Everyone else": "بقية الأشخاص",

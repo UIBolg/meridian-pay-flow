@@ -17,10 +17,10 @@ export function SubmitButton({
 }) {
   return (
     <>
-      <p role="alert" className="mt-5 text-sm font-semibold text-destructive empty:hidden">
+      <p role="alert" className="mb-3 text-sm font-semibold text-destructive empty:hidden">
         {formProblem(problem)}
       </p>
-      <button type="submit" aria-disabled={busy} className="btn-form mt-5">
+      <button type="submit" aria-disabled={busy} className="btn-form">
         {busy && (
           <span role="status">
             <SpinnerIcon className="size-5 animate-spin motion-reduce:animate-none" />
@@ -76,7 +76,7 @@ export function ResendButton({
       type="button"
       disabled={seconds > 0 || busy}
       onClick={onClick}
-      className="press mt-1 h-12 w-full rounded-full text-sm font-bold disabled:text-muted-foreground"
+      className="press h-12 w-full rounded-full text-sm font-bold disabled:text-muted-foreground"
     >
       {seconds > 0 ? t("Send a new code in {n} s", { n: seconds }) : t("Send a new code")}
     </button>
@@ -85,7 +85,7 @@ export function ResendButton({
 
 export function SuccessPanel({ title, detail }: { title: string; detail: string }) {
   return (
-    <Panel className="py-8 text-center">
+    <Panel className="grid grow-99 content-center py-8 text-center">
       <span className="animate-pop mx-auto grid size-16 place-items-center rounded-full bg-success text-success-foreground">
         <CheckIcon className="size-8" />
       </span>

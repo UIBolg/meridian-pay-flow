@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRightIcon, CheckIcon, PersonIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
+  BottomBar,
   AddButton,
   BackTitle,
   BigMoney,
@@ -223,7 +224,7 @@ function TransferPage() {
 
   if (step === "sent" && person && sent)
     return (
-      <div data-focus-flow className="flex min-h-full flex-col">
+      <div data-focus-flow className="flow">
         <Panel className="flex flex-1 flex-col justify-between gap-8 rounded-3xl p-6 short:gap-3 short:p-5">
           <div className="flex items-center gap-3">
             <span className="animate-pop grid size-10 place-items-center rounded-full bg-success text-success-foreground">
@@ -298,7 +299,7 @@ function TransferPage() {
 
   if (step === "amount")
     return (
-      <div data-focus-flow className="flex min-h-full flex-col">
+      <div data-focus-flow className="flow">
         <BackTitle title={t("Enter amount")} onBack={back} />
 
         {/* Who gets the money, in full, so a wrong account is easy to spot. */}
@@ -425,7 +426,7 @@ function TransferPage() {
 
   if (step === "ready" && person)
     return (
-      <div data-focus-flow className="flex min-h-full flex-col">
+      <div data-focus-flow className="flow">
         <BackTitle title={t("Review and send")} onBack={back} />
 
         <div className="my-auto py-6 short:py-1">
@@ -501,7 +502,7 @@ function TransferPage() {
 
   if (people.length === 0 && !changingFrom)
     return (
-      <div className="space-y-5">
+      <div className="flow gap-5">
         <PageTitle title={t("Send money")} detail={available} />
         <EmptyState
           icon={<PersonIcon className="size-7" />}
@@ -519,120 +520,129 @@ function TransferPage() {
   const last = latest && !changingFrom && lastSentTo(latest, transactions);
 
   return (
-    <div data-focus-flow={changingFrom ? "" : undefined} className="space-y-5">
-      {changingFrom ? (
-        <div>
-          <BackTitle title={t("Change person")} onBack={back} aside={addButton} />
-          {numeric > 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              {t("The amount stays {amount}", { amount: money(numeric) })}
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          <PageTitle title={t("Send money")} detail={available} />
-          {addButton}
-        </div>
-      )}
-
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        label={t("Search people")}
-        placeholder={t("Search name or bank")}
-      />
-
-      {search ? (
-        list.length > 0 ? (
-          <ul className="divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
-            {list.map((p) => (
-              <li key={p.id}>
-                <PersonRow person={p} onClick={() => select(p)} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="pt-3 text-center">
-            <p className="text-sm text-muted-foreground">{t("No one matches that search.")}</p>
-            <button onClick={() => setAdding(true)} className="btn-quiet mt-4 px-5">
-              <PlusIcon />
-              <span className="truncate">{t("Add “{name}”", { name: query.trim() })}</span>
-            </button>
+    <div data-focus-flow={changingFrom ? "" : undefined} className="flow">
+      <div className="space-y-5">
+        {changingFrom ? (
+          <div>
+            <BackTitle title={t("Change person")} onBack={back} />
+            {numeric > 0 && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                {t("The amount stays {amount}", { amount: money(numeric) })}
+              </p>
+            )}
           </div>
-        )
-      ) : (
-        <>
-          {latest && (
-            <section className="rounded-2xl bg-card p-5 shadow-card">
-              <button
-                onClick={() => select(latest)}
-                className="press flex w-full items-center gap-4 text-start"
-              >
-                <Initials name={latest.name} className="size-14 text-base" />
-                <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-xl font-bold break-words">
-                    {t(latest.name)}
-                  </span>
-                  <span className="block break-words text-sm text-muted-foreground">
-                    {accountOf(latest)}
-                  </span>
-                </span>
-                <ArrowRightIcon className="size-5 shrink-0 text-accent" />
-              </button>
-              {last && (
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
-                  <p className="min-w-0 text-sm">
-                    <span className="block text-xs text-muted-foreground">
-                      {t("Last time")} · {dayLabel(last.day)}
-                    </span>
-                    <span className="font-semibold tabular-nums">{money(-last.amount)}</span>
-                  </p>
-                  <button
-                    onClick={() => sendAgain(latest, last)}
-                    className={cn(chip, "shrink-0 bg-accent-soft text-accent")}
-                  >
-                    {t("Send again")}
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
+        ) : (
+          <div className="flex items-center justify-between gap-3">
+            <PageTitle title={t("Send money")} detail={available} />
+            {addButton}
+          </div>
+        )}
 
-          <section>
-            <div className="flex h-11 items-center justify-between gap-3">
-              <h2 className="text-base font-bold">{t(latest ? "Everyone else" : "People")}</h2>
-              {/* Leaving here would lose the amount. */}
-              {!changingFrom && (
-                <Link
-                  to="/people"
-                  className="press -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
-                >
-                  {t("Edit people")}
-                </Link>
-              )}
-            </div>
-            <ul className="mt-1 flex flex-wrap gap-2">
-              {others.map((p) => (
-                <li key={p.id} className="max-w-full">
-                  <button
-                    onClick={() => select(p)}
-                    className="press flex h-12 max-w-full items-center gap-2 rounded-full bg-card ps-1.5 pe-4 text-sm font-semibold shadow-card"
-                  >
-                    <Initials name={p.name} className="size-9" />
-                    <span className="truncate">{t(p.name)}</span>
-                    {/* Only when two people have the same name. */}
-                    {people.some((x) => x.id !== p.id && x.name === p.name) && (
-                      <span className="shrink-0 text-xs font-normal text-muted-foreground">
-                        {accountEnd(p)}
-                      </span>
-                    )}
-                  </button>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          label={t("Search people")}
+          placeholder={t("Search name or bank")}
+        />
+
+        {search ? (
+          list.length > 0 ? (
+            <ul className="divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+              {list.map((p) => (
+                <li key={p.id}>
+                  <PersonRow person={p} onClick={() => select(p)} />
                 </li>
               ))}
             </ul>
-          </section>
-        </>
+          ) : (
+            <div className="pt-3 text-center">
+              <p className="text-sm text-muted-foreground">{t("No one matches that search.")}</p>
+              <button onClick={() => setAdding(true)} className="btn-quiet mt-4 px-5">
+                <PlusIcon />
+                <span className="truncate">{t("Add “{name}”", { name: query.trim() })}</span>
+              </button>
+            </div>
+          )
+        ) : (
+          <>
+            {latest && (
+              <section className="rounded-2xl bg-card p-5 shadow-card">
+                <button
+                  onClick={() => select(latest)}
+                  className="press flex w-full items-center gap-4 text-start"
+                >
+                  <Initials name={latest.name} className="size-14 text-base" />
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 text-xl font-bold break-words">
+                      {t(latest.name)}
+                    </span>
+                    <span className="block break-words text-sm text-muted-foreground">
+                      {accountOf(latest)}
+                    </span>
+                  </span>
+                  <ArrowRightIcon className="size-5 shrink-0 text-accent" />
+                </button>
+                {last && (
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
+                    <p className="min-w-0 text-sm">
+                      <span className="block text-xs text-muted-foreground">
+                        {t("Last time")} · {dayLabel(last.day)}
+                      </span>
+                      <span className="font-semibold tabular-nums">{money(-last.amount)}</span>
+                    </p>
+                    <button
+                      onClick={() => sendAgain(latest, last)}
+                      className={cn(chip, "shrink-0 bg-accent-soft text-accent")}
+                    >
+                      {t("Send again")}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <section>
+              <div className="flex h-11 items-center justify-between gap-3">
+                <h2 className="text-base font-bold">{t(latest ? "Everyone else" : "People")}</h2>
+                {/* Leaving here would lose the amount. */}
+                {!changingFrom && (
+                  <Link
+                    to="/people"
+                    className="press -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
+                  >
+                    {t("Edit people")}
+                  </Link>
+                )}
+              </div>
+              <ul className="mt-1 flex flex-wrap gap-2">
+                {others.map((p) => (
+                  <li key={p.id} className="max-w-full">
+                    <button
+                      onClick={() => select(p)}
+                      className="press flex h-12 max-w-full items-center gap-2 rounded-full bg-card ps-1.5 pe-4 text-sm font-semibold shadow-card"
+                    >
+                      <Initials name={p.name} className="size-9" />
+                      <span className="truncate">{t(p.name)}</span>
+                      {/* Only when two people have the same name. */}
+                      {people.some((x) => x.id !== p.id && x.name === p.name) && (
+                        <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                          {accountEnd(p)}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>
+        )}
+      </div>
+      {changingFrom && (
+        <BottomBar>
+          <button onClick={() => setAdding(true)} className="btn-form">
+            <PlusIcon /> {t("Add a person")}
+          </button>
+        </BottomBar>
       )}
     </div>
   );

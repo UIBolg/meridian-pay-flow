@@ -1,7 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AddButton, BackTitle, PersonRow, SearchField } from "@/components/kit";
+import { PlusIcon } from "@/components/icons";
+import { BottomBar, BackTitle, PersonRow, SearchField } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
 import { matches, useAccount } from "@/lib/account";
 import { t } from "@/lib/i18n";
@@ -40,12 +41,8 @@ function PeoplePage() {
     .sort((a, b) => t(a.name).localeCompare(t(b.name)));
 
   return (
-    <div>
-      <BackTitle
-        title={t("People")}
-        onBack={back}
-        aside={<AddButton label={t("a person")} onClick={() => setOpen("new")} />}
-      />
+    <div data-focus-flow className="flow">
+      <BackTitle title={t("People")} onBack={back} />
       <div className="mt-4">
         <SearchField
           value={query}
@@ -69,6 +66,11 @@ function PeoplePage() {
           </li>
         )}
       </ul>
+      <BottomBar>
+        <button onClick={() => setOpen("new")} className="btn-form">
+          <PlusIcon /> {t("Add a person")}
+        </button>
+      </BottomBar>
     </div>
   );
 }

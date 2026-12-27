@@ -73,13 +73,15 @@ export function EmptyState({
   onAction: () => void;
 }) {
   return (
-    <section className="rounded-2xl bg-card px-5 pt-8 pb-5 text-center shadow-card">
-      <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
-        {icon}
-      </span>
-      <h2 className="mt-5 text-base font-bold">{title}</h2>
-      <p className="mt-1 text-sm text-balance text-muted-foreground">{detail}</p>
-      <button onClick={onAction} className="btn-main group mt-6">
+    <section className="flex flex-1 flex-col rounded-2xl bg-card p-5 text-center shadow-card">
+      <div className="my-auto py-5">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
+          {icon}
+        </span>
+        <h2 className="mt-5 text-base font-bold">{title}</h2>
+        <p className="mt-1 text-sm text-balance text-muted-foreground">{detail}</p>
+      </div>
+      <button onClick={onAction} className="btn-main group">
         {action}
         <ButtonArrow />
       </button>
@@ -273,6 +275,19 @@ export function Sheet({ className, children }: { className?: string; children: R
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Holds the main button at the bottom of a step, form or detail screen. Longer content scrolls
+ * behind it. The screen around it needs `flow`.
+ */
+export function BottomBar({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <div aria-hidden="true" className="min-h-5 flex-1" />
+      <Sheet className="sticky bottom-0 z-10">{children}</Sheet>
+    </>
   );
 }
 

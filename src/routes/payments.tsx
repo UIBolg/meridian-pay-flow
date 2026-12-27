@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { DownloadIcon, ShareIcon } from "@/components/icons";
 import {
+  BottomBar,
   BackTitle,
   BigMoney,
   Choices,
@@ -107,7 +108,7 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
   const card = cards.find((c) => c.id === txn.cardId);
 
   return (
-    <div data-focus-flow>
+    <div data-focus-flow className="flow">
       <BackTitle title={t("Payment")} onBack={onBack} />
       <Panel className="mt-4 py-7 text-center">
         <p className="text-sm text-primary-muted">{t(incoming ? "Received from" : "Paid to")}</p>
@@ -126,12 +127,14 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
         )}
         {txn.note && <DetailRow label={t("Note")}>{txn.note}</DetailRow>}
       </Details>
-      <button onClick={() => void shareReceipt(txn)} className="btn-quiet mt-5">
-        <ShareIcon /> {t("Share receipt")}
-      </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
         {t("Your balance is never on the receipt.")}
       </p>
+      <BottomBar>
+        <button onClick={() => void shareReceipt(txn)} className="btn-quiet h-14">
+          <ShareIcon /> {t("Share receipt")}
+        </button>
+      </BottomBar>
     </div>
   );
 }
