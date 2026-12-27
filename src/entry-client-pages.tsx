@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
+import { keepUpToDate } from "./lib/updates";
 import { getRouter } from "./router";
 import "./styles.css";
 
@@ -13,3 +14,5 @@ createRoot(document).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+keepUpToDate();
