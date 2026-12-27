@@ -55,7 +55,7 @@ export const arabic: Record<string, string> = {
   "Send again": "إرسال مرة أخرى",
   "Change person": "تغيير الشخص",
   "The amount stays {amount}": "يبقى المبلغ {amount}",
-  "Add a purpose (optional)": "إضافة الغرض (اختياري)",
+  "Purpose (optional)": "الغرض (اختياري)",
   "Who do you pay?": "لمن تُدفع الأموال؟",
   "Add someone once. After that, sending them money takes a few taps.":
     "تكفي إضافة الشخص مرة واحدة، وبعدها يتم الإرسال بلمسات قليلة.",

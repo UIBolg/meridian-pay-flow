@@ -4,7 +4,7 @@
 - **Type:** Manrope for English, Readex Pro for Arabic. 12, 14, 16, 20, 24 and 36px, with 60px for the amount being typed. Weights 400, 600 and 700. Money uses equal-width digits.
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
 - **Icons:** only `src/components/icons.tsx`. 24px grid, 1.75 stroke, round ends.
-- **Transfer:** the last person paid is the big card, with "Send again". Everyone else is a name to tap, so most lists fit without scrolling. The review is one sentence: who, how much, what for. The parts that can change are indigo and underlined. The keys sit on a white sheet (`Sheet`) along the bottom.
+- **Transfer:** the last person paid is the big card, with "Send again". Everyone else is a name to tap, so most lists fit without scrolling. The amount screen only asks for the amount; the purpose is picked in the review. The review is one sentence: who, how much, what for. The parts that can change are indigo and underlined. The keys sit on a white sheet (`Sheet`) along the bottom.
 - **Forms:** fields and form buttons (`btn-form`) are 56px high with a 20px radius (`rounded-xl`), and the label is centered. The round button with an arrow (`btn-main`) is only for moving money and moving on outside a form.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.
 - **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash screen, which shrinks into the logo on the login screen. Reduced-motion settings are respected.

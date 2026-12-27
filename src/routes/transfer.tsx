@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRightIcon, CheckIcon, PersonIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
   AddButton,
-  BackButton,
   BackTitle,
   BigMoney,
   ButtonArrow,
@@ -153,8 +152,15 @@ function TransferPage() {
   };
 
   const select = (p: Person) => {
-    // What was picked by hand stays. What came with the last person goes.
-    if (!purpose || purpose === person?.purpose) setPurpose(p.purpose ?? null);
+    if (!changingFrom && p.id !== person?.id) {
+      // Picked from the list, so nothing is left over from a transfer that was not finished.
+      setAmount("");
+      setNote("");
+      setPurpose(p.purpose ?? null);
+    } else if (!purpose || purpose === person?.purpose) {
+      // What was picked by hand stays. What came with the last person goes.
+      setPurpose(p.purpose ?? null);
+    }
     setPerson(p);
     setQuery("");
     setStep(changingFrom ?? "amount");
@@ -218,7 +224,7 @@ function TransferPage() {
   if (step === "sent" && person && sent)
     return (
       <div data-focus-flow className="flex min-h-full flex-col">
-        <Panel className="flex flex-1 flex-col justify-between gap-8 rounded-3xl p-6 [@media(max-height:765px)]:gap-3 [@media(max-height:765px)]:p-5">
+        <Panel className="flex flex-1 flex-col justify-between gap-8 rounded-3xl p-6 short:gap-3 short:p-5">
           <div className="flex items-center gap-3">
             <span className="animate-pop grid size-10 place-items-center rounded-full bg-success text-success-foreground">
               <CheckIcon />
@@ -293,28 +299,22 @@ function TransferPage() {
   if (step === "amount")
     return (
       <div data-focus-flow className="flex min-h-full flex-col">
-        <h1 className="sr-only">{t("Enter amount")}</h1>
-        <div className="flex h-11 shrink-0 items-center justify-between gap-3">
-          <BackButton onBack={back} />
-          <p className="text-sm text-muted-foreground tabular-nums">{available}</p>
-        </div>
+        <BackTitle title={t("Enter amount")} onBack={back} />
 
         {/* Who gets the money, in full, so a wrong account is easy to spot. */}
         <button
           onClick={changePerson}
-          className="press mt-4 shrink-0 rounded-3xl bg-card p-5 text-start shadow-card [@media(max-height:765px)]:mt-2 [@media(max-height:765px)]:p-3"
+          className="press mt-4 shrink-0 rounded-3xl bg-card p-5 text-start shadow-card short:mt-3 short:px-4 short:py-3"
         >
           <span className="flex items-center gap-4">
             {person && (
               <Initials
                 name={person.name}
-                className="size-16 text-xl [@media(max-height:765px)]:size-12 [@media(max-height:765px)]:text-base"
+                className="size-16 text-xl short:size-12 short:text-base"
               />
             )}
             <span className="min-w-0 flex-1">
-              <span className="block text-xs text-muted-foreground [@media(max-height:765px)]:sr-only">
-                {t("To")}
-              </span>
+              <span className="block text-xs text-muted-foreground short:sr-only">{t("To")}</span>
               <span className="line-clamp-2 text-xl font-bold break-words">
                 {person && t(person.name)}
               </span>
@@ -329,7 +329,7 @@ function TransferPage() {
             </span>
           </span>
           {person && (
-            <span className="mt-4 flex justify-between gap-4 border-t border-border pt-4 text-sm font-semibold [@media(max-height:765px)]:hidden">
+            <span className="mt-4 flex justify-between gap-4 border-t border-border pt-4 text-sm font-semibold short:hidden">
               <span>
                 <span className="font-normal text-muted-foreground">{t("Arrives")}: </span>
                 {arrival}
@@ -339,61 +339,62 @@ function TransferPage() {
           )}
         </button>
 
-        <div className="my-auto py-1">
-          <div
+        {/* The amount has this space to itself. A tap anywhere on it brings the cursor back. */}
+        <label className="flex flex-1 flex-col items-center justify-center py-2 text-center">
+          <span
             className={cn(
-              "flex w-fit max-w-full items-baseline gap-2 border-b-2 rtl:flex-row-reverse",
-              overBalance ? "border-destructive text-destructive" : "border-accent text-accent",
+              "flex max-w-full items-baseline gap-2 font-bold rtl:flex-row-reverse",
+              overBalance ? "text-destructive" : amount ? "text-accent" : "text-muted-foreground",
             )}
           >
-            <span className="text-2xl font-semibold">{currency()}</span>
-            <input
-              autoFocus
-              aria-label={t("Amount")}
-              aria-invalid={overBalance}
-              aria-describedby="amount-problem"
-              dir="ltr"
-              // The dot is narrower than a digit.
-              style={{
-                width: `${Math.max(1, amount.length) + (amount.includes(".") ? -0.7 : 0.1)}ch`,
-              }}
-              inputMode="none"
-              value={amount}
-              onChange={(e) => {
-                const typed = westernDigits(e.target.value);
-                if (/^\d*\.?\d{0,3}$/.test(typed)) setAmount(typed);
-              }}
-              placeholder="0"
-              className={cn(
-                "h-16 min-w-0 max-w-[260px] bg-transparent p-0 font-bold tabular-nums tracking-tight outline-none placeholder:text-accent",
-                amount.length > 6 ? "text-4xl" : "text-6xl",
-              )}
-            />
-          </div>
-          <p
-            id="amount-problem"
+            <span aria-hidden="true" className="text-2xl font-semibold">
+              {currency()}
+            </span>
+            <span dir="ltr" className="flex min-w-0 items-center gap-0.5">
+              <input
+                autoFocus
+                aria-label={t("Amount")}
+                aria-invalid={overBalance}
+                aria-describedby="amount-help"
+                // Digits sit a little closer than their full width, and the dot is narrower.
+                style={{
+                  width: `${Math.max(1, amount.length) * 0.96 + (amount.includes(".") ? -0.55 : 0.04)}ch`,
+                }}
+                inputMode="none"
+                value={amount}
+                onChange={(e) => {
+                  const typed = westernDigits(e.target.value);
+                  if (/^\d*\.?\d{0,3}$/.test(typed)) setAmount(typed);
+                }}
+                placeholder="0"
+                className={cn(
+                  "peer h-16 min-w-0 max-w-[260px] bg-transparent p-0 tabular-nums tracking-tight caret-transparent outline-none placeholder:text-muted-foreground",
+                  amount.length > 6 ? "text-4xl" : "text-6xl",
+                )}
+              />
+              {/* The phone's own cursor is thin, black and taller than the digits. */}
+              <span
+                aria-hidden="true"
+                className="invisible h-10 w-0.5 shrink-0 rounded-full bg-accent peer-focus:visible motion-safe:animate-blink"
+              />
+            </span>
+          </span>
+          <span
+            id="amount-help"
             aria-live="polite"
-            className="mt-1 text-sm font-semibold text-destructive"
+            className={cn(
+              "text-sm tabular-nums",
+              overBalance ? "font-semibold text-destructive" : "text-muted-foreground",
+            )}
           >
-            {overBalance && t("More than your balance of {amount}", { amount: money(balance) })}
-          </p>
-        </div>
-
-        <section
-          className={cn(
-            "shrink-0 pb-3 [@media(max-height:765px)]:pb-2",
-            // Small phones need the room for the warning.
-            overBalance && "[@media(max-height:765px)]:hidden",
-          )}
-        >
-          <h2 className="text-sm font-bold [@media(max-height:765px)]:sr-only">{t("Purpose")}</h2>
-          <div className="mt-2 [@media(max-height:765px)]:mt-0">
-            <PurposeChips oneRow value={purpose} onChange={setPurpose} />
-          </div>
-        </section>
+            {overBalance
+              ? t("More than your balance of {amount}", { amount: money(balance) })
+              : available}
+          </span>
+        </label>
 
         <Sheet>
-          <div className="grid grid-cols-4 gap-2 [@media(max-height:625px)]:hidden">
+          <div className="grid grid-cols-4 gap-2 tiny:hidden">
             {quickAmounts.map((v) => (
               <button
                 key={v}
@@ -427,7 +428,7 @@ function TransferPage() {
       <div data-focus-flow className="flex min-h-full flex-col">
         <BackTitle title={t("Review and send")} onBack={back} />
 
-        <div className="my-auto py-6 [@media(max-height:765px)]:py-1">
+        <div className="my-auto py-6 short:py-1">
           <div className={cn(line, bigText)}>
             <span>{t("Send")}</span>
             <Blank label={t("To")} onClick={changePerson}>
@@ -448,17 +449,10 @@ function TransferPage() {
               </Blank>
             </div>
           ) : (
-            !pickingPurpose && (
-              <button
-                onClick={() => setPickingPurpose(true)}
-                className="press mt-4 flex h-11 items-center gap-2 text-base font-semibold text-accent"
-              >
-                <PlusIcon /> {t("Add a purpose (optional)")}
-              </button>
-            )
+            <h2 className="mt-5 text-sm text-muted-foreground">{t("Purpose (optional)")}</h2>
           )}
-          {pickingPurpose && (
-            <div className="mt-4">
+          {(!purpose || pickingPurpose) && (
+            <div className="mt-2">
               <PurposeChips
                 oneRow
                 value={purpose}
@@ -478,7 +472,7 @@ function TransferPage() {
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             placeholder={t("Add a note (optional)")}
-            className="field mt-8 [@media(max-height:765px)]:mt-5"
+            className="field mt-5"
           />
         </div>
 
