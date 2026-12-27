@@ -159,11 +159,24 @@ function addTxn(txn: Omit<Txn, "id" | "day" | "added">) {
   return added;
 }
 
-export function sendMoney(person: Person, amount: number, note: string) {
+/** What a transfer can be for. It becomes the type of the payment. */
+export const purposes = [
+  "Supplies",
+  "Salary",
+  "Rent",
+  "Services",
+  "Bills",
+  "Travel",
+  "Family",
+  "Other",
+] as const;
+export type Purpose = (typeof purposes)[number];
+
+export function sendMoney(person: Person, amount: number, purpose: Purpose | null, note: string) {
   update({ recent: [person.id, ...account.recent.filter((id) => id !== person.id)].slice(0, 5) });
   return addTxn({
     merchant: person.name,
-    category: "Transfer",
+    category: purpose ?? "Transfer",
     amount: -amount,
     bank: person.bank,
     last4: person.last4,

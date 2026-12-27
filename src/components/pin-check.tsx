@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BackTitle, Keypad } from "@/components/kit";
+import { BackTitle, Keypad, Sheet } from "@/components/kit";
 import { isPin, setPin, useAccount } from "@/lib/account";
 import { t } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
@@ -63,7 +63,7 @@ function PinPad({
   }, []);
 
   return (
-    <div data-focus-flow>
+    <div data-focus-flow className="flex min-h-full flex-col">
       <BackTitle title={title} onBack={onBack} />
       <p className="mt-8 text-center text-sm text-muted-foreground">{detail}</p>
       <div
@@ -81,13 +81,15 @@ function PinPad({
       </div>
       <p
         role="alert"
-        className="mt-5 mb-3 min-h-5 text-center text-sm font-semibold text-destructive"
+        className="mt-5 mb-auto min-h-5 pb-3 text-center text-sm font-semibold text-destructive"
       >
         {problem}
       </p>
-      <div className={cn(locked && "pointer-events-none opacity-40")} inert={locked}>
-        <Keypad onKey={press} dot={false} />
-      </div>
+      <Sheet>
+        <div className={cn(locked && "pointer-events-none opacity-40")} inert={locked}>
+          <Keypad onKey={press} dot={false} />
+        </div>
+      </Sheet>
     </div>
   );
 }

@@ -229,6 +229,33 @@ export function ButtonArrow({ busy = false }: { busy?: boolean }) {
   );
 }
 
+export function BackButton({ onBack }: { onBack: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      aria-label={t("Back")}
+      className="press grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-card"
+    >
+      <ArrowLeftIcon />
+    </button>
+  );
+}
+
+/** White sheet along the bottom of a focused flow. It runs to the edges of the phone. */
+export function Sheet({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "-mx-4 -mb-6 shrink-0 rounded-t-3xl bg-card px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Title row for a screen that opens on top of another one. */
 export function BackTitle({
   title,
@@ -241,16 +268,7 @@ export function BackTitle({
 }) {
   return (
     <div className="flex h-11 items-center gap-3">
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={t("Back")}
-          className="press grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-card"
-        >
-          <ArrowLeftIcon />
-        </button>
-      )}
+      {onBack && <BackButton onBack={onBack} />}
       <h1 className="min-w-0 flex-1 truncate text-xl font-bold">{title}</h1>
       {aside}
     </div>
@@ -516,18 +534,10 @@ export function Choices<T extends string>({
   );
 }
 
-/** Number keys. The PIN and the amount screens share them. */
-export function Keypad({
-  onKey,
-  dot = true,
-  className,
-}: {
-  onKey: (key: string) => void;
-  dot?: boolean;
-  className?: string;
-}) {
+/** Number keys for a `Sheet`. The PIN and the amount screens share them. */
+export function Keypad({ onKey, dot = true }: { onKey: (key: string) => void; dot?: boolean }) {
   return (
-    <div dir="ltr" className={cn("grid auto-rows-[3.5rem] grid-cols-3 gap-x-2 gap-y-1", className)}>
+    <div dir="ltr" className="grid auto-rows-[clamp(2.75rem,5.5dvh,3rem)] grid-cols-3">
       {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"].map((k) =>
         k === "." && !dot ? (
           <span key={k} />
@@ -540,10 +550,7 @@ export function Keypad({
               onKey(k);
             }}
             aria-label={k === "back" ? t("Delete last digit") : t("Enter {n}", { n: k })}
-            className={cn(
-              "press flex items-center justify-center rounded-2xl text-2xl font-semibold active:bg-accent-soft",
-              /\d/.test(k) && "bg-card shadow-card",
-            )}
+            className="press flex items-center justify-center rounded-2xl text-2xl font-semibold active:bg-accent-soft"
           >
             {k === "back" ? <DeleteIcon className="size-6" /> : k}
           </button>
