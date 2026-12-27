@@ -10,7 +10,7 @@ import type { Person } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
 
 export const Route = createFileRoute("/people")({
-  head: () => ({ meta: [{ title: "People — Wared" }] }),
+  head: () => ({ meta: [{ title: "Contacts — Wared" }] }),
   component: PeoplePage,
 });
 
@@ -19,7 +19,7 @@ function PeoplePage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Person | "new" | null>(null);
-  const back = () => void router.navigate({ to: "/transfer" });
+  const back = () => void router.navigate({ to: "/settings" });
   useBackButton(back, !open);
 
   if (open) {
@@ -42,17 +42,17 @@ function PeoplePage() {
 
   return (
     <div data-focus-flow className="flow">
-      <BackTitle title={t("People")} onBack={back} />
+      <BackTitle title={t("Contacts")} onBack={back} />
       <div className="mt-4">
         <SearchField
           value={query}
           onChange={setQuery}
-          label={t("Search people")}
+          label={t("Search contacts")}
           placeholder={t("Search name or bank")}
         />
       </div>
       <p className="mt-5 text-sm text-muted-foreground">
-        {t("Tap a person to edit or delete them.")}
+        {t("Tap a contact to edit or delete it.")}
       </p>
       <ul className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
         {list.map((p) => (
@@ -62,13 +62,15 @@ function PeoplePage() {
         ))}
         {list.length === 0 && (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            {t(query.trim() ? "No one matches that search." : "No people yet. Tap Add to start.")}
+            {t(
+              query.trim() ? "No one matches that search." : "No contacts yet. Add the first one.",
+            )}
           </li>
         )}
       </ul>
       <BottomBar>
         <button onClick={() => setOpen("new")} className="btn-form">
-          <PlusIcon /> {t("Add a person")}
+          <PlusIcon /> {t("Add a contact")}
         </button>
       </BottomBar>
     </div>

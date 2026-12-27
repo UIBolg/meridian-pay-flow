@@ -42,7 +42,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="framed:grid framed:min-h-dvh framed:place-items-center framed:bg-border">
-      <div className="group/shell relative flex h-dvh w-full flex-col overflow-hidden bg-background framed:h-[min(864px,calc(100dvh-2rem))] framed:w-[410px] framed:rounded-[3rem] framed:border-10 framed:border-primary framed:shadow-lift">
+      <div
+        id="app-frame"
+        className="group/shell relative flex h-dvh w-full flex-col overflow-hidden bg-background framed:h-[min(864px,calc(100dvh-2rem))] framed:w-[410px] framed:rounded-[3rem] framed:border-10 framed:border-primary framed:shadow-lift"
+      >
         {/* Phone frame on large screens: the camera cutout sits where a phone's would. */}
         <div aria-hidden="true" className="hidden h-11 shrink-0 place-items-center framed:grid">
           <span className="h-6 w-24 rounded-full bg-primary" />

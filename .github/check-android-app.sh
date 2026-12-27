@@ -44,10 +44,12 @@ if screen | grep -q "Get the Wared app"; then
   exit 1
 fi
 tap "Send money"
-expect "Everyone else"
+expect "Other contacts"
 tap "Omar"
+expect "Edit"
+tap "Send money"
 expect "Available: JD"
 adb shell input keyevent KEYCODE_BACK
-expect "Everyone else"
+expect "Other contacts"
 adb shell input keyevent KEYCODE_BACK
 expect "Good (morning|afternoon|evening), Rana"

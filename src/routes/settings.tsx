@@ -166,7 +166,7 @@ function SettingsPage() {
 
       <div className="space-y-3">
         <Link to="/people" className="btn-quiet">
-          {t("Manage people")}
+          {t("Manage contacts")}
         </Link>
         {owner.id === sampleUser.id && (
           <button

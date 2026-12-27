@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { ArrowRightIcon, ChevronIcon, PersonIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
   BottomBar,
@@ -14,6 +15,7 @@ import {
   PageTitle,
   Panel,
   PersonRow,
+  PopUp,
   SearchField,
   Sheet,
 } from "@/components/kit";
@@ -43,12 +45,12 @@ export const Route = createFileRoute("/transfer")({
       {
         name: "description",
         content:
-          "Send money instantly to saved recipients with Wared: pick a person, set an amount, confirm.",
+          "Send money instantly to saved recipients with Wared: pick a contact, set an amount, confirm.",
       },
       { property: "og:title", content: "Send Money — Wared" },
       {
         property: "og:description",
-        content: "Pick a person, type the amount and check it before it goes.",
+        content: "Pick a contact, type the amount and check it before it goes.",
       },
     ],
   }),
@@ -69,6 +71,9 @@ function TransferPage() {
   const { balance, people, recent, transactions } = useAccount();
   const owner = useOwner();
   const [adding, setAdding] = useState(false);
+  /** The contact that was tapped, and the one being edited. */
+  const [opened, setOpened] = useState<Person | null>(null);
+  const [editing, setEditing] = useState<Person | null>(null);
   const [sent, setSent] = useState<Txn | null>(null);
   const [step, setStep] = useState<Step>("who");
   /** Where to go back to when only the person is being changed. */
@@ -95,7 +100,7 @@ function TransferPage() {
 
   useEffect(() => {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
-  }, [step, adding]);
+  }, [step, adding, editing]);
 
   const back = () => {
     setPickingPurpose(false);
@@ -178,6 +183,19 @@ function TransferPage() {
         onSaved={(p) => {
           setAdding(false);
           select(p);
+        }}
+      />
+    );
+
+  if (editing)
+    return (
+      <PersonForm
+        person={editing}
+        onBack={() => setEditing(null)}
+        onSaved={(p) => {
+          if (p.id === person?.id) setPerson(p);
+          toast(t("{name} saved", { name: t(p.name) }));
+          setEditing(null);
         }}
       />
     );
@@ -437,7 +455,10 @@ function TransferPage() {
       </div>
     );
 
-  const addButton = <AddButton label={t("a person")} onClick={() => setAdding(true)} />;
+  // While changing who gets the money, a tap picks them. Otherwise it asks what to do.
+  const tap = (p: Person) => (changingFrom ? select(p) : setOpened(p));
+
+  const addButton = <AddButton label={t("a contact")} onClick={() => setAdding(true)} />;
 
   if (people.length === 0 && !changingFrom)
     return (
@@ -447,7 +468,7 @@ function TransferPage() {
           icon={<PersonIcon className="size-7" />}
           title={t("Who do you pay?")}
           detail={t("Add someone once. After that, sending them money takes a few taps.")}
-          action={t("Add a person")}
+          action={t("Add a contact")}
           onAction={() => setAdding(true)}
         />
       </div>
@@ -463,7 +484,7 @@ function TransferPage() {
       <div className="space-y-5">
         {changingFrom ? (
           <div>
-            <BackTitle title={t("Change person")} onBack={back} />
+            <BackTitle title={t("Change contact")} onBack={back} />
             {numeric > 0 && (
               <p className="mt-3 text-sm text-muted-foreground">
                 {t("The amount stays {amount}", { amount: money(numeric) })}
@@ -480,7 +501,7 @@ function TransferPage() {
         <SearchField
           value={query}
           onChange={setQuery}
-          label={t("Search people")}
+          label={t("Search contacts")}
           placeholder={t("Search name or bank")}
         />
 
@@ -489,7 +510,7 @@ function TransferPage() {
             <ul className="divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
               {list.map((p) => (
                 <li key={p.id}>
-                  <PersonRow person={p} onClick={() => select(p)} />
+                  <PersonRow person={p} onClick={() => tap(p)} />
                 </li>
               ))}
             </ul>
@@ -507,7 +528,7 @@ function TransferPage() {
             {latest && (
               <section className="rounded-2xl bg-card p-5 shadow-card">
                 <button
-                  onClick={() => select(latest)}
+                  onClick={() => tap(latest)}
                   className="press flex w-full items-center gap-4 text-start"
                 >
                   <Initials name={latest.name} className="size-14 text-base" />
@@ -541,24 +562,13 @@ function TransferPage() {
             )}
 
             <section>
-              <div className="flex h-11 items-center justify-between gap-3">
-                <h2 className="text-base font-bold">{t(latest ? "Everyone else" : "People")}</h2>
-                {/* Leaving here would lose the amount. */}
-                {!changingFrom && (
-                  <Link
-                    to="/people"
-                    className="press -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
-                  >
-                    {t("Edit people")}
-                  </Link>
-                )}
-              </div>
-              <ul className="mt-1 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+              <h2 className="text-base font-bold">{t(latest ? "Other contacts" : "Contacts")}</h2>
+              <ul className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
                 {others.map((p) => (
                   <li key={p.id}>
                     <PersonRow
                       person={p}
-                      onClick={() => select(p)}
+                      onClick={() => tap(p)}
                       aside={
                         isInstant(p) && (
                           <span className="shrink-0 text-xs text-muted-foreground">
@@ -577,10 +587,44 @@ function TransferPage() {
       {changingFrom && (
         <BottomBar>
           <button onClick={() => setAdding(true)} className="btn-form">
-            <PlusIcon /> {t("Add a person")}
+            <PlusIcon /> {t("Add a contact")}
           </button>
         </BottomBar>
       )}
+
+      <PopUp title={opened ? t(opened.name) : ""} open={!!opened} onClose={() => setOpened(null)}>
+        {opened && (
+          <>
+            <div className="flex items-center gap-4 px-1">
+              <Initials name={opened.name} className="size-14 text-base" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xl font-bold break-words">{t(opened.name)}</p>
+                <p className="text-sm break-words text-muted-foreground">{accountOf(opened)}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                // The last message would cover the end of the form.
+                toast.dismiss();
+                setEditing(opened);
+                setOpened(null);
+              }}
+              className="btn-quiet mt-6"
+            >
+              {t("Edit")}
+            </button>
+            <button
+              onClick={() => {
+                setOpened(null);
+                select(opened);
+              }}
+              className="btn-form mt-3"
+            >
+              {t("Send money")}
+            </button>
+          </>
+        )}
+      </PopUp>
     </div>
   );
 }

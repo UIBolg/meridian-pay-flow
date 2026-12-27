@@ -269,6 +269,16 @@
   }
 }
 
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@utility animate-slide-up {
+  animation: slide-up 0.22s ease-out;
+}
+
 @utility animate-rise {
   animation: rise 0.4s ease-out 0.5s both;
 }

@@ -28,7 +28,7 @@ import { t, westernDigits } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
 
 const OTHER_BANK = "other";
-const titles = ["Add a person", "Their account", "Check the details"];
+const titles = ["Add a contact", "Their account", "Check the details"];
 
 /** An account number, or a Jordanian IBAN. */
 const accountError = (number: string) =>
@@ -133,7 +133,7 @@ export function PersonForm({
     <>
       <Choices
         options={[
-          { label: t("Person"), value: "person" },
+          { label: t("Personal"), value: "person" },
           { label: t("Business"), value: "business" },
         ]}
         value={kind}
@@ -266,7 +266,7 @@ export function PersonForm({
       }}
     >
       {person ? (
-        <BackTitle title={t("Edit person")} onBack={back} />
+        <BackTitle title={t("Edit contact")} onBack={back} />
       ) : (
         <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
       )}
@@ -291,7 +291,7 @@ export function PersonForm({
             </div>
           </Panel>
           <Details>
-            <DetailRow label={t("Type")}>{t(isBusiness ? "Business" : "Person")}</DetailRow>
+            <DetailRow label={t("Type")}>{t(isBusiness ? "Business" : "Personal")}</DetailRow>
             {phone && (
               <DetailRow label={t("Mobile number")}>
                 <span dir="ltr">{phone}</span>
@@ -320,12 +320,12 @@ export function PersonForm({
           }}
           className="press mt-5 h-12 w-full rounded-xl text-sm font-bold text-destructive"
         >
-          {t("Delete person")}
+          {t("Delete contact")}
         </button>
       )}
       <BottomBar>
         <button type="submit" className="btn-form">
-          {t(person ? "Save changes" : step < 2 ? "Continue" : "Add person")}
+          {t(person ? "Save changes" : step < 2 ? "Continue" : "Add contact")}
         </button>
       </BottomBar>
     </form>

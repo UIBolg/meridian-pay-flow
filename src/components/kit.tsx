@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowLeftIcon,
@@ -11,7 +12,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "@/components/icons";
-import { tapFeedback } from "@/lib/native";
+import { tapFeedback, useBackButton } from "@/lib/native";
 import { amountOnly, currency, dayLabel, isArabic, money, t, westernDigits } from "@/lib/i18n";
 import { accountOf } from "@/lib/account";
 import type { Person, Txn } from "@/lib/mock-data";
@@ -295,6 +296,37 @@ export function BottomBar({ children }: { children: ReactNode }) {
       <div aria-hidden="true" className="min-h-5 flex-1" />
       <Sheet className="sticky bottom-0 z-10">{children}</Sheet>
     </>
+  );
+}
+
+/** A sheet that slides up over the screen, for a quick choice. A tap outside closes it. */
+export function PopUp({
+  title,
+  open,
+  onClose,
+  children,
+}: {
+  /** Read aloud when it opens. */
+  title: string;
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  useBackButton(onClose, open);
+  return (
+    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+      {/* Stays inside the phone frame on large screens. */}
+      <Dialog.Portal container={open ? document.getElementById("app-frame") : null}>
+        <Dialog.Overlay className="absolute inset-0 z-40 bg-primary/50" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="absolute inset-x-0 bottom-0 z-50 rounded-t-3xl bg-card px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift outline-none motion-safe:animate-slide-up"
+        >
+          <Dialog.Title className="sr-only">{title}</Dialog.Title>
+          {children}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
