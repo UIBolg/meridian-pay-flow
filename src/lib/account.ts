@@ -70,7 +70,12 @@ function load(id: string): Account {
   const start = startOf(id);
   try {
     const saved = localStorage.getItem(storageKey(id));
-    return saved ? { ...start, ...(JSON.parse(saved) as Account) } : start;
+    if (!saved) return start;
+    const data = { ...start, ...(JSON.parse(saved) as Account) };
+    // Sample payments added in a later version also reach accounts saved before it.
+    const known = new Set(data.transactions.map((x) => x.id));
+    const missing = start.transactions.filter((x) => !known.has(x.id));
+    return { ...data, transactions: [...data.transactions, ...missing] };
   } catch {
     return start;
   }
@@ -281,6 +286,16 @@ export function statusOf(invoice: Invoice) {
   if (invoice.txnId) return "paid";
   return invoice.due < dayKey() ? "late" : "unpaid";
 }
+
+/** The last money sent to this person. */
+export const lastSentTo = (person: Person, transactions: Txn[]) =>
+  transactions.find(
+    (x) =>
+      x.amount < 0 &&
+      x.merchant === person.name &&
+      x.bank === person.bank &&
+      x.last4 === person.last4,
+  );
 
 /** What clients still owe. */
 export function owed(invoices: Invoice[]) {

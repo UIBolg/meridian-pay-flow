@@ -8,11 +8,13 @@ import {
   DeleteIcon,
   EyeIcon,
   EyeOffIcon,
+  PlusIcon,
   SearchIcon,
 } from "@/components/icons";
 import { tapFeedback } from "@/lib/native";
 import { amountOnly, currency, dayLabel, isArabic, money, t, westernDigits } from "@/lib/i18n";
-import type { Txn } from "@/lib/mock-data";
+import { accountOf } from "@/lib/account";
+import type { Person, Txn } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 /** The one dark surface on a screen. Only for the figure that matters most. */
@@ -106,6 +108,33 @@ export function Initials({ name, className }: { name: string; className?: string
     >
       {letters.join(arabic ? " " : "")}
     </span>
+  );
+}
+
+/** One person in a list, with the full account. */
+export function PersonRow({ person, onClick }: { person: Person; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
+      <Initials name={person.name} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">{t(person.name)}</span>
+        <span className="block truncate text-xs text-muted-foreground">{accountOf(person)}</span>
+      </span>
+      <ChevronIcon className="size-4 text-muted-foreground" />
+    </button>
+  );
+}
+
+/** Adds one more of what the screen shows. Sits at the end of its title. */
+export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
+    >
+      <PlusIcon /> {t("Add")}
+      <span className="sr-only"> {label}</span>
+    </button>
   );
 }
 

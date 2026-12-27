@@ -1,10 +1,9 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ChevronIcon, PlusIcon } from "@/components/icons";
-import { BackTitle, Initials, SearchField } from "@/components/kit";
+import { AddButton, BackTitle, PersonRow, SearchField } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
-import { accountOf, matches, useAccount } from "@/lib/account";
+import { matches, useAccount } from "@/lib/account";
 import { t } from "@/lib/i18n";
 import type { Person } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
@@ -45,14 +44,7 @@ function PeoplePage() {
       <BackTitle
         title={t("People")}
         onBack={back}
-        aside={
-          <button
-            onClick={() => setOpen("new")}
-            className="press flex h-11 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
-          >
-            <PlusIcon /> {t("Add")}
-          </button>
-        }
+        aside={<AddButton label={t("a person")} onClick={() => setOpen("new")} />}
       />
       <div className="mt-4">
         <SearchField
@@ -68,17 +60,7 @@ function PeoplePage() {
       <ul className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
         {list.map((p) => (
           <li key={p.id}>
-            <button
-              onClick={() => setOpen(p)}
-              className="press flex w-full items-center gap-3 py-3 text-start"
-            >
-              <Initials name={p.name} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{t(p.name)}</span>
-                <span className="block truncate text-xs text-muted-foreground">{accountOf(p)}</span>
-              </span>
-              <ChevronIcon className="size-4 text-muted-foreground" />
-            </button>
+            <PersonRow person={p} onClick={() => setOpen(p)} />
           </li>
         ))}
         {list.length === 0 && (

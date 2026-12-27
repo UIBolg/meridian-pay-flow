@@ -91,6 +91,24 @@ export const sampleTransactions = (): Txn[] => [
     last4: "4417",
     invoiceNumber: 1040,
   },
+  {
+    id: "t8",
+    merchant: "Omar Khalil",
+    category: "Services",
+    amount: -120,
+    day: dayKey(-32),
+    bank: "Arab Bank",
+    last4: "2210",
+  },
+  {
+    id: "t9",
+    merchant: "Lina Mansour",
+    category: "Supplies",
+    amount: -65.5,
+    day: dayKey(-36),
+    bank: "Bank al Etihad",
+    last4: "8873",
+  },
 ];
 
 export type Invoice = {

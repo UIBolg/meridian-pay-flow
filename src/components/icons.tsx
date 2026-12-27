@@ -96,6 +96,12 @@ export const SignOutIcon = icon(
 /** Turns while something is loading. */
 export const SpinnerIcon = icon(<path d="M12 4a8 8 0 1 1-8 8" />);
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
+export const PersonIcon = icon(
+  <>
+    <circle cx="12" cy="8.5" r="4" />
+    <path d="M4.5 20c.8-3.8 3.8-5.5 7.5-5.5s6.7 1.7 7.5 5.5" />
+  </>,
+);
 export const InvoiceIcon = icon(
   <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17ZM9.5 8.5h5M9.5 12.5h5" />,
 );
