@@ -34,16 +34,20 @@ adb shell settings put global hide_error_dialogs 1
 
 adb install -r Wared.apk
 adb shell am start -W -n com.wared.app/.MainActivity
+expect "Welcome to Wared"
+# The splash screen covers the buttons for a moment.
+sleep 4
+tap "Try the sample account"
 expect "Good (morning|afternoon|evening), Rana"
 if screen | grep -q "Get the Wared app"; then
   echo "The install message must not show inside the app"
   exit 1
 fi
 tap "Send money"
-expect "Send money to"
+expect "Who gets it"
 tap "Omar"
-expect "Enter amount"
+expect "Available: JD"
 adb shell input keyevent KEYCODE_BACK
-expect "Send money to"
+expect "Who gets it"
 adb shell input keyevent KEYCODE_BACK
 expect "Good (morning|afternoon|evening), Rana"
