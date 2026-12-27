@@ -11,14 +11,17 @@ import { Toaster } from "@/components/ui/sonner";
 
 const nav = [
   { label: "Home", icon: HomeIcon, to: "/" as const },
-  { label: "Transfer", icon: TransferIcon, to: "/transfer" as const },
   { label: "Invoices", icon: InvoiceIcon, to: "/invoices" as const },
+  { label: "Transfer", icon: TransferIcon, to: "/transfer" as const },
   { label: "Cards", icon: CardIcon, to: "/cards" as const },
   { label: "Analytics", icon: AnalyticsIcon, to: "/analytics" as const },
 ];
 
-// Toasts sit just above the floating bar.
-const toastBottom = "calc(5.75rem + env(safe-area-inset-bottom))";
+// The main action sits in the middle, in a raised circle.
+const middle = 2;
+
+// Toasts sit just above the floating bar and its raised circle.
+const toastBottom = "calc(6.75rem + env(safe-area-inset-bottom))";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -52,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             // Screens scroll under the floating bar, so they end above it.
             signedOut
               ? "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-              : "scroll-pb-28 pb-[calc(6.25rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:scroll-pb-0 group-has-data-focus-flow/shell:pb-6",
+              : "scroll-pb-32 pb-[calc(7.5rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:scroll-pb-0 group-has-data-focus-flow/shell:pb-6",
           )}
         >
           {/* A new key redraws the screen in the new language, or for another person. */}
@@ -63,12 +66,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         {!signedOut && (
           <nav className="glass absolute inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-[1.75rem] p-1.5 group-has-data-focus-flow/shell:hidden">
             <div className="relative flex">
-              {/* One pill slides between the tabs. It fades out on screens that aren't a tab. */}
+              {/* One pill slides between the tabs. It fades out on the middle one, and on screens that aren't a tab. */}
               <span
                 aria-hidden="true"
                 className={cn(
                   "absolute inset-y-0 start-0 w-1/5 rounded-[1.375rem] bg-accent-soft/85 transition duration-300 ease-out",
-                  tab < 0 && "opacity-0",
+                  (tab < 0 || tab === middle) && "opacity-0",
                 )}
                 style={{
                   transform: `translateX(${Math.max(0, tab) * (lang === "ar" ? -100 : 100)}%)`,
@@ -83,7 +86,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                     i === tab ? "text-accent" : "text-foreground",
                   )}
                 >
-                  <item.icon className="size-5" />
+                  {i === middle ? (
+                    // Its label stays in line with the others; the circle rises above the bar.
+                    <span className="relative h-5 w-full">
+                      <span className="absolute bottom-0 start-1/2 -ms-7 grid size-14 place-items-center rounded-full border-4 border-card bg-accent text-accent-foreground">
+                        <item.icon className="size-6" />
+                      </span>
+                    </span>
+                  ) : (
+                    <item.icon className="size-5" />
+                  )}
                   <span className="text-xs font-semibold tracking-tight">{t(item.label)}</span>
                 </Link>
               ))}
