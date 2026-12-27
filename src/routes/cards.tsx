@@ -208,10 +208,7 @@ function LimitForm({
         <button type="button" onClick={onDone} className="btn-quiet">
           {t("Cancel")}
         </button>
-        <button
-          type="submit"
-          className="press h-12 w-full rounded-full bg-accent text-sm font-bold text-accent-foreground"
-        >
+        <button type="submit" className="btn-form">
           {t("Save")}
         </button>
       </div>
