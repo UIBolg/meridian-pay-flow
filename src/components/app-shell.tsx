@@ -1,6 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Fragment, useEffect, type ReactNode } from "react";
 import { AnalyticsIcon, CardIcon, HomeIcon, InvoiceIcon, TransferIcon } from "@/components/icons";
+import { Splash } from "@/components/splash";
 import { Welcome } from "@/components/welcome";
 import { t, useLang } from "@/lib/i18n";
 import { leaveApp, listenForBack } from "@/lib/native";
@@ -89,6 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </nav>
         )}
+        <Splash />
         <Toaster
           position="bottom-center"
           duration={3000}

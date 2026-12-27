@@ -16,7 +16,7 @@ import {
 } from "@/lib/mock-data";
 import { currentUser, isMatch, onUserChange, scramble, useUser } from "@/lib/user";
 
-type Card = (typeof sampleCards)[number];
+export type Card = (typeof sampleCards)[number];
 type Account = {
   balance: number;
   transactions: Txn[];
@@ -169,6 +169,29 @@ export function sendMoney(person: Person, amount: number, note: string) {
     last4: person.last4,
     note: note.trim() || undefined,
   });
+}
+
+export const cardKinds = {
+  plastic: { name: "Plastic card", network: "VISA" },
+  online: { name: "Online card", network: "MC" },
+};
+export type CardKind = keyof typeof cardKinds;
+
+/** The newest card comes first. It lasts three years. */
+export function addCard(label: string, kind: CardKind, limit: number) {
+  const now = new Date();
+  const card: Card = {
+    id: newId(),
+    label,
+    last4: String(Math.floor(1000 + Math.random() * 9000)),
+    expiry: `${String(now.getMonth() + 1).padStart(2, "0")}/${(now.getFullYear() + 3) % 100}`,
+    network: cardKinds[kind].network,
+    limit,
+    spent: 0,
+    frozen: false,
+  };
+  update({ cards: [card, ...account.cards] });
+  return card;
 }
 
 export function setFrozen(cardId: string, frozen: boolean) {

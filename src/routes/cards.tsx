@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { FreezeIcon } from "@/components/icons";
-import { Field, PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
+import { AddCard } from "@/components/add-card";
+import { CardFace } from "@/components/card-face";
+import { CardIcon, FreezeIcon, PlusIcon } from "@/components/icons";
+import { EmptyState, Field, PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
 import { limitUsed, setFrozen, setLimit, useAccount, useOwner } from "@/lib/account";
 import { money, t, westernDigits } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
@@ -26,46 +28,73 @@ function CardsPage() {
   const owner = useOwner();
   const [activeId, setActiveId] = useState(cards[0]?.id);
 
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
 
   const active = cards.find((c) => c.id === activeId) ?? cards[0];
   const activeTxns = transactions.filter((x) => x.cardId === active?.id);
 
+  if (adding)
+    return (
+      <AddCard
+        onBack={() => setAdding(false)}
+        onDone={(id) => {
+          setActiveId(id);
+          setAdding(false);
+        }}
+      />
+    );
+
+  if (!active)
+    return (
+      <div className="space-y-5">
+        <PageTitle title={t("Cards")} detail={t("Pay in shops and online")} />
+        <EmptyState
+          icon={<CardIcon className="size-7" />}
+          title={t("Get your first card")}
+          detail={t("Name it, set a monthly limit, and freeze it whenever you want.")}
+          action={t("Add a card")}
+          onAction={() => setAdding(true)}
+        />
+      </div>
+    );
+
+  const working = cards.filter((c) => !c.frozen).length;
+
   return (
     <div className="space-y-5">
-      <PageTitle
-        title={t("Cards")}
-        detail={t("{n} cards · {active} active", {
-          n: cards.length,
-          active: cards.filter((c) => !c.frozen).length,
-        })}
-      />
+      <div className="flex items-center justify-between gap-3">
+        <PageTitle
+          title={t("Cards")}
+          detail={
+            cards.length === 1
+              ? t("1 card · {active} active", { active: working })
+              : t("{n} cards · {active} active", { n: cards.length, active: working })
+          }
+        />
+        <button
+          onClick={() => setAdding(true)}
+          aria-label={t("Add a card")}
+          className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
+        >
+          <PlusIcon /> {t("Add")}
+        </button>
+      </div>
 
       {cards.map((card) => {
         const used = limitUsed(card);
-        const isActive = card.id === active?.id;
+        const isActive = card.id === active.id;
         return (
           <div key={card.id} className="space-y-3">
             <button
               onClick={() => setActiveId(card.id)}
               aria-pressed={isActive}
               className={cn(
-                "press w-full rounded-2xl p-5 text-start text-primary-foreground",
-                card.frozen ? "bg-frozen" : "bg-primary",
+                "press block w-full rounded-2xl",
                 isActive && "ring-2 ring-accent ring-offset-2 ring-offset-background",
               )}
             >
-              <span className="flex items-center justify-between text-sm">
-                <span className="font-semibold">{t(card.label)}</span>
-                <span className="font-bold">{card.network}</span>
-              </span>
-              <span className="mt-7 block text-base font-semibold tabular-nums tracking-widest">
-                <span dir="ltr">•••• •••• •••• {card.last4}</span>
-              </span>
-              <span className="mt-5 flex items-end justify-between text-xs">
-                <span>{t(owner.name)}</span>
-                <span className="tabular-nums">{card.expiry}</span>
-              </span>
+              <CardFace {...card} holder={owner.name} />
             </button>
 
             <div className="rounded-2xl bg-card p-5 shadow-card">
@@ -117,25 +146,18 @@ function CardsPage() {
         );
       })}
 
-      {active && (
-        <Section title={t("Card activity")} aside={`${t(active.label)} •••• ${active.last4}`}>
-          <ul className="mt-2 divide-y divide-border">
-            {activeTxns.map((x) => (
-              <TxnRow key={x.id} txn={x} />
-            ))}
-            {activeTxns.length === 0 && (
-              <li className="py-6 text-center text-sm text-muted-foreground">
-                {t("No activity yet on this card.")}
-              </li>
-            )}
-          </ul>
-        </Section>
-      )}
-      {!active && (
-        <p className="rounded-2xl bg-card px-5 py-7 text-center text-sm text-muted-foreground shadow-card">
-          {t("No cards yet.")}
-        </p>
-      )}
+      <Section title={t("Card activity")} aside={`${t(active.label)} •••• ${active.last4}`}>
+        <ul className="mt-2 divide-y divide-border">
+          {activeTxns.map((x) => (
+            <TxnRow key={x.id} txn={x} />
+          ))}
+          {activeTxns.length === 0 && (
+            <li className="py-6 text-center text-sm text-muted-foreground">
+              {t("No activity yet on this card.")}
+            </li>
+          )}
+        </ul>
+      </Section>
     </div>
   );
 }
@@ -150,8 +172,9 @@ function LimitForm({
   const [value, setValue] = useState(String(card.limit));
   const [tried, setTried] = useState(false);
   const error =
-    Number(value) < card.spent &&
-    t("Must be at least {amount}, already spent", { amount: money(card.spent) });
+    (!(Number(value) > 0) && t("Enter a limit above 0")) ||
+    (Number(value) < card.spent &&
+      t("Must be at least {amount}, already spent", { amount: money(card.spent) }));
   useBackButton(onDone, true);
 
   return (

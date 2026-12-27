@@ -56,6 +56,35 @@ export function PageTitle({ title, detail }: { title: string; detail: string }) 
   );
 }
 
+/** Shown when there is really nothing yet: what will be here, and the one thing to do first. */
+export function EmptyState({
+  icon,
+  title,
+  detail,
+  action,
+  onAction,
+}: {
+  icon: ReactNode;
+  title: string;
+  detail: string;
+  action: string;
+  onAction: () => void;
+}) {
+  return (
+    <section className="rounded-2xl bg-card px-5 pt-8 pb-5 text-center shadow-card">
+      <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
+        {icon}
+      </span>
+      <h2 className="mt-5 text-base font-bold">{title}</h2>
+      <p className="mt-1 text-sm text-balance text-muted-foreground">{detail}</p>
+      <button onClick={onAction} className="btn-main group mt-6">
+        {action}
+        <ButtonArrow />
+      </button>
+    </section>
+  );
+}
+
 /** The first letters of a name, in the language on screen. */
 export function Initials({ name, className }: { name: string; className?: string }) {
   const words = t(name)

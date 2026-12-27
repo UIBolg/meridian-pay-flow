@@ -5,6 +5,6 @@
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
 - **Icons:** only `src/components/icons.tsx`. 24px grid, 1.75 stroke, round ends.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.
-- **Motion:** feedback on tap only (`press`), plus one check mark when money is sent. Reduced-motion settings are respected.
+- **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash logo. Reduced-motion settings are respected.
 - **Touch and contrast:** tap areas are at least 44px (chart bars: 24px wide). Text meets WCAG AA.
 - **Language:** every text goes through `t()` and has an Arabic line in `src/lib/arabic.ts`. Use start and end, never left and right. Money, digits and keypads stay left to right.

@@ -96,7 +96,7 @@ export type Problem =
   | "log-in-wrong";
 
 /** Stands in for a trip to a server. */
-async function trip(): Promise<Problem | null> {
+export async function trip(): Promise<Problem | null> {
   const { connection } = preview();
   await new Promise((done) => setTimeout(done, connection === "slow" ? 4000 : 700));
   return connection === "offline" || !navigator.onLine ? "offline" : null;

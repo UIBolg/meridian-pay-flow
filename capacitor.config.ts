@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.wared.app",
   appName: "Wared",
   webDir: "dist-app",
-  backgroundColor: "#f7f7f8",
+  backgroundColor: "#0f172b",
   plugins: {
     SystemBars: { style: "LIGHT", initialViewportFitValueHint: "cover" },
   },

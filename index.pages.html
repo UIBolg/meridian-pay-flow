@@ -11,8 +11,19 @@
     <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <!-- Navy until the splash screen is ready. The app removes this attribute when it starts. -->
+    <style>
+      body[data-starting] {
+        background: #0f172b;
+      }
+      @media (min-width: 640px) and (min-height: 600px) {
+        body[data-starting] {
+          background: #e2e8f0;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-starting>
     <script type="module" src="/src/entry-client-pages.tsx"></script>
   </body>
 </html>
