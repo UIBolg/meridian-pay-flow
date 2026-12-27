@@ -185,15 +185,26 @@ export const arabic: Record<string, string> = {
     "كلمتا المرور مختلفتان. تلزم كتابة الكلمة نفسها مرتين",
   "Save password": "حفظ كلمة المرور",
   "Password changed": "تم تغيير كلمة المرور",
-  "You'll choose a new PIN the next time you send money.": "سيُطلب رمز سري جديد عند إرسال المال.",
+  "If you had a PIN, create a new one in Settings.":
+    "إذا كان هناك رمز سري، يمكن إنشاء رمز جديد من الإعدادات.",
 
-  // PIN
+  // Face ID, fingerprint and PIN
+  "Confirm with Face ID": "التأكيد ببصمة الوجه",
+  "Confirm with your fingerprint": "التأكيد ببصمة الإصبع",
+  "{amount} to {name}": "{amount} إلى {name}",
+  "Looking for your face": "جارٍ التعرف على الوجه",
+  "Touch the fingerprint": "لمس رمز البصمة",
+  Confirmed: "تم التأكيد",
+  "That didn't work. Try again.": "لم ينجح ذلك. محاولة أخرى؟",
+  "Demo: this is a sample. The installed app asks your phone.":
+    "نسخة تجريبية: هذا مثال فقط. التطبيق المثبت يستخدم بصمة الهاتف.",
+  "Use PIN instead": "استخدام الرمز السري",
   "Enter your PIN": "إدخال الرمز السري",
   "Create a PIN": "إنشاء رمز سري",
   "Type it again": "إدخال الرمز مرة ثانية",
   "Type the same 4 digits": "نفس الأرقام الأربعة",
-  "You'll need it each time you send money. Don't use the PIN of a real card.":
-    "سيُطلب عند إرسال المال. الأفضل عدم استخدام رمز بطاقة حقيقية.",
+  "It's your backup for Face ID or fingerprint. Don't use the PIN of a real card.":
+    "رمز احتياطي عند تعذر بصمة الوجه أو الإصبع. يجب ألا يكون رمز بطاقة حقيقية.",
   "The two PINs were different. Start again.": "الرمزان مختلفان. تلزم البداية من جديد.",
   "Wrong PIN. Try again.": "الرمز غير صحيح. محاولة أخرى؟",
   "Too many tries. Wait {n} seconds.": "محاولات كثيرة. الانتظار {n} ثانية.",
@@ -405,7 +416,7 @@ export const arabic: Record<string, string> = {
   "Two-step login is on": "التحقق بخطوتين مفعّل",
   "Two-step login is off": "التحقق بخطوتين متوقف",
   PIN: "الرمز السري",
-  "You'll need it to send money": "يُطلب قبل إرسال المال",
+  "For when Face ID or fingerprint doesn't work": "عند تعذر بصمة الوجه أو الإصبع",
   "Change PIN": "تغيير الرمز",
   "Create PIN": "إنشاء رمز",
   Notifications: "الإشعارات",

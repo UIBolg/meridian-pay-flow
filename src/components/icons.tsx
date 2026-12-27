@@ -93,6 +93,13 @@ export const SignOutIcon = icon(
   <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9.5 12H20M16 8l4 4-4 4" />,
   { flip: true },
 );
+/** For Face ID. */
+export const FaceIcon = icon(
+  <path d="M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2M8.5 9v1.5M15.5 9v1.5M12.200 9v3.5h-1M9 15.5c1.800 1.400 4.200 1.400 6 0" />,
+);
+export const FingerprintIcon = icon(
+  <path d="M5.5 7.200a8.200 8.200 0 0 1 14.200 3.300M4 12.5c0-1 .1-1.700.3-2.5M20 13.5c0 1.5-.2 3-.6 4.5M7.200 18.5c.6-2 .8-4.200.8-6.5a4 4 0 0 1 8 0c0 3-.4 5.700-1.300 8.200M12 12c0 3.300-.5 6.200-1.600 8.5M4.200 16c.1-.5.2-1 .2-1.5" />,
+);
 /** Turns while something is loading. */
 export const SpinnerIcon = icon(<path d="M12 4a8 8 0 1 1-8 8" />);
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);

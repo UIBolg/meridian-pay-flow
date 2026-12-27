@@ -135,7 +135,7 @@ export function PinCreate({
       detail={
         first
           ? t("Type the same 4 digits")
-          : t("You'll need it each time you send money. Don't use the PIN of a real card.")
+          : t("It's your backup for Face ID or fingerprint. Don't use the PIN of a real card.")
       }
       problem={mismatch ? t("The two PINs were different. Start again.") : ""}
       onBack={first ? () => setFirst(null) : onBack}

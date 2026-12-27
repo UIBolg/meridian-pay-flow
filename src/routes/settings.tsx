@@ -3,6 +3,7 @@ import { useState } from "react";
 import { LockIcon, LogoMark, SignOutIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { BackTitle, Choices, Initials, Panel, Section, Toggle } from "@/components/kit";
+import { OwnerCheck } from "@/components/owner-check";
 import { PinCheck, PinCreate } from "@/components/pin-check";
 import { resetAccount, setSetting, useAccount, useOwner } from "@/lib/account";
 import { setLang, t, useLang } from "@/lib/i18n";
@@ -67,7 +68,12 @@ function SettingsPage() {
   const [view, setView] = useState<"two-factor" | "old-pin" | "new-pin" | null>(null);
   const router = useRouter();
   const lang = useLang();
+  const [confirming, setConfirming] = useState(false);
   const close = () => setView(null);
+  const turnOffTwoStep = () => {
+    setSetting("twoFactor", false);
+    toast(t("Two-step login is off"));
+  };
 
   if (view === "two-factor")
     return (
@@ -76,8 +82,7 @@ function SettingsPage() {
         onBack={close}
         onPass={() => {
           close();
-          setSetting("twoFactor", false);
-          toast(t("Two-step login is off"));
+          turnOffTwoStep();
         }}
       />
     );
@@ -126,7 +131,7 @@ function SettingsPage() {
           <SwitchRow
             checked={settings.twoFactor}
             onChange={() => {
-              if (settings.twoFactor) return setView("two-factor");
+              if (settings.twoFactor) return setConfirming(true);
               setSetting("twoFactor", true);
               toast(t("Two-step login is on"));
             }}
@@ -138,7 +143,9 @@ function SettingsPage() {
               <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <LockIcon className="size-4" /> {t("PIN")}
               </p>
-              <p className="text-xs text-muted-foreground">{t("You'll need it to send money")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("For when Face ID or fingerprint doesn't work")}
+              </p>
             </div>
             <button
               onClick={() => setView(pin ? "old-pin" : "new-pin")}
@@ -196,6 +203,19 @@ function SettingsPage() {
       <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
         <LogoMark className="size-4" /> {t("Wared")} 1.0
       </p>
+      <OwnerCheck
+        open={confirming}
+        detail={t("To turn off two-step login")}
+        onClose={() => setConfirming(false)}
+        onPass={() => {
+          setConfirming(false);
+          turnOffTwoStep();
+        }}
+        onUsePin={() => {
+          setConfirming(false);
+          setView("two-factor");
+        }}
+      />
     </div>
   );
 }

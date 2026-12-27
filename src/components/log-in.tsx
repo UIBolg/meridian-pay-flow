@@ -278,7 +278,7 @@ function ResetPassword({
       <div className="flow">
         <SuccessPanel
           title={t("Password changed")}
-          detail={t("You'll choose a new PIN the next time you send money.")}
+          detail={t("If you had a PIN, create a new one in Settings.")}
         />
         <BottomBar>
           <button onClick={() => onDone(typed)} className="btn-form">

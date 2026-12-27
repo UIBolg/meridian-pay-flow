@@ -1,3 +1,8 @@
+import {
+  BiometricAuth,
+  BiometryError,
+  BiometryErrorType,
+} from "@aparajita/capacitor-biometric-auth";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
@@ -12,6 +17,36 @@ export function tapFeedback() {
 
 export function successFeedback() {
   if (isNative) void Haptics.notification({ type: NotificationType.Success });
+}
+
+/** iPhones and computers show Face ID, Android phones a fingerprint. */
+export const usesFace =
+  Capacitor.getPlatform() !== "android" &&
+  !(typeof navigator !== "undefined" && /android/i.test(navigator.userAgent));
+
+/**
+ * In the installed app, the phone checks its owner by face, fingerprint or its own passcode.
+ * "none" means that the phone has none of these set up.
+ */
+export async function checkOwner(reason: string, cancel: string): Promise<"yes" | "no" | "none"> {
+  try {
+    await BiometricAuth.authenticate({
+      reason,
+      cancelTitle: cancel,
+      androidTitle: reason,
+      allowDeviceCredential: true,
+    });
+    return "yes";
+  } catch (error) {
+    const code = error instanceof BiometryError ? error.code : BiometryErrorType.none;
+    const stopped = [
+      BiometryErrorType.userCancel,
+      BiometryErrorType.appCancel,
+      BiometryErrorType.systemCancel,
+      BiometryErrorType.authenticationFailed,
+    ];
+    return stopped.includes(code) ? "no" : "none";
+  }
 }
 
 const handlers: (() => void)[] = [];

@@ -22,6 +22,7 @@ import {
 import { SuccessPanel } from "@/components/form-parts";
 import { PersonForm } from "@/components/person-form";
 import { PurposeChips } from "@/components/purpose-chips";
+import { OwnerCheck } from "@/components/owner-check";
 import { PinCheck } from "@/components/pin-check";
 import { cn } from "@/lib/utils";
 import { successFeedback, useBackButton } from "@/lib/native";
@@ -78,6 +79,8 @@ function TransferPage() {
   const [step, setStep] = useState<Step>("who");
   /** Where to go back to when only the person is being changed. */
   const [changingFrom, setChangingFrom] = useState<Step | null>(null);
+  /** Asking for Face ID or a fingerprint. The PIN is only the backup. */
+  const [confirming, setConfirming] = useState(false);
   const [pickingPurpose, setPickingPurpose] = useState(false);
   const [query, setQuery] = useState("");
   const [person, setPerson] = useState<Person | null>(null);
@@ -448,10 +451,23 @@ function TransferPage() {
           className="field mt-3 shrink-0"
         />
         <BottomBar>
-          <button onClick={() => setStep("pin")} className="btn-form">
+          <button onClick={() => setConfirming(true)} className="btn-form">
             {t("Send {amount}", { amount: money(numeric) })}
           </button>
         </BottomBar>
+        <OwnerCheck
+          open={confirming}
+          detail={t("{amount} to {name}", { amount: money(numeric), name: t(person.name) })}
+          onClose={() => setConfirming(false)}
+          onPass={() => {
+            setConfirming(false);
+            confirm();
+          }}
+          onUsePin={() => {
+            setConfirming(false);
+            setStep("pin");
+          }}
+        />
       </div>
     );
 
