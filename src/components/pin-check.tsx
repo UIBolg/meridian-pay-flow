@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { BackTitle, Keypad, Sheet } from "@/components/kit";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BackTitle, Keypad, Sheet, StepTitle } from "@/components/kit";
 import { isPin, setPin, useAccount } from "@/lib/account";
 import { t } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
@@ -14,14 +14,20 @@ const guard = { wrong: 0, lockedUntil: 0 };
 
 function PinPad({
   title,
+  step,
   detail,
+  about,
   problem,
   locked = false,
   onFull,
   onBack,
 }: {
   title: string;
-  detail: string;
+  /** For a new PIN, which is typed twice. Starts at 0. */
+  step?: number;
+  detail?: string | undefined;
+  /** What the PIN is for, like the money about to be sent. */
+  about?: ReactNode;
   problem?: string;
   locked?: boolean;
   onFull: (pin: string) => void | Promise<void>;
@@ -64,27 +70,40 @@ function PinPad({
 
   return (
     <div data-focus-flow className="flow">
-      <BackTitle title={title} onBack={onBack} />
-      <p className="mt-8 text-center text-sm text-muted-foreground">{detail}</p>
-      <div
-        role="img"
-        aria-label={t("{n} of {all} digits entered", { n: pin.length, all: LENGTH })}
-        dir="ltr"
-        className="mt-10 flex justify-center gap-5"
-      >
-        {Array.from({ length: LENGTH }, (_, i) => (
-          <span
-            key={i}
-            className={cn("size-4 rounded-full", i < pin.length ? "bg-accent" : "bg-control/40")}
-          />
-        ))}
+      {step === undefined ? (
+        <BackTitle title={title} onBack={onBack} />
+      ) : (
+        <StepTitle title={title} step={step} all={2} onBack={onBack} />
+      )}
+      {about && <div className="mt-4">{about}</div>}
+      <div className="my-auto py-4 text-center tiny:py-1">
+        {detail && <p className="text-sm text-balance text-muted-foreground">{detail}</p>}
+        <div
+          role="img"
+          aria-label={t("{n} of {all} digits entered", { n: pin.length, all: LENGTH })}
+          dir="ltr"
+          className={cn("flex justify-center gap-3", detail && "mt-6")}
+        >
+          {Array.from({ length: LENGTH }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "grid size-14 place-items-center rounded-xl bg-card shadow-card transition-shadow duration-150",
+                locked
+                  ? "opacity-60"
+                  : problem && !pin
+                    ? "ring-2 ring-destructive"
+                    : i === pin.length && "ring-2 ring-accent",
+              )}
+            >
+              {i < pin.length && <span className="size-3.5 rounded-full bg-accent" />}
+            </span>
+          ))}
+        </div>
+        <p role="alert" className="mt-4 min-h-5 text-sm font-semibold text-destructive">
+          {problem}
+        </p>
       </div>
-      <p
-        role="alert"
-        className="mt-5 mb-auto min-h-5 pb-3 text-center text-sm font-semibold text-destructive"
-      >
-        {problem}
-      </p>
       <Sheet>
         <div className={cn(locked && "pointer-events-none opacity-40")} inert={locked}>
           <Keypad onKey={press} dot={false} />
@@ -95,7 +114,15 @@ function PinPad({
 }
 
 /** Pick a new PIN by typing it twice. */
-export function PinCreate({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+export function PinCreate({
+  about,
+  onDone,
+  onBack,
+}: {
+  about?: ReactNode;
+  onDone: () => void;
+  onBack: () => void;
+}) {
   const [first, setFirst] = useState<string | null>(null);
   const [mismatch, setMismatch] = useState(false);
 
@@ -103,6 +130,8 @@ export function PinCreate({ onDone, onBack }: { onDone: () => void; onBack: () =
     <PinPad
       key={first ? "again" : "first"}
       title={first ? t("Type it again") : t("Create a PIN")}
+      step={first ? 1 : 0}
+      about={about}
       detail={
         first
           ? t("Type the same 4 digits")
@@ -129,10 +158,12 @@ export function PinCreate({ onDone, onBack }: { onDone: () => void; onBack: () =
 /** Asks for the PIN before anything sensitive. The first time, the person creates one. */
 export function PinCheck({
   detail,
+  about,
   onPass,
   onBack,
 }: {
-  detail: string;
+  detail?: string;
+  about?: ReactNode;
   onPass: () => void;
   onBack: () => void;
 }) {
@@ -150,12 +181,13 @@ export function PinCheck({
     return () => clearInterval(timer);
   }, [locked]);
 
-  if (!hasPin) return <PinCreate onDone={onPass} onBack={onBack} />;
+  if (!hasPin) return <PinCreate about={about} onDone={onPass} onBack={onBack} />;
 
   return (
     <PinPad
       title={t("Enter your PIN")}
       detail={detail}
+      about={about}
       locked={locked}
       problem={locked ? t("Too many tries. Wait {n} seconds.", { n: seconds }) : problem}
       onBack={onBack}

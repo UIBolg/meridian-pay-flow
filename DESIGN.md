@@ -4,7 +4,7 @@
 - **Type:** Manrope for English, Readex Pro for Arabic. 12, 14, 16, 20, 24 and 36px, with 60px for the amount being typed. Weights 400, 600 and 700. Money uses equal-width digits.
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
 - **Icons:** only `src/components/icons.tsx`. 24px grid, 1.75 stroke, round ends.
-- **Transfer:** the last person paid is the big card, with "Send again". Everyone else is one list with the bank and account. The amount screen only asks for the amount. The review looks like an invoice or a payment: the amount on navy, then the details on a white card.
+- **Transfer:** the last person paid is the big card, with "Send again". Everyone else is one list with the bank and account. The amount screen only asks for the amount. The review looks like an invoice or a payment: the amount on navy, then the details on a white card. The PIN screen repeats who gets how much above four boxes. Success screens use `SuccessPanel`, then the details, then the buttons.
 - **Buttons at the bottom:** on every step, form and detail screen the main button sits at the bottom, in a `BottomBar` that stays in view while the rest scrolls. Notes and smaller actions go above it. On the five tab screens the tab bar has that place, so their button stays with the content it belongs to.
 - **Forms:** fields and form buttons (`btn-form`) are 56px high with a 20px radius (`rounded-xl`), and the label is centered. The second button on a screen is the same size, white with a border (`btn-quiet`). The arrow in a circle (`btn-main`) is only for "Send money" on Home, nowhere else. Small 44px buttons and choices are pills.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.

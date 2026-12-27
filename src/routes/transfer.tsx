@@ -1,16 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  ChevronIcon,
-  PersonIcon,
-  PlusIcon,
-  ShareIcon,
-} from "@/components/icons";
+import { ArrowRightIcon, ChevronIcon, PersonIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import {
   BottomBar,
   DetailRow,
+  Details,
   AddButton,
   BackTitle,
   BigMoney,
@@ -23,6 +17,7 @@ import {
   SearchField,
   Sheet,
 } from "@/components/kit";
+import { SuccessPanel } from "@/components/form-parts";
 import { PersonForm } from "@/components/person-form";
 import { PurposeChips } from "@/components/purpose-chips";
 import { PinCheck } from "@/components/pin-check";
@@ -190,7 +185,16 @@ function TransferPage() {
   if (step === "pin" && person)
     return (
       <PinCheck
-        detail={t("To send {amount} to {name}", { amount: money(numeric), name: t(person.name) })}
+        about={
+          <div className="flex items-center gap-3 rounded-2xl bg-card px-5 py-3 shadow-card">
+            <Initials name={person.name} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold break-words">{t(person.name)}</span>
+              <span className="block text-xs text-muted-foreground">{accountOf(person)}</span>
+            </span>
+            <span className="shrink-0 text-base font-bold tabular-nums">{money(numeric)}</span>
+          </div>
+        }
         onPass={confirm}
         onBack={() => setStep("ready")}
       />
@@ -199,74 +203,38 @@ function TransferPage() {
   if (step === "sent" && person && sent)
     return (
       <div data-focus-flow className="flow">
-        <Panel className="flex flex-1 flex-col justify-between gap-8 rounded-3xl p-6 short:gap-3 short:p-5">
-          <div className="flex items-center gap-3">
-            <span className="animate-pop grid size-10 place-items-center rounded-full bg-success text-success-foreground">
-              <CheckIcon />
-            </span>
-            <h1 className="text-base font-bold">{t("Transfer sent")}</h1>
-          </div>
-
-          <div>
-            <BigMoney value={numeric} />
-            <p className="mt-2 text-2xl font-bold break-words">
-              {t(instant ? "is with {name} now" : "is on its way to {name}", {
-                name: t(person.name),
-              })}
-            </p>
-            <p className="mt-3 text-sm text-primary-muted">{accountOf(person)}</p>
-            {purpose && (
-              <p className="mt-1 text-sm text-primary-muted">
-                {t("Purpose")}: {t(purpose)}
-              </p>
-            )}
-            {note.trim() && (
-              <p className="mt-1 text-sm break-words text-primary-muted">
-                {t("Note")}: <bdi>{note.trim()}</bdi>
-              </p>
-            )}
-          </div>
-
-          {/* The way from one account to the other. It is full when the money is already there. */}
-          <div>
-            <div aria-hidden="true" className="flex items-center gap-2">
-              <Initials name={owner.name} />
-              <span className="h-1 flex-1 overflow-hidden rounded-full bg-primary-soft">
-                <span
-                  className={cn(
-                    "block h-full rounded-full bg-accent",
-                    instant ? "w-full" : "w-1/3",
-                  )}
-                />
-              </span>
-              <Initials
-                name={person.name}
-                className={cn(!instant && "bg-primary-soft text-primary-muted")}
-              />
-            </div>
-            <dl className="mt-3 flex justify-between gap-4 text-sm">
-              <div>
-                <dt className="text-primary-muted">{t("Sent")}</dt>
-                <dd className="font-semibold">{dayLabel(sent.day)}</dd>
-              </div>
-              <div className="text-end">
-                <dt className="text-primary-muted">{t("Arrives")}</dt>
-                <dd className="font-semibold">{arrival}</dd>
-              </div>
-            </dl>
-          </div>
-        </Panel>
-        <Link to="/" className="btn-form mt-4">
-          {t("Done")}
-        </Link>
+        <SuccessPanel
+          title={t("Transfer sent")}
+          detail={t(instant ? "{name} has the money now" : "The money is on its way to {name}", {
+            name: t(person.name),
+          })}
+        >
+          <BigMoney value={numeric} className="mt-3" />
+        </SuccessPanel>
+        <Details>
+          <DetailRow label={t("To account")}>{accountOf(person)}</DetailRow>
+          <DetailRow label={t("Arrives")}>{arrival}</DetailRow>
+          {purpose && <DetailRow label={t("Purpose")}>{t(purpose)}</DetailRow>}
+          {note.trim() && (
+            <DetailRow label={t("Note")}>
+              <bdi>{note.trim()}</bdi>
+            </DetailRow>
+          )}
+          <DetailRow label={t("Your balance now")}>{money(balance)}</DetailRow>
+        </Details>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <button onClick={() => void shareReceipt(sent)} className="btn-quiet">
+          <button onClick={() => void shareReceipt(sent)} className="btn-quiet px-2 text-sm">
             <ShareIcon /> {t("Share receipt")}
           </button>
-          <button onClick={reset} className="btn-quiet">
+          <button onClick={reset} className="btn-quiet px-2 text-sm">
             {t("Send another")}
           </button>
         </div>
+        <BottomBar>
+          <Link to="/" className="btn-form">
+            {t("Done")}
+          </Link>
+        </BottomBar>
       </div>
     );
 

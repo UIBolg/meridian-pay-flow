@@ -83,13 +83,23 @@ export function ResendButton({
   );
 }
 
-export function SuccessPanel({ title, detail }: { title: string; detail: string }) {
+export function SuccessPanel({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  /** The key figure, between the title and the detail. */
+  children?: ReactNode;
+}) {
   return (
-    <Panel className="grid grow-99 content-center py-8 text-center">
-      <span className="animate-pop mx-auto grid size-16 place-items-center rounded-full bg-success text-success-foreground">
+    <Panel className="py-10 text-center short:py-6">
+      <span className="animate-pop mx-auto grid size-16 short:size-14 place-items-center rounded-full bg-success text-success-foreground">
         <CheckIcon className="size-8" />
       </span>
-      <h1 className="mt-5 text-xl font-bold">{title}</h1>
+      <h1 className="mt-5 text-xl short:mt-3 font-bold">{title}</h1>
+      {children}
       <p className="mt-2 text-sm text-balance break-words text-primary-muted">{detail}</p>
     </Panel>
   );
