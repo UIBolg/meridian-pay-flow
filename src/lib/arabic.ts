@@ -48,6 +48,8 @@ export const arabic: Record<string, string> = {
   "See all": "عرض الكل",
 
   // Transfer
+  "You're sending": "المبلغ المرسل",
+  Choose: "اختيار",
   "No clients yet. Add the first one.": "لا يوجد عملاء بعد. إضافة أول عميل.",
   "a person": "شخص",
   "Edit people": "تعديل الأشخاص",
@@ -86,8 +88,6 @@ export const arabic: Record<string, string> = {
   "Transfer sent": "تم التحويل",
   "is on its way to {name}": "في الطريق إلى {name}",
   "is with {name} now": "وصل إلى {name}",
-  Send: "إرسال إلى",
-  for: "مقابل",
   "Add {amount}": "إضافة {amount}",
   Sent: "وقت الإرسال",
   Purpose: "الغرض",

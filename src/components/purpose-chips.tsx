@@ -2,32 +2,29 @@ import { purposes, type Purpose } from "@/lib/mock-data";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** What the money is for. In one row it runs off the edge, so it is clear that there is more. */
+/** What the money is for. Tapping the picked one again clears it. */
 export function PurposeChips({
   value,
   onChange,
-  oneRow = false,
+  inCard = false,
 }: {
   value: Purpose | null;
   onChange: (value: Purpose | null) => void;
-  oneRow?: boolean;
+  /** Gray instead of white, so they show on a white card. */
+  inCard?: boolean;
 }) {
+  const idle = inCard ? "bg-background" : "bg-card shadow-card";
   return (
-    <div
-      className={cn("flex gap-2", oneRow ? "no-scrollbar -mx-4 overflow-x-auto px-4" : "flex-wrap")}
-    >
+    <div className="flex flex-wrap gap-2">
       {purposes.map((p) => (
         <button
           key={p}
           type="button"
           aria-pressed={value === p}
-          onClick={(e) => {
-            onChange(value === p ? null : p);
-            if (oneRow) e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
-          }}
+          onClick={() => onChange(value === p ? null : p)}
           className={cn(
-            "press h-11 shrink-0 rounded-full px-4 text-sm font-bold",
-            value === p ? "bg-accent text-accent-foreground" : "bg-card shadow-card",
+            "press h-11 rounded-full px-4 text-sm font-bold",
+            value === p ? "bg-accent text-accent-foreground" : idle,
           )}
         >
           {t(p)}

@@ -213,7 +213,7 @@ export function LogIn({
           <SubmitButton busy={busy} problem={problem}>
             {t("Log in")}
           </SubmitButton>
-          <button type="button" disabled={busy} onClick={onSignUp} className="btn-form-quiet mt-3">
+          <button type="button" disabled={busy} onClick={onSignUp} className="btn-quiet mt-3">
             {t("Create account")}
           </button>
           <button

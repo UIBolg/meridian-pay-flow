@@ -131,7 +131,7 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
         {t("Your balance is never on the receipt.")}
       </p>
       <BottomBar>
-        <button onClick={() => void shareReceipt(txn)} className="btn-quiet h-14">
+        <button onClick={() => void shareReceipt(txn)} className="btn-quiet">
           <ShareIcon /> {t("Share receipt")}
         </button>
       </BottomBar>

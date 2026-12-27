@@ -81,9 +81,8 @@ export function EmptyState({
         <h2 className="mt-5 text-base font-bold">{title}</h2>
         <p className="mt-1 text-sm text-balance text-muted-foreground">{detail}</p>
       </div>
-      <button onClick={onAction} className="btn-main group">
+      <button onClick={onAction} className="btn-form">
         {action}
-        <ButtonArrow />
       </button>
     </section>
   );
@@ -114,7 +113,15 @@ export function Initials({ name, className }: { name: string; className?: string
 }
 
 /** One person in a list, with the full account. */
-export function PersonRow({ person, onClick }: { person: Person; onClick: () => void }) {
+export function PersonRow({
+  person,
+  onClick,
+  aside = <ChevronIcon className="size-4 text-muted-foreground" />,
+}: {
+  person: Person;
+  onClick: () => void;
+  aside?: ReactNode;
+}) {
   return (
     <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
       <Initials name={person.name} />
@@ -122,7 +129,7 @@ export function PersonRow({ person, onClick }: { person: Person; onClick: () => 
         <span className="block truncate text-sm font-semibold">{t(person.name)}</span>
         <span className="block truncate text-xs text-muted-foreground">{accountOf(person)}</span>
       </span>
-      <ChevronIcon className="size-4 text-muted-foreground" />
+      {aside}
     </button>
   );
 }
@@ -242,7 +249,7 @@ export function Toggle({
   );
 }
 
-/** Arrow on the right of a `btn-main` button. */
+/** The arrow in a circle. Only for "Send money" on Home. */
 export function ButtonArrow() {
   return (
     <span className="grid size-10 place-items-center rounded-full bg-accent-strong transition-transform duration-150 group-active:translate-x-0.5 rtl:group-active:-translate-x-0.5 group-disabled:bg-transparent">

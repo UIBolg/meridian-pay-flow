@@ -55,7 +55,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         >
           {t("Try again")}
         </button>
-        <a href={import.meta.env.BASE_URL} className="btn-form-quiet">
+        <a href={import.meta.env.BASE_URL} className="btn-quiet">
           {t("Go to Home")}
         </a>
       </div>

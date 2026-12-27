@@ -6,7 +6,6 @@ import {
   BottomBar,
   BackTitle,
   BigMoney,
-  ButtonArrow,
   Choices,
   DetailRow,
   Details,
@@ -93,11 +92,8 @@ function InvoicesPage() {
           {t("{n} not paid", { n: count })}
           {late > 0 && ` · ${t("{n} late", { n: late })}`}
         </p>
-        <button onClick={() => setView("new")} className="btn-main group mt-6">
-          {t("New invoice")}
-          <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
-            <PlusIcon />
-          </span>
+        <button onClick={() => setView("new")} className="btn-form mt-6">
+          <PlusIcon /> {t("New invoice")}
         </button>
       </Panel>
       <Choices
@@ -272,12 +268,9 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
             onClick={() =>
               void shareInvoice(invoice, owner).then((shared) => shared && markSent(invoice.id))
             }
-            className="btn-main group"
+            className="btn-form"
           >
-            {t(status === "late" ? "Send a reminder" : "Send to client")}
-            <span className="grid size-10 place-items-center rounded-full bg-accent-strong">
-              <ShareIcon />
-            </span>
+            <ShareIcon /> {t(status === "late" ? "Send a reminder" : "Send to client")}
           </button>
         </BottomBar>
       )}
@@ -321,10 +314,9 @@ function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => voi
             successFeedback();
             onClose();
           }}
-          className="btn-main group"
+          className="btn-form"
         >
           {t("Pay with CliQ")}
-          <ButtonArrow />
         </button>
       </BottomBar>
     </div>
