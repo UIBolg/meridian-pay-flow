@@ -183,6 +183,34 @@ function Dashboard() {
         </div>
       )}
 
+      {!isNew && (
+        <Section
+          title={t("Recent payments")}
+          aside={
+            transactions.length > 0 && (
+              <Link
+                to="/payments"
+                className="press -my-3 -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
+              >
+                {t("See all")}
+              </Link>
+            )
+          }
+        >
+          {transactions.length > 0 ? (
+            <ul className="mt-2 divide-y divide-border">
+              {transactions.slice(0, 6).map((x) => (
+                <TxnRow key={x.id} txn={x} />
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("No payments yet. They show here when a client pays you.")}
+            </p>
+          )}
+        </Section>
+      )}
+
       {transactions.length > 0 && (
         <Section
           title={t("Spending")}
@@ -235,34 +263,6 @@ function Dashboard() {
           ) : (
             <p className="mt-1 text-sm text-muted-foreground">
               {t("Nothing spent in these 7 days.")}
-            </p>
-          )}
-        </Section>
-      )}
-
-      {!isNew && (
-        <Section
-          title={t("Recent payments")}
-          aside={
-            transactions.length > 0 && (
-              <Link
-                to="/payments"
-                className="press -my-3 -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
-              >
-                {t("See all")}
-              </Link>
-            )
-          }
-        >
-          {transactions.length > 0 ? (
-            <ul className="mt-2 divide-y divide-border">
-              {transactions.slice(0, 6).map((x) => (
-                <TxnRow key={x.id} txn={x} />
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("No payments yet. They show here when a client pays you.")}
             </p>
           )}
         </Section>

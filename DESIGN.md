@@ -6,6 +6,7 @@
 - **Text sizes in lists:** names and amounts are 16px, the line under them 14px. 12px is only for the tab bar, chart labels, status pills and demo notes.
 - **Corners:** 24px for cards and sheets, 20px for buttons and fields, 16px for parts inside them.
 - **Edges:** cards have a hairline, not a shadow. Only what floats has a shadow: the tab bar, `BottomBar`, `PopUp` and messages.
+- **Home, top to bottom:** balance and its two buttons, notes that need attention, Recent payments, then the Spending chart. What people check most comes first, charts last.
 - **Layouts:** an invoice reads like a document: client, work, then the total. A payment is a receipt with a torn edge. Settings is a plain list (`ListGroup`). None of these has a navy block.
 - **Payment icons:** `TxnIcon` shows what a payment was: money in, an invoice, a transfer out, or what the card paid for. Letters (`Initials`) are only for contacts.
 - **Charts:** bars at rest have at least 3:1 contrast, and the highest day on Home says how much.
