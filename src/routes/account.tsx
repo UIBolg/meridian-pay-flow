@@ -62,8 +62,8 @@ function AccountPage() {
             copied={t("IBAN copied")}
           />
           <div className="py-3">
-            <dt className="text-xs text-muted-foreground">{t("Bank")}</dt>
-            <dd className="mt-0.5 text-sm font-semibold">{t(BANK)}</dd>
+            <dt className="text-sm text-muted-foreground">{t("Bank")}</dt>
+            <dd className="mt-0.5 text-base font-semibold">{t(BANK)}</dd>
           </div>
         </dl>
       </section>
@@ -98,8 +98,8 @@ function Copyable({
 }) {
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 py-3">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 min-w-0 text-sm font-semibold text-balance break-words tabular-nums select-text">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 min-w-0 text-base font-semibold text-balance break-words tabular-nums select-text">
         <bdi dir={ltr ? "ltr" : "auto"}>{value}</bdi>
       </dd>
       <dd className="col-start-2 row-span-2 row-start-1 -me-2">

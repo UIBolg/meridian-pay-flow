@@ -1,17 +1,23 @@
 # Wared design rules
 
-- **Color:** indigo is the brand and every main action. Navy holds the one key figure on a screen. Green is money in, red is money out or a warning. No other colors, no gradients, no see-through layers, except the tab bar and the shade behind a `PopUp`.
+- **Color:** indigo is the brand and every main action. Navy holds the one key figure on a screen. Green is money in or paid. Money out is dark with a minus. Red is only for problems, and for deleting or cancelling. No other colors, no gradients, no see-through layers, except the tab bar and the shade behind a `PopUp`.
 - **Type:** Manrope for English, Readex Pro for Arabic. 12, 14, 16, 20, 24 and 36px, with 60px for the amount being typed. Weights 400, 600 and 700. Money uses equal-width digits.
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
+- **Text sizes in lists:** names and amounts are 16px, the line under them 14px. 12px is only for the tab bar, chart labels, status pills and demo notes.
+- **Corners:** 24px for cards and sheets, 20px for buttons and fields, 16px for parts inside them.
+- **Edges:** cards have a hairline, not a shadow. Only what floats has a shadow: the tab bar, `BottomBar`, `PopUp` and messages.
+- **Layouts:** an invoice reads like a document: client, work, then the total. A payment is a receipt with a torn edge. Settings is a plain list (`ListGroup`). None of these has a navy block.
+- **Payment icons:** `TxnIcon` shows what a payment was: money in, an invoice, a transfer out, or what the card paid for. Letters (`Initials`) are only for contacts.
+- **Charts:** bars at rest have at least 3:1 contrast, and the highest day on Home says how much.
 - **Icons:** only `src/components/icons.tsx`. 24px grid, 1.75 stroke, round ends.
-- **Transfer:** the last person paid is the big card, with "Send again". The other contacts are one list with the bank and account. A tap on a contact opens a sheet (`PopUp`) with "Send money" and "Edit". The amount screen only asks for the amount. The review looks like an invoice or a payment: the amount on navy, then the details on a white card. Sending is confirmed with Face ID or a fingerprint (`OwnerCheck`); the PIN is only the backup. The PIN screen repeats who gets how much above four boxes. Success screens use `SuccessPanel`, then the details, then the buttons.
+- **Transfer:** the last person paid is the big card, with "Send again". The other contacts are one list with the bank and account. A tap on a contact opens a sheet (`PopUp`) with "Send money" and "Edit". The amount screen only asks for the amount. The review has the amount on navy, then the details on a white card. Sending is confirmed with Face ID or a fingerprint (`OwnerCheck`); the PIN is only the backup. The PIN screen repeats who gets how much above four boxes. Success screens use `SuccessPanel`, then the details, then the buttons.
 - **Invoices:** a new invoice is a draft until it is sent. Only then it gets a number, counts in "Clients owe you" and can't be edited. A sent invoice is cancelled, never deleted, and its number is not used again. The client gets a PDF, and "See the file" shows that same page (`src/lib/invoice-file.ts`).
 - **Matching:** the CliQ note with the invoice number matches a payment by itself, also when it is only a part. Any other money from that client is a question, never a silent match, and every match can be taken back. While a payment waits for an answer, "Yes, match it" is the main button and the reminder is quiet.
 - **Account details:** the CliQ name is the big thing on navy, because it is what most clients use. The bank transfer details are under it. Each one has Copy, and "Share account details" sends them all. Clients get the same IBAN on their invoice.
 - **A new account:** Home shows the balance and three steps to the first payment, with one button for the next step. "Send money" comes back when there is money to send.
 - **Empty screens:** when there is nothing at all, `EmptyState` says what will be here and has one button. Search, filters, charts and titles with nothing under them are hidden. When only one filter is empty, one short line says so.
 - **Clients:** a client only needs a name. The account is asked for when money goes to them.
-- **Demo tools:** anything that plays the client's part sits in a card whose title starts with "Demo".
+- **Demo tools:** they live on their own page at the end of Settings. Anything that plays the client's part sits in a card whose title starts with "Demo".
 - **Moving money:** a transfer waits on its own screen, then says "Transfer sent" or "Money not sent". It is never "sent" without an answer. Money that takes days says "On the way" in Payments.
 - **Numbers:** every total and chart is added up from the list of payments (`src/lib/account.ts`). Never type a total by hand.
 - **Going back:** "back" in the browser or on Android goes one step back, never out of a half-finished transfer (`useBackButton`).

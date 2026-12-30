@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { dayKey, t } from "@/lib/i18n";
 import {
   openingBalance,
@@ -20,6 +20,7 @@ import {
   trip,
   useUser,
   type Problem,
+  type User,
 } from "@/lib/user";
 
 export type Card = (typeof sampleCards)[number];
@@ -31,11 +32,13 @@ type Account = {
   /** Ids of the last people paid, newest first. */
   recent: string[];
   invoices: Invoice[];
-  settings: { twoFactor: boolean; email: boolean; push: boolean; weekly: boolean };
+  settings: { twoFactor: boolean };
   /** Scrambled. Chosen the first time it is needed. A real bank would keep it on its server. */
   pin: string | null;
   /** The first step on a new Home. */
   seenDetails: boolean;
+  /** Only when it was changed in Settings. */
+  business?: string | undefined;
 };
 
 /** Writes the invoice numbers on the payments that paid them. The invoices are the only source. */
@@ -58,9 +61,10 @@ const sample: Account = {
   people: samplePeople,
   recent: ["p1", "p4", "p2", "p3", "p5"],
   invoices: sampleInvoices(),
-  settings: { twoFactor: true, email: true, push: true, weekly: false },
+  settings: { twoFactor: true },
   pin: null,
   seenDetails: true,
+  business: undefined,
 };
 
 /** What a person who just signed up starts with. */
@@ -71,7 +75,7 @@ const empty: Account = {
   people: [],
   recent: [],
   invoices: [],
-  settings: { twoFactor: false, email: true, push: true, weekly: false },
+  settings: { twoFactor: false },
   pin: null,
   seenDetails: false,
 };
@@ -491,14 +495,21 @@ export function groupsOf(transactions: Txn[]) {
 }
 
 /** The five places where the cards were used most. */
-export const topPlaces = (transactions: Txn[]) =>
-  groupBy(
-    transactions.filter((x) => x.amount < 0 && x.cardId),
-    (x) => x.merchant,
-  ).slice(0, 5);
+export function topPlaces(transactions: Txn[]) {
+  const paid = transactions.filter((x) => x.amount < 0 && x.cardId);
+  return groupBy(paid, (x) => x.merchant)
+    .slice(0, 5)
+    .map((g) => ({ ...g, category: paid.find((x) => x.merchant === g.name)?.category ?? "" }));
+}
 
 /** The signed-in person. Screens are only shown after signing in. */
-export const useOwner = () => useUser() ?? sampleUser;
+export function useOwner(): User {
+  const user = useUser() ?? sampleUser;
+  const { business } = useAccount();
+  return useMemo(() => (business ? { ...user, business } : user), [user, business]);
+}
+
+export const setBusiness = (business: string) => update({ business });
 
 /** The bank name that stands for a CliQ name instead of an account. */
 export const CLIQ = "CliQ";

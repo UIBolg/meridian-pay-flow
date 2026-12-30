@@ -12,7 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 const nav = [
   { label: "Home", icon: HomeIcon, to: "/" as const },
   { label: "Invoices", icon: InvoiceIcon, to: "/invoices" as const },
-  { label: "Transfer", icon: TransferIcon, to: "/transfer" as const },
+  { label: "Send", icon: TransferIcon, to: "/transfer" as const },
   { label: "Cards", icon: CardIcon, to: "/cards" as const },
   { label: "Analytics", icon: AnalyticsIcon, to: "/analytics" as const },
 ];

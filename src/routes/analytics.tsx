@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AnalyticsIcon, MoneyInIcon, MoneyOutIcon, WalletIcon } from "@/components/icons";
-import { BigMoney, EmptyState, Initials, PageTitle, Panel, Section } from "@/components/kit";
+import { BigMoney, EmptyState, PageTitle, Panel, Section, TxnIcon } from "@/components/kit";
 import { groupsOf, inMonths, monthsOf, topPlaces, useAccount } from "@/lib/account";
 import { formatDate, isArabic, money, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -83,11 +83,11 @@ function AnalyticsPage() {
 
       <div className="grid grid-cols-2 gap-3">
         <section className="rounded-2xl bg-card p-4 shadow-card">
-          <span className="grid size-10 place-items-center rounded-full bg-destructive-soft text-destructive">
+          <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
             <MoneyOutIcon />
           </span>
-          <p className="mt-3 text-xs font-semibold text-muted-foreground">{t("Total spent")}</p>
-          <p className="mt-1 whitespace-nowrap text-base font-bold tabular-nums min-[360px]:text-xl">
+          <p className="mt-3 text-sm font-semibold text-muted-foreground">{t("Total spent")}</p>
+          <p className="mt-1 whitespace-nowrap text-sm font-bold tabular-nums min-[360px]:text-xl">
             {money(totalSpent)}
           </p>
         </section>
@@ -95,8 +95,8 @@ function AnalyticsPage() {
           <span className="grid size-10 place-items-center rounded-full bg-success-soft text-success">
             <MoneyInIcon />
           </span>
-          <p className="mt-3 text-xs font-semibold text-muted-foreground">{t("Total income")}</p>
-          <p className="mt-1 whitespace-nowrap text-base font-bold tabular-nums min-[360px]:text-xl">
+          <p className="mt-3 text-sm font-semibold text-muted-foreground">{t("Total income")}</p>
+          <p className="mt-1 whitespace-nowrap text-sm font-bold tabular-nums min-[360px]:text-xl">
             {money(totalIncome)}
           </p>
         </section>
@@ -104,7 +104,7 @@ function AnalyticsPage() {
           <span className="grid size-10 place-items-center rounded-full bg-primary-soft">
             <WalletIcon />
           </span>
-          <p className="mt-4 text-xs font-semibold text-primary-muted">{t("Difference")}</p>
+          <p className="mt-4 text-sm font-semibold text-primary-muted">{t("Difference")}</p>
           <BigMoney value={net} sign className="mt-1 text-2xl max-[359px]:text-2xl" />
         </Panel>
       </div>
@@ -115,7 +115,7 @@ function AnalyticsPage() {
       >
         <div
           aria-live="polite"
-          className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold tabular-nums"
+          className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold tabular-nums"
         >
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-success" /> {t("Income")}
@@ -147,14 +147,14 @@ function AnalyticsPage() {
                   <span
                     className={cn(
                       "w-full rounded-t-md transition-colors duration-150",
-                      on ? "bg-success" : "bg-success/25",
+                      on ? "bg-success" : "bg-success/65",
                     )}
                     style={{ height: `${(m.income / max) * 100}%` }}
                   />
                   <span
                     className={cn(
                       "w-full rounded-t-md transition-colors duration-150",
-                      on ? "bg-accent" : "bg-accent/25",
+                      on ? "bg-accent" : "bg-accent/55",
                     )}
                     style={{ height: `${(m.spent / max) * 100}%` }}
                   />
@@ -199,9 +199,9 @@ function AnalyticsPage() {
           <ul className="mt-2 divide-y divide-border">
             {topMerchants.map((m) => (
               <li key={m.name} className="flex items-center gap-3 py-3">
-                <Initials name={m.name} />
-                <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t(m.name)}</p>
-                <p className="text-sm font-bold tabular-nums">{money(m.amount)}</p>
+                <TxnIcon txn={{ amount: -m.amount, category: m.category, cardId: "card" }} />
+                <p className="min-w-0 line-clamp-2 flex-1 text-base font-semibold">{t(m.name)}</p>
+                <p className="text-base font-bold tabular-nums">{money(m.amount)}</p>
               </li>
             ))}
           </ul>

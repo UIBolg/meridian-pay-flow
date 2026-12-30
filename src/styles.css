@@ -60,13 +60,14 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --shadow-card: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 8px 24px oklch(0.2 0.03 265 / 0.05);
+  /* A hairline, not a shadow. Only things that float have a shadow. */
+  --shadow-card: 0 0 0 1px oklch(0.2 0.03 265 / 0.07);
   --shadow-lift: 0 2px 6px oklch(0.2 0.03 265 / 0.06), 0 16px 40px oklch(0.2 0.03 265 / 0.09);
 }
 
 :root {
   --radius: 1rem;
-  --background: oklch(0.976 0.002 264);
+  --background: oklch(0.97 0.004 264);
   --foreground: oklch(0.208 0.042 265.755);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.208 0.042 265.755);
@@ -190,6 +191,17 @@
 
 @utility btn-quiet {
   @apply press flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold;
+}
+
+/* Delete, cancel and other steps that can't be taken back. It never looks like the main button. */
+@utility btn-delete {
+  @apply press flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold text-destructive;
+}
+
+/* A paper receipt, torn off along the bottom. */
+@utility receipt {
+  @apply rounded-t-2xl bg-card px-5 pt-7 pb-8;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
 }
 
 @utility field {

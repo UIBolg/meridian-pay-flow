@@ -8,7 +8,6 @@ import {
   Details,
   Field,
   Initials,
-  Panel,
   SelectField,
   StepTitle,
 } from "@/components/kit";
@@ -316,13 +315,13 @@ export function PersonForm({
         </div>
       ) : (
         <div className="mt-5">
-          <Panel className="flex items-center gap-4">
+          <div className="flex items-center gap-4 px-1">
             <Initials name={name} className="size-16 text-xl" />
             <div className="min-w-0">
               <p className="text-xl font-bold break-words">{name.trim()}</p>
-              <p className="mt-1 text-sm break-words text-primary-muted">{accountOf(account)}</p>
+              <p className="mt-1 text-sm break-words text-muted-foreground">{accountOf(account)}</p>
             </div>
-          </Panel>
+          </div>
           <Details>
             <DetailRow label={t("Type")}>{t(isBusiness ? "Business" : "Personal")}</DetailRow>
             {phone && (
@@ -351,7 +350,7 @@ export function PersonForm({
             });
             onBack();
           }}
-          className="press mt-5 h-12 w-full rounded-xl text-sm font-bold text-destructive"
+          className="btn-delete mt-5"
         >
           {t("Delete contact")}
         </button>

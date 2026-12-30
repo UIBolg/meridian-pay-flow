@@ -115,6 +115,23 @@ export const InvoiceIcon = icon(
 export const ShareIcon = icon(<path d="M12 14.5V3.5M8 7l4-3.5L16 7M7 11H5.5v9.5h13V11H17" />);
 export const CopyIcon = icon(<path d="M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4" />);
 export const DownloadIcon = icon(<path d="M12 3.5v11M8 11l4 3.5 4-3.5M5 16.5v4h14v-4" />);
+/* What a card payment was for. */
+export const RepeatIcon = icon(
+  <path d="M5 11a7 7 0 0 1 12.5-3.5M17.5 4v3.5H14M19 13a7 7 0 0 1-12.5 3.5M6.5 20v-3.5H10" />,
+);
+export const BillIcon = icon(<path d="M13 3.5 5.5 13.5H11l-1 7 7.5-10H12z" />);
+export const BagIcon = icon(<path d="M5 8.5h14l-1 12H6zM9 8.5V7a3 3 0 0 1 6 0v1.5" />);
+export const SuitcaseIcon = icon(
+  <path d="M6.5 7.5h11v12h-11zM9.5 7.5v-4h5v4M10 11v5M14 11v5M9 19.5V21M15 19.5V21" />,
+);
+export const CupIcon = icon(
+  <path d="M5 8.5h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5v2M12.5 3.5v2" />,
+);
+export const PrinterIcon = icon(<path d="M7 8.5v-5h10v5M7 16.5H4v-8h16v8h-3M7 13.5h10v7H7z" />);
+export const CarIcon = icon(
+  <path d="M4 16.5v-5L6 6h12l2 5.5v5zM4 11.5h16M6.5 16.5V19M17.5 16.5V19" />,
+);
+export const LaptopIcon = icon(<path d="M5.5 5.5h13v10h-13zM3 19h18" />);
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

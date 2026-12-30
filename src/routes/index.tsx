@@ -20,7 +20,7 @@ import {
   TxnRow,
 } from "@/components/kit";
 import { limitUsed, owed, useAccount, useOwner, weekOf } from "@/lib/account";
-import { formatDate, greeting, isArabic, money, t } from "@/lib/i18n";
+import { amountOnly, formatDate, greeting, isArabic, money, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -56,6 +56,7 @@ function Dashboard() {
   const weekly = weekOf(transactions);
   const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
   const weekMax = Math.max(...weekly.map((w) => w.amount)) || 1;
+  const highest = weekly.find((w) => w.amount === weekMax)?.day;
   const [hidden, setHidden] = useState(false);
   const [day, setDay] = useState<string | null>(null);
   const picked = weekly.find((w) => w.day === day);
@@ -190,7 +191,7 @@ function Dashboard() {
             {money(picked ? picked.amount : weekTotal)}
           </p>
           {weekTotal > 0 ? (
-            <div className="mt-5 flex h-36">
+            <div className="mt-9 flex h-32">
               {weekly.map((w) => (
                 <button
                   key={w.day}
@@ -202,11 +203,21 @@ function Dashboard() {
                   <span className="flex w-full flex-1 items-end">
                     <span
                       className={cn(
-                        "w-full rounded-t-md transition-colors duration-150",
-                        w.day === day ? "bg-accent" : "bg-accent/25 group-active:bg-accent/50",
+                        "relative w-full rounded-t-md transition-colors duration-150",
+                        w.day === day ? "bg-accent" : "bg-accent/55 group-active:bg-accent/75",
                       )}
                       style={{ height: `${(w.amount / weekMax) * 100}%` }}
-                    />
+                    >
+                      {/* The highest day says how much, so the other bars have a scale. */}
+                      {w.day === highest && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-full start-1/2 mb-1 w-max -translate-x-1/2 text-xs font-semibold tabular-nums rtl:translate-x-1/2"
+                        >
+                          {amountOnly(w.amount)}
+                        </span>
+                      )}
+                    </span>
                   </span>
                   <span
                     aria-hidden="true"

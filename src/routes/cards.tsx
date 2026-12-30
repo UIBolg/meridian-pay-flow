@@ -127,7 +127,7 @@ function CardsPage() {
                   }}
                 />
               </div>
-              <div className="mt-4 flex items-baseline justify-between text-xs tabular-nums">
+              <div className="mt-4 flex items-baseline justify-between text-sm tabular-nums">
                 <span className="font-semibold">
                   {t("{amount} spent", { amount: money(spent) })}
                 </span>

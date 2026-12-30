@@ -251,7 +251,7 @@ function TransferPage() {
             <Initials name={person.name} />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold break-words">{t(person.name)}</span>
-              <span className="block text-xs text-muted-foreground">{accountOf(person)}</span>
+              <span className="block text-sm text-muted-foreground">{accountOf(person)}</span>
             </span>
             <span className="shrink-0 text-base font-bold tabular-nums">{money(numeric)}</span>
           </div>
@@ -346,7 +346,7 @@ function TransferPage() {
         {/* Who gets the money, in full, so a wrong account is easy to spot. */}
         <button
           onClick={changePerson}
-          className="press mt-4 shrink-0 rounded-3xl bg-card p-5 text-start shadow-card short:mt-3 short:px-4 short:py-3"
+          className="press mt-4 shrink-0 rounded-2xl bg-card p-5 text-start shadow-card short:mt-3 short:px-4 short:py-3"
         >
           <span className="flex items-center gap-4">
             {person && (
@@ -356,7 +356,7 @@ function TransferPage() {
               />
             )}
             <span className="min-w-0 flex-1">
-              <span className="block text-xs text-muted-foreground short:sr-only">{t("To")}</span>
+              <span className="block text-sm text-muted-foreground short:sr-only">{t("To")}</span>
               <span className="line-clamp-2 text-xl font-bold break-words">
                 {person && t(person.name)}
               </span>
@@ -653,8 +653,8 @@ function TransferPage() {
                 </button>
                 {last && (
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
-                    <p className="min-w-0 text-sm">
-                      <span className="block text-xs text-muted-foreground">
+                    <p className="min-w-0 text-base">
+                      <span className="block text-sm text-muted-foreground">
                         {t("Last time")} · {dayLabel(last.day)}
                       </span>
                       <span className="font-semibold tabular-nums">{money(-last.amount)}</span>
@@ -680,7 +680,7 @@ function TransferPage() {
                       onClick={() => tap(p)}
                       aside={
                         isInstant(p) && (
-                          <span className="shrink-0 text-xs text-muted-foreground">
+                          <span className="shrink-0 text-sm text-muted-foreground">
                             {t("Instant")}
                           </span>
                         )

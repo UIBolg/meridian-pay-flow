@@ -5,6 +5,7 @@ import type { User } from "@/lib/user";
 export const sampleUser: User = {
   id: "sample",
   name: "Rana Haddad",
+  business: "Studio Rana",
   email: "rana@studiorana.jo",
   cliqName: "RANASTUDIO",
   last4: "4821",

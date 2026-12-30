@@ -140,7 +140,7 @@ export function AddCard({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{t(option.title)}</span>
-                <span className="block text-xs text-muted-foreground">{t(option.detail)}</span>
+                <span className="block text-sm text-muted-foreground">{t(option.detail)}</span>
               </span>
               <ChevronIcon className="size-4 shrink-0 text-muted-foreground" />
             </button>

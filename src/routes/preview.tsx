@@ -1,4 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { toastUndo } from "@/lib/undo";
+import { sampleUser } from "@/lib/mock-data";
+import { resetAccount, useOwner } from "@/lib/account";
 import { BackTitle, Choices, Section } from "@/components/kit";
 import { t } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
@@ -6,7 +9,7 @@ import { setPreview, usePreview } from "@/lib/preview";
 import { openSession } from "@/lib/user";
 
 export const Route = createFileRoute("/preview")({
-  head: () => ({ meta: [{ title: "Preview — Wared" }] }),
+  head: () => ({ meta: [{ title: "Demo tools — Wared" }] }),
   component: PreviewPage,
 });
 
@@ -25,12 +28,13 @@ const codes = [
 function PreviewPage() {
   const { connection, code } = usePreview();
   const router = useRouter();
+  const owner = useOwner();
   const back = () => void router.navigate({ to: "/settings" });
   useBackButton(back, true, { web: false });
 
   return (
     <div className="space-y-5">
-      <BackTitle title={t("Preview")} onBack={back} />
+      <BackTitle title={t("Demo tools")} onBack={back} />
       <p className="text-sm text-muted-foreground">
         {t(
           "See screens that are hard to reach, like slow internet. Your choices stay until you change them.",
@@ -54,6 +58,14 @@ function PreviewPage() {
           />
         </div>
       </Section>
+      {owner.id === sampleUser.id && (
+        <button
+          onClick={() => toastUndo(t("The sample data is back"), resetAccount())}
+          className="btn-quiet"
+        >
+          {t("Reset the demo")}
+        </button>
+      )}
       <button
         onClick={() => {
           void router.navigate({ to: "/" });

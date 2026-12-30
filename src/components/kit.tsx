@@ -4,6 +4,18 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BagIcon,
+  BillIcon,
+  CarIcon,
+  CardIcon,
+  CupIcon,
+  InvoiceIcon,
+  LaptopIcon,
+  MoneyInIcon,
+  MoneyOutIcon,
+  PrinterIcon,
+  RepeatIcon,
+  SuitcaseIcon,
   CheckIcon,
   ChevronIcon,
   CloseIcon,
@@ -44,7 +56,7 @@ export function Section({
     <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold">{title}</h2>
-        {aside && <span className="shrink-0 text-xs text-muted-foreground">{aside}</span>}
+        {aside && <span className="shrink-0 text-sm text-muted-foreground">{aside}</span>}
       </div>
       {children}
     </section>
@@ -57,6 +69,34 @@ export function PageTitle({ title, detail }: { title: string; detail: string }) 
       <h1 className="text-2xl font-bold">{title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
     </div>
+  );
+}
+
+/** A plain list with a small title, for choices and pages. The figures on it are never the point. */
+export function ListGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="px-1 text-sm font-semibold text-muted-foreground">{title}</h2>
+      <div className="mt-2 divide-y divide-border rounded-2xl bg-card px-5 shadow-card">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** What one row of a `ListGroup` looks like. Put it on a link or a button. */
+export const listRow = "press flex min-h-14 w-full items-center gap-3 py-3 text-start text-base";
+
+/** The inside of a row that opens something. */
+export function RowText({ label, value }: { label: string; value?: ReactNode }) {
+  return (
+    <>
+      <span className="min-w-0 flex-1 font-semibold">{label}</span>
+      {value !== undefined && (
+        <span className="min-w-0 truncate text-sm text-muted-foreground">{value}</span>
+      )}
+      <ChevronIcon className="size-4 shrink-0 text-muted-foreground" />
+    </>
   );
 }
 
@@ -130,8 +170,8 @@ export function PersonRow({
     <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
       <Initials name={person.name} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{t(person.name)}</span>
-        <span className="block truncate text-xs text-muted-foreground">{detail}</span>
+        <span className="line-clamp-2 text-base font-semibold break-words">{t(person.name)}</span>
+        <span className="line-clamp-2 text-sm text-muted-foreground">{detail}</span>
       </span>
       {aside}
     </button>
@@ -191,15 +231,56 @@ export const txnType = (txn: Txn) =>
     ? t("Invoice {n}", { n: txn.invoiceNumbers.join(isArabic() ? "، " : ", ") })
     : t(txn.category);
 
+const spentOnIcon: Record<string, typeof CardIcon> = {
+  Subscriptions: RepeatIcon,
+  Bills: BillIcon,
+  Supplies: BagIcon,
+  Travel: SuitcaseIcon,
+  Dining: CupIcon,
+  Printing: PrinterIcon,
+  Transport: CarIcon,
+  Equipment: LaptopIcon,
+};
+
+/** Tells payments apart at a glance: money in, a transfer out, or what the card paid for. */
+export function TxnIcon({
+  txn,
+  className,
+}: {
+  txn: Pick<Txn, "amount" | "category" | "cardId" | "invoiceNumbers">;
+  className?: string;
+}) {
+  const incoming = txn.amount > 0;
+  const Icon = incoming
+    ? txn.invoiceNumbers
+      ? InvoiceIcon
+      : MoneyInIcon
+    : txn.cardId
+      ? (spentOnIcon[txn.category] ?? CardIcon)
+      : MoneyOutIcon;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid size-10 shrink-0 place-items-center rounded-full",
+        incoming ? "bg-success-soft text-success" : "bg-accent-soft text-accent",
+        className,
+      )}
+    >
+      <Icon />
+    </span>
+  );
+}
+
 export function TxnRow({ txn }: { txn: Txn }) {
   const incoming = txn.amount > 0;
   return (
     <li>
       <Link to="/payments" search={{ id: txn.id }} className="press flex items-center gap-3 py-3">
-        <Initials name={txn.merchant} />
+        <TxnIcon txn={txn} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{t(txn.merchant)}</p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="line-clamp-2 text-base font-semibold break-words">{t(txn.merchant)}</p>
+          <p className="truncate text-sm text-muted-foreground">
             {isOnTheWay(txn) && `${t("On the way")} · `}
             {txnType(txn)}
             {txn.note && !txn.invoiceNumbers?.includes(Number(txn.note)) && ` · ${txn.note}`}
@@ -208,13 +289,13 @@ export function TxnRow({ txn }: { txn: Txn }) {
         <div className="text-end">
           <p
             className={cn(
-              "text-sm font-bold tabular-nums",
-              incoming ? "text-success" : "text-destructive",
+              "text-base font-bold whitespace-nowrap tabular-nums max-[359px]:text-sm",
+              incoming && "text-success",
             )}
           >
             {money(txn.amount, { sign: true })}
           </p>
-          <p className="text-xs text-muted-foreground">{dayLabel(txn.day)}</p>
+          <p className="text-sm text-muted-foreground">{dayLabel(txn.day)}</p>
         </div>
       </Link>
     </li>
@@ -283,7 +364,7 @@ export function Sheet({ className, children }: { className?: string; children: R
   return (
     <div
       className={cn(
-        "-mx-4 -mb-6 shrink-0 rounded-t-3xl bg-card px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift",
+        "-mx-4 -mb-6 shrink-0 rounded-t-2xl bg-card px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift",
         className,
       )}
     >
@@ -327,7 +408,7 @@ export function PopUp({
         <Dialog.Overlay className="absolute inset-0 z-40 bg-primary/50" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="absolute inset-x-0 bottom-0 z-50 rounded-t-3xl bg-card px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift outline-none motion-safe:animate-slide-up"
+          className="absolute inset-x-0 bottom-0 z-50 rounded-t-2xl bg-card px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift outline-none motion-safe:animate-slide-up"
         >
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
           {children}
@@ -428,7 +509,7 @@ export function Progress({
           >
             {step.done && <CheckIcon className="size-4" />}
           </span>
-          <span className="min-w-0 text-sm">
+          <span className="min-w-0 text-base leading-6">
             <span
               className={cn(
                 "block font-semibold",
@@ -439,7 +520,7 @@ export function Progress({
               <span className="sr-only">: {t(step.done ? "done" : "not yet")}</span>
             </span>
             {step.detail && (
-              <span className="block text-xs text-muted-foreground">{step.detail}</span>
+              <span className="block text-sm text-muted-foreground">{step.detail}</span>
             )}
           </span>
         </li>
@@ -503,12 +584,12 @@ export function Field({
         box
       )}
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-destructive">
           {error}
         </p>
       ) : (
         hint && (
-          <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted-foreground">
+          <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted-foreground">
             {hint}
           </p>
         )
@@ -562,7 +643,7 @@ export function SelectField({
         </span>
       </div>
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-destructive">
           {error}
         </p>
       )}
@@ -629,7 +710,7 @@ export function CodeField({
           value={value}
           onChange={(e) => onChange(westernDigits(e.target.value).replace(/\D/g, ""))}
           // The boxes below show the digits, so the field itself is invisible.
-          className="absolute inset-0 z-10 w-full rounded-2xl bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
+          className="absolute inset-0 z-10 w-full rounded-xl bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
         />
         <div aria-hidden="true" className="flex gap-2">
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
@@ -650,7 +731,7 @@ export function CodeField({
         </div>
       </div>
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-destructive">
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-destructive">
           {error}
         </p>
       )}

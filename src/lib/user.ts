@@ -11,7 +11,6 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  /** Missing on the sample account, which sends invoices in its owner's name. */
   business?: string;
   phone?: string;
   /** The short name clients type in their bank app to pay with CliQ. */

@@ -16,7 +16,6 @@ import {
   BigMoney,
   Choices,
   DetailRow,
-  Details,
   EmptyState,
   Field,
   Initials,
@@ -229,15 +228,17 @@ function InvoiceRow({ invoice, onClick }: { invoice: Invoice; onClick: () => voi
       <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
         <Initials name={invoice.client} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{t(invoice.client)}</span>
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="line-clamp-2 text-base font-semibold break-words">
+            {t(invoice.client)}
+          </span>
+          <span className="line-clamp-2 text-sm text-muted-foreground">
             {invoice.number && !invoice.cancelled
               ? `${invoice.number} · ${t("Due {date}", { date: dayLabel(invoice.due) })}`
               : [invoice.number, t(invoice.work)].filter(Boolean).join(" · ")}
           </span>
         </span>
         <span className="flex flex-col items-end gap-1">
-          <span className="text-sm font-bold tabular-nums">
+          <span className="text-base font-bold whitespace-nowrap tabular-nums max-[359px]:text-sm">
             {money(isOpen(invoice) ? leftOf(invoice) : invoice.amount)}
           </span>
           <Status status={statusOf(invoice)} />
@@ -335,21 +336,57 @@ function InvoiceDetail({
         onBack={onBack}
         aside={<Status status={status} />}
       />
-      <Panel className="mt-4 py-6 text-center">
-        <p className="text-sm text-primary-muted">
+      {/* Read like the paper it is: who, what for, then the total. */}
+      <section className="mt-4 rounded-2xl bg-card p-5 shadow-card">
+        <p className="text-sm text-muted-foreground">
           {t(status === "paid" ? "Paid by" : open ? "Waiting for" : "For")}
         </p>
-        <p className="mt-1 truncate text-base font-bold">{t(invoice.client)}</p>
-        <BigMoney value={open ? left : invoice.amount} className="mt-2" />
-        {open && paid > 0 && (
-          <p className="mt-1 text-sm text-primary-muted">
-            {t("{paid} of {amount} is paid", { paid: money(paid), amount: money(invoice.amount) })}
-          </p>
-        )}
+        <p className="mt-0.5 text-xl font-bold break-words">{t(invoice.client)}</p>
+        <div aria-hidden="true" className="mt-4 h-0.5 rounded-full bg-accent" />
+        <dl className="mt-2 text-base">
+          <div className="flex items-baseline justify-between gap-6 py-2.5">
+            <dt className="min-w-0 break-words">{t(invoice.work)}</dt>
+            <dd className="shrink-0 font-semibold tabular-nums">{money(invoice.amount)}</dd>
+          </div>
+          {open && paid > 0 && (
+            <div className="flex items-baseline justify-between gap-6 py-2.5">
+              <dt className="text-muted-foreground">{t("Already paid")}</dt>
+              <dd className="shrink-0 font-semibold text-success tabular-nums">
+                {money(-paid, { sign: true })}
+              </dd>
+            </div>
+          )}
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-x-6 border-t border-border pt-3 pb-2">
+            <dt className="pb-1 text-muted-foreground">
+              {t(
+                open ? (paid > 0 ? "Left to pay" : "To pay") : status === "paid" ? "Paid" : "Total",
+              )}
+            </dt>
+            <dd className={cn(status === "paid" && "text-success")}>
+              <BigMoney value={open ? left : invoice.amount} className="text-3xl" />
+            </dd>
+          </div>
+        </dl>
         {draft && (
-          <p className="mt-1 text-sm text-primary-muted">{t("Not sent, so nobody owes it yet")}</p>
+          <p className="text-sm text-muted-foreground">{t("Not sent, so nobody owes it yet")}</p>
         )}
-      </Panel>
+        <dl className="mt-3 divide-y divide-border border-t border-border text-base">
+          <DetailRow label={t("Due")}>
+            {draft && invoice.days
+              ? t("{days} after you send it", { days: daysLabel(invoice.days) })
+              : dayLabel(invoice.due)}
+          </DetailRow>
+          {invoice.cancelled ? (
+            <DetailRow label={t("Cancelled on")}>{dayLabel(invoice.cancelled)}</DetailRow>
+          ) : status === "paid" ? (
+            <DetailRow
+              label={t("Paid into")}
+            >{`${t("Business account")} •••• ${owner.last4}`}</DetailRow>
+          ) : (
+            <DetailRow label={t("Your CliQ name")}>{owner.cliqName}</DetailRow>
+          )}
+        </dl>
+      </section>
 
       {maybe && (
         <section className="mt-3 rounded-2xl bg-accent-soft p-5">
@@ -383,11 +420,11 @@ function InvoiceDetail({
             key={payment.txnId}
             to="/payments"
             search={{ id: payment.txnId }}
-            className="press mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 text-sm"
+            className="press mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 text-base"
           >
             <span className="flex-1">
               <span className="block font-semibold">{t("Matched to a CliQ transfer")}</span>
-              <span className="block text-xs tabular-nums">
+              <span className="block text-sm tabular-nums">
                 {money(payment.amount)}
                 {day && ` · ${dayLabel(day)}`}
               </span>
@@ -416,23 +453,6 @@ function InvoiceDetail({
           ]}
         />
       )}
-      <Details>
-        <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
-        <DetailRow label={t("Due")}>
-          {draft && invoice.days
-            ? t("{days} after you send it", { days: daysLabel(invoice.days) })
-            : dayLabel(invoice.due)}
-        </DetailRow>
-        {invoice.cancelled ? (
-          <DetailRow label={t("Cancelled on")}>{dayLabel(invoice.cancelled)}</DetailRow>
-        ) : status === "paid" ? (
-          <DetailRow
-            label={t("Paid into")}
-          >{`${t("Business account")} •••• ${owner.last4}`}</DetailRow>
-        ) : (
-          <DetailRow label={t("Your CliQ name")}>{owner.cliqName}</DetailRow>
-        )}
-      </Details>
 
       <div className="mt-5 flex gap-3">
         {draft && (
@@ -451,16 +471,13 @@ function InvoiceDetail({
             toastUndo(t("Draft deleted"), undo);
             onBack();
           }}
-          className="press mt-1 h-12 w-full rounded-xl text-sm font-bold text-destructive"
+          className="btn-delete mt-1"
         >
           {t("Delete draft")}
         </button>
       )}
       {open && paid === 0 && (
-        <button
-          onClick={() => setCancelling(true)}
-          className="press mt-1 h-12 w-full rounded-xl text-sm font-bold text-destructive"
-        >
+        <button onClick={() => setCancelling(true)} className="btn-delete mt-1">
           {t("Cancel invoice")}
         </button>
       )}
@@ -671,7 +688,7 @@ function InvoiceForm({
       >
         <Initials name={client} />
         <span className="min-w-0 flex-1">
-          <span className="block text-xs text-muted-foreground">{t("For")}</span>
+          <span className="block text-sm text-muted-foreground">{t("For")}</span>
           <span className="block truncate text-sm font-semibold">{t(client)}</span>
         </span>
         <span className="text-sm font-semibold text-accent">{t("Change")}</span>
@@ -705,7 +722,7 @@ function InvoiceForm({
             value={days}
             onChange={setDays}
           />
-          <p className="mt-1.5 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {t("Counted from the day you send it")}
           </p>
         </div>

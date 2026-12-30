@@ -14,11 +14,10 @@ import {
   BigMoney,
   Choices,
   DetailRow,
-  Details,
   EmptyState,
-  Panel,
   PopUp,
   SearchField,
+  TxnIcon,
   TxnRow,
   txnType,
 } from "@/components/kit";
@@ -38,6 +37,7 @@ import type { Txn } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { downloadPayments, shareReceipt } from "@/lib/share";
 import { toastUndo } from "@/lib/undo";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/payments")({
   validateSearch: (search: Record<string, unknown>): { id?: string | undefined } =>
@@ -152,30 +152,41 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
   return (
     <div data-focus-flow className="flow">
       <BackTitle title={t("Payment")} onBack={onBack} />
-      <Panel className="mt-4 py-7 text-center">
-        <p className="text-sm text-primary-muted">{t(incoming ? "Received from" : "Paid to")}</p>
-        <p className="mt-1 truncate text-base font-bold">{t(txn.merchant)}</p>
-        <BigMoney value={txn.amount} sign className="mt-3" />
-      </Panel>
-      <Details>
-        <DetailRow label={t("Date")}>{dayLabel(txn.day)}</DetailRow>
-        <DetailRow label={t("Type")}>{txnType(txn)}</DetailRow>
-        {txn.arrives && (
-          <DetailRow label={t("Status")}>
-            {isOnTheWay(txn)
-              ? t("On the way, by {date}", { date: dayLabel(txn.arrives) })
-              : t("Arrived")}
-          </DetailRow>
-        )}
-        {incoming && <DetailRow label={t("Paid with")}>{t("CliQ")}</DetailRow>}
-        {card && <DetailRow label={t("Card")}>{`${t(card.label)} •••• ${card.last4}`}</DetailRow>}
-        {txn.bank && txn.last4 && (
-          <DetailRow label={t(incoming ? "From account" : "To account")}>
-            {accountOf({ bank: txn.bank, last4: txn.last4 })}
-          </DetailRow>
-        )}
-        {txn.note && <DetailRow label={t("Note")}>{txn.note}</DetailRow>}
-      </Details>
+      <div className="mt-4 drop-shadow-[0_0_0.75px_rgb(15_23_42/0.35)]">
+        <section className="receipt">
+          <div className="text-center">
+            <TxnIcon txn={txn} className="mx-auto size-14" />
+            <p className="mt-4 text-sm text-muted-foreground">
+              {t(incoming ? "Received from" : "Paid to")}
+            </p>
+            <p className="mt-0.5 text-xl font-bold break-words">{t(txn.merchant)}</p>
+            <div className={cn("mt-2 flex justify-center", incoming && "text-success")}>
+              <BigMoney value={txn.amount} sign />
+            </div>
+          </div>
+          <dl className="mt-6 divide-y divide-border border-t border-border text-base">
+            <DetailRow label={t("Date")}>{dayLabel(txn.day)}</DetailRow>
+            <DetailRow label={t("Type")}>{txnType(txn)}</DetailRow>
+            {txn.arrives && (
+              <DetailRow label={t("Status")}>
+                {isOnTheWay(txn)
+                  ? t("On the way, by {date}", { date: dayLabel(txn.arrives) })
+                  : t("Arrived")}
+              </DetailRow>
+            )}
+            {incoming && <DetailRow label={t("Paid with")}>{t("CliQ")}</DetailRow>}
+            {card && (
+              <DetailRow label={t("Card")}>{`${t(card.label)} •••• ${card.last4}`}</DetailRow>
+            )}
+            {txn.bank && txn.last4 && (
+              <DetailRow label={t(incoming ? "From account" : "To account")}>
+                {accountOf({ bank: txn.bank, last4: txn.last4 })}
+              </DetailRow>
+            )}
+            {txn.note && <DetailRow label={t("Note")}>{txn.note}</DetailRow>}
+          </dl>
+        </section>
+      </div>
       {incoming && <InvoiceMatch txn={txn} />}
       <p className="mt-3 text-center text-xs text-muted-foreground">
         {t("Your balance is never on the receipt.")}
@@ -241,8 +252,8 @@ function InvoiceMatch({ txn }: { txn: Txn }) {
         >
           <InvoiceIcon className="size-5 shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">{t("Is this for an invoice?")}</span>
-            <span className="block text-xs">
+            <span className="block text-base font-semibold">{t("Is this for an invoice?")}</span>
+            <span className="block text-sm">
               {t("{amount} isn't matched to an invoice", { amount: money(left) })}
             </span>
           </span>
@@ -270,12 +281,14 @@ function InvoiceMatch({ txn }: { txn: Txn }) {
                 className="press flex w-full items-center gap-3 py-3 text-start"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">{t(invoice.client)}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
+                  <span className="block truncate text-base font-semibold">
+                    {t(invoice.client)}
+                  </span>
+                  <span className="block truncate text-sm text-muted-foreground">
                     {invoice.number} · {t("Due {date}", { date: dayLabel(invoice.due) })}
                   </span>
                 </span>
-                <span className="text-sm font-bold tabular-nums">{money(leftOf(invoice))}</span>
+                <span className="text-base font-bold tabular-nums">{money(leftOf(invoice))}</span>
               </button>
             </li>
           ))}
