@@ -1,6 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { CardIcon, ChevronIcon, EyeIcon, EyeOffIcon, InvoiceIcon } from "@/components/icons";
+import {
+  CardIcon,
+  ChevronIcon,
+  EyeIcon,
+  EyeOffIcon,
+  InvoiceIcon,
+  PlusIcon,
+} from "@/components/icons";
 import { GetApp } from "@/components/get-app";
 import {
   BigMoney,
@@ -92,6 +99,17 @@ function Dashboard() {
         <Link to="/transfer" className="btn-main group mt-6">
           {t("Send money")}
           <ButtonArrow />
+        </Link>
+        {/* Quieter than "Send money", in the same shape. */}
+        <Link
+          to="/invoices"
+          search={{ id: "new" }}
+          className="press mt-3 flex h-14 items-center justify-between rounded-full bg-primary-soft ps-6 pe-2 text-base font-bold"
+        >
+          {t("New invoice")}
+          <span className="grid size-10 place-items-center">
+            <PlusIcon />
+          </span>
         </Link>
       </Panel>
 

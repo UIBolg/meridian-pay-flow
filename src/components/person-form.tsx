@@ -37,15 +37,24 @@ const accountError = (number: string) =>
       t("Check the IBAN. It starts with JO and has 30 characters")
     : number.length < 8 && t("Enter at least 8 digits");
 
-/** Add a person in three short steps, or edit and delete the given one on a single screen. */
+/**
+ * Add a person in three short steps, or edit and delete the given one on a single screen. A client
+ * pays you, so the first step is enough for them. Their account is asked for when you pay them.
+ */
 export function PersonForm({
   person,
   suggestedName = "",
+  client = false,
+  toPay = false,
   onBack,
   onSaved,
 }: {
   person?: Person | undefined;
   suggestedName?: string;
+  /** Only for invoices: no account needed. */
+  client?: boolean;
+  /** About to get money, so the account can't stay empty. */
+  toPay?: boolean;
   onBack: () => void;
   onSaved: (person: Person) => void;
 }) {
@@ -57,9 +66,9 @@ export function PersonForm({
   const [email, setEmail] = useState(person?.email ?? "");
   const [purpose, setPurpose] = useState(person?.purpose ?? null);
   const [way, setWay] = useState<"bank" | "cliq">(person?.bank === CLIQ ? "cliq" : "bank");
-  const known = !person || person.bank === CLIQ || banks.includes(person.bank);
+  const known = !person?.bank || person.bank === CLIQ || banks.includes(person.bank);
   const [bank, setBank] = useState(
-    !person || person.bank === CLIQ ? "" : known ? person.bank : OTHER_BANK,
+    !person?.bank || person.bank === CLIQ ? "" : known ? person.bank : OTHER_BANK,
   );
   const [otherBank, setOtherBank] = useState(person && !known ? t(person.bank) : "");
   const [number, setNumber] = useState("");
@@ -80,21 +89,30 @@ export function PersonForm({
   const cliq = way === "cliq";
   // Only the last four digits are kept, so an empty number while editing means "no change".
   const oldNumber = person && person.bank !== CLIQ ? person.last4 : "";
-  const account = cliq
-    ? { bank: CLIQ, last4: cliqName }
-    : {
-        bank: bank === OTHER_BANK ? otherBank.trim() : bank,
-        last4: number ? number.slice(-4) : oldNumber,
-      };
+  const noAccount =
+    client || (!!person && !person.bank && !toPay && !(cliq ? cliqName : bank || number));
+  const account = noAccount
+    ? { bank: "", last4: "" }
+    : cliq
+      ? { bank: CLIQ, last4: cliqName }
+      : {
+          bank: bank === OTHER_BANK ? otherBank.trim() : bank,
+          last4: number ? number.slice(-4) : oldNumber,
+        };
   const twin = people.find(
     (p) =>
+      !!p.bank &&
       p.id !== person?.id &&
       p.last4 === account.last4 &&
       t(p.bank).toLowerCase() === t(account.bank).toLowerCase(),
   );
   const taken = twin && t("{name} already uses this account", { name: t(twin.name) });
   const errors = {
-    name: !name.trim() && t("Enter a name"),
+    name:
+      (!name.trim() && t("Enter a name")) ||
+      (client &&
+        people.some((p) => t(p.name).toLowerCase() === name.trim().toLowerCase()) &&
+        t("This client is already in your contacts")),
     phone: !!phone && phoneError(phone),
     email: !!email.trim() && emailError(cleanEmail(email)),
     bank: !cliq && !bank && t("Choose a bank"),
@@ -103,11 +121,11 @@ export function PersonForm({
     cliqName: cliq && (cliqNameError(cliqName) || taken || false),
   };
   const who = [errors.name, errors.phone, errors.email];
-  const where = [errors.bank, errors.otherBank, errors.number, errors.cliqName];
+  const where = noAccount ? [] : [errors.bank, errors.otherBank, errors.number, errors.cliqName];
 
   const submit = () => {
     if (!ready(person ? [...who, ...where] : ([who, where, []][step] ?? []))) return;
-    if (!person && step < 2) {
+    if (!person && !client && step < 2) {
       startOver();
       setStep(step + 1);
       return;
@@ -266,20 +284,35 @@ export function PersonForm({
       }}
     >
       {person ? (
-        <BackTitle title={t("Edit contact")} onBack={back} />
+        <BackTitle title={t(toPay ? "Their account" : "Edit contact")} onBack={back} />
+      ) : client ? (
+        <BackTitle title={t("New client")} onBack={back} />
       ) : (
         <StepTitle title={t(titles[step]!)} step={step} all={titles.length} onBack={back} />
       )}
 
       {person ? (
         <div className="mt-5 space-y-5">
-          {whoFields}
-          <h2 className="pt-3 text-base font-bold">{t("Their account")}</h2>
+          {toPay ? (
+            <p className="text-sm text-muted-foreground">
+              {t("Where should the money for {name} go?", { name: t(person.name) })}
+            </p>
+          ) : (
+            <>
+              {whoFields}
+              <h2 className="pt-3 text-base font-bold">{t("Their account")}</h2>
+            </>
+          )}
           {accountFields}
         </div>
       ) : step < 2 ? (
         <div key={step} className="mt-5 space-y-5">
           {step === 0 ? whoFields : accountFields}
+          {client && (
+            <p className="text-sm text-muted-foreground">
+              {t("You don't need their bank account. They pay you.")}
+            </p>
+          )}
         </div>
       ) : (
         <div className="mt-5">
@@ -308,7 +341,7 @@ export function PersonForm({
         </div>
       )}
 
-      {person && (
+      {person && !toPay && (
         <button
           type="button"
           onClick={() => {
@@ -325,7 +358,9 @@ export function PersonForm({
       )}
       <BottomBar>
         <button type="submit" className="btn-form">
-          {t(person ? "Save changes" : step < 2 ? "Continue" : "Add contact")}
+          {t(
+            person ? "Save changes" : client ? "Add client" : step < 2 ? "Continue" : "Add contact",
+          )}
         </button>
       </BottomBar>
     </form>

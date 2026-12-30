@@ -85,6 +85,8 @@ function TransferPage() {
   /** The contact that was tapped, and the one being edited. */
   const [opened, setOpened] = useState<Person | null>(null);
   const [editing, setEditing] = useState<Person | null>(null);
+  /** A client from an invoice has no account yet. It is asked for before the amount. */
+  const [toPay, setToPay] = useState<Person | null>(null);
   const [sent, setSent] = useState<Txn | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [step, setStep] = useState<Step>("who");
@@ -114,7 +116,7 @@ function TransferPage() {
 
   useEffect(() => {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
-  }, [step, adding, editing]);
+  }, [step, adding, editing, toPay]);
 
   const back = () => {
     setPickingPurpose(false);
@@ -144,6 +146,7 @@ function TransferPage() {
   };
 
   const select = (p: Person) => {
+    if (!p.bank) return setToPay(p);
     if (!changingFrom && p.id !== person?.id) {
       // Picked from the list, so nothing is left over from a transfer that was not finished.
       setAmount("");
@@ -207,6 +210,19 @@ function TransferPage() {
         onBack={() => setAdding(false)}
         onSaved={(p) => {
           setAdding(false);
+          select(p);
+        }}
+      />
+    );
+
+  if (toPay)
+    return (
+      <PersonForm
+        toPay
+        person={toPay}
+        onBack={() => setToPay(null)}
+        onSaved={(p) => {
+          setToPay(null);
           select(p);
         }}
       />

@@ -113,14 +113,16 @@ export function Initials({ name, className }: { name: string; className?: string
   );
 }
 
-/** One person in a list, with the full account. */
+/** One person in a list, with the full account unless there is something more useful to say. */
 export function PersonRow({
   person,
   onClick,
+  detail = accountOf(person),
   aside = <ChevronIcon className="size-4 text-muted-foreground" />,
 }: {
   person: Person;
   onClick: () => void;
+  detail?: string;
   aside?: ReactNode;
 }) {
   return (
@@ -128,7 +130,7 @@ export function PersonRow({
       <Initials name={person.name} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{t(person.name)}</span>
-        <span className="block truncate text-xs text-muted-foreground">{accountOf(person)}</span>
+        <span className="block truncate text-xs text-muted-foreground">{detail}</span>
       </span>
       {aside}
     </button>
@@ -184,7 +186,9 @@ export function BigMoney({
 
 /** What a payment is, like "Transport" or "Invoice 1040". */
 export const txnType = (txn: Txn) =>
-  txn.invoiceNumber ? t("Invoice {n}", { n: txn.invoiceNumber }) : t(txn.category);
+  txn.invoiceNumbers
+    ? t("Invoice {n}", { n: txn.invoiceNumbers.join(isArabic() ? "، " : ", ") })
+    : t(txn.category);
 
 export function TxnRow({ txn }: { txn: Txn }) {
   const incoming = txn.amount > 0;

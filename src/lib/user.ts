@@ -114,11 +114,12 @@ export type Problem =
   | "no-account"
   | "log-in-wrong";
 
+export const isOffline = () => preview().connection === "offline" || navigator.onLine === false;
+
 /** Stands in for a trip to a server. */
 export async function trip(): Promise<Problem | null> {
-  const { connection } = preview();
-  await new Promise((done) => setTimeout(done, connection === "slow" ? 4000 : 700));
-  return connection === "offline" || navigator.onLine === false ? "offline" : null;
+  await new Promise((done) => setTimeout(done, preview().connection === "slow" ? 4000 : 700));
+  return isOffline() ? "offline" : null;
 }
 
 const CODE_LASTS = 10 * 60 * 1000;

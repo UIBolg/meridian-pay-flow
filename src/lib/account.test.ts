@@ -7,7 +7,18 @@ import {
   limitUsed,
   monthsOf,
   readAccount,
+  asSent,
+  cancelInvoice,
+  leftOf,
+  match,
+  maybeFor,
+  owed,
   receiveCliq,
+  removeDraft,
+  saveDraft,
+  unmatch,
+  unmatched,
+  markSent,
   sendMoney,
   spentOn,
   statusOf,
@@ -74,14 +85,16 @@ test("the months, the types and the top places come from the same payments", () 
 
 test("every paid sample invoice has its payment, for the same client and amount", () => {
   const invoices = sampleInvoices();
-  assert.equal(new Set(invoices.map((i) => i.number)).size, invoices.length);
-  const paid = invoices.filter((i) => i.txnId);
-  assert.equal(paid.length, txns.filter((x) => x.invoiceNumber).length);
+  const numbers = invoices.flatMap((i) => i.number ?? []);
+  assert.equal(new Set(numbers).size, numbers.length);
+  const paid = invoices.filter((i) => statusOf(i) === "paid");
+  const { transactions } = readAccount();
+  assert.equal(paid.length, transactions.filter((x) => x.invoiceNumbers).length);
   for (const invoice of paid) {
-    const txn = txns.find((x) => x.id === invoice.txnId);
+    const txn = transactions.find((x) => x.id === invoice.payments[0]?.txnId);
     assert.equal(txn?.merchant, invoice.client);
     assert.equal(txn?.amount, invoice.amount);
-    assert.equal(txn?.invoiceNumber, invoice.number);
+    assert.deepEqual(txn?.invoiceNumbers, [invoice.number]);
   }
 });
 
@@ -109,10 +122,62 @@ test("a transfer changes the account only when it goes through", async () => {
   assert.equal(fils(readAccount().balance), fils(openingBalance) - 300);
 });
 
-test("a CliQ transfer pays an invoice only with its number and the same amount", () => {
-  const status = () => statusOf(readAccount().invoices.find((i) => i.number === 1042)!);
-  receiveCliq("Omar Khalil", 449, "1042");
-  assert.equal(status(), "unpaid");
-  receiveCliq("Omar Khalil", 450, "1042");
-  assert.equal(status(), "paid");
+const byNumber = (number: number) => readAccount().invoices.find((i) => i.number === number)!;
+
+test("a CliQ transfer with the invoice number pays all of it, or a part", () => {
+  const before = owed(readAccount().invoices).total;
+  receiveCliq("Omar Khalil", 100.1, "1042");
+  assert.equal(statusOf(byNumber(1042)), "part");
+  assert.equal(leftOf(byNumber(1042)), 349.9);
+  assert.equal(fils(owed(readAccount().invoices).total), fils(before) - 100_100);
+  // More than what is left: the rest stays free for another invoice.
+  receiveCliq("Omar Khalil", 400, "1042");
+  assert.equal(statusOf(byNumber(1042)), "paid");
+  assert.equal(unmatched(readAccount().transactions[0]!, readAccount().invoices), 50.1);
+});
+
+test("a payment without a note is only suggested, and can be matched and taken back", () => {
+  const invoice = byNumber(1041);
+  const [petra] = maybeFor(invoice, readAccount());
+  assert.equal(petra?.amount, 750);
+  assert.equal(statusOf(invoice), "late");
+  const undo = match(petra!, invoice);
+  assert.equal(statusOf(byNumber(1041)), "paid");
+  assert.equal(unmatched(petra!, readAccount().invoices), 200);
+  const shown = () => readAccount().transactions.find((x) => x.id === petra!.id);
+  assert.deepEqual(shown()?.invoiceNumbers, [1041]);
+  undo();
+  assert.equal(statusOf(byNumber(1041)), "late");
+  assert.equal(shown()?.invoiceNumbers, undefined);
+  match(petra!, byNumber(1041));
+  const redo = unmatch(petra!.id, invoice.id);
+  redo();
+  assert.equal(statusOf(byNumber(1041)), "paid");
+});
+
+test("a draft is not owed and has no number until it is sent", () => {
+  const before = owed(readAccount().invoices);
+  const draft = saveDraft({ client: "Dina Saleh", work: "Logo", amount: 100, days: 7 });
+  saveDraft({ client: "Dina Saleh", work: "Logo", amount: 90, days: 30 }, draft.id);
+  assert.deepEqual(owed(readAccount().invoices), before);
+  const latest = () => readAccount().invoices.find((i) => i.id === draft.id)!;
+  assert.equal(statusOf(latest()), "draft");
+  assert.equal(latest().number, undefined);
+  assert.equal(asSent(latest()).number, 1044);
+  markSent(draft.id);
+  assert.equal(latest().number, 1044);
+  assert.equal(latest().due, dayKey(30));
+  assert.equal(owed(readAccount().invoices).total, before.total + 90);
+
+  // Cancelled: nobody owes it, money can't land on it, and the number is not used again.
+  cancelInvoice(draft.id);
+  assert.deepEqual(owed(readAccount().invoices), before);
+  receiveCliq("Dina Saleh", 90, "1044");
+  assert.equal(statusOf(latest()), "cancelled");
+  const next = saveDraft({ client: "Dina Saleh", work: "Logo", amount: 90, days: 7 });
+  assert.equal(asSent(next).number, 1045);
+  const undo = removeDraft(next);
+  assert.ok(!readAccount().invoices.some((i) => i.id === next.id));
+  undo();
+  assert.ok(readAccount().invoices.some((i) => i.id === next.id));
 });

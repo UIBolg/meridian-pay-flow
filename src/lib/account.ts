@@ -36,9 +36,22 @@ type Account = {
   pin: string | null;
 };
 
+/** Writes the invoice numbers on the payments that paid them. The invoices are the only source. */
+function numbered(transactions: Txn[], invoices: Invoice[]) {
+  const numbers = new Map<string, number[]>();
+  for (const { number, payments } of invoices)
+    for (const { txnId } of payments)
+      if (number) numbers.set(txnId, [...(numbers.get(txnId) ?? []), number]);
+  return transactions.map((x) =>
+    String(x.invoiceNumbers ?? "") === String(numbers.get(x.id) ?? "")
+      ? x
+      : { ...x, invoiceNumbers: numbers.get(x.id) },
+  );
+}
+
 const sample: Account = {
   balance: openingBalance,
-  transactions: sampleTransactions(),
+  transactions: numbered(sampleTransactions(), sampleInvoices()),
   cards: sampleCards,
   people: samplePeople,
   recent: ["p1", "p4", "p2", "p3", "p5"],
@@ -60,13 +73,19 @@ const empty: Account = {
 };
 
 /** Change a number when the saved shape changes, so old saves are ignored. */
-const SAMPLE_KEY = "wared-account-3";
+const SAMPLE_KEY = "wared-account-4";
 const STORAGE_KEY = "wared-account-2";
 
 /** Each person's data is saved apart. */
 const currentId = () => (currentUser() ?? sampleUser).id;
 const startOf = (id: string) => (id === sampleUser.id ? sample : empty);
 const storageKey = (id: string) => (id === sampleUser.id ? SAMPLE_KEY : `${STORAGE_KEY}-${id}`);
+
+/** Earlier versions kept one payment for each invoice. */
+type SavedInvoice = Omit<Invoice, "payments"> & {
+  payments?: Invoice["payments"];
+  txnId?: string;
+};
 
 function load(id: string): Account {
   const start = startOf(id);
@@ -75,14 +94,17 @@ function load(id: string): Account {
     if (!saved) return start;
     const data = { ...start, ...(JSON.parse(saved) as Account) };
     // The sample payments and due dates follow today's date, so the charts never go empty.
-    const due = new Map(start.invoices.map((i) => [i.id, i.due]));
-    return {
-      ...data,
-      transactions: [...data.transactions.filter((x) => x.added), ...start.transactions].sort(
-        (a, b) => b.day.localeCompare(a.day),
-      ),
-      invoices: data.invoices.map((i) => ({ ...i, due: due.get(i.id) ?? i.due })),
-    };
+    const fresh = new Map(start.invoices.map((i) => [i.id, i]));
+    const invoices = (data.invoices as SavedInvoice[]).map(({ txnId, ...i }) => ({
+      ...i,
+      ...(i.sent && { due: fresh.get(i.id)?.due ?? i.due }),
+      ...(i.sent && { sentOn: fresh.get(i.id)?.sentOn ?? i.sentOn }),
+      payments: i.payments ?? (txnId ? [{ txnId, amount: i.amount }] : []),
+    }));
+    const transactions = [...data.transactions.filter((x) => x.added), ...start.transactions].sort(
+      (a, b) => b.day.localeCompare(a.day),
+    );
+    return { ...data, invoices, transactions: numbered(transactions, invoices) };
   } catch {
     return start;
   }
@@ -101,6 +123,7 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 
 function update(next: Partial<Account>) {
   account = { ...account, ...next };
+  if (next.invoices) account.transactions = numbered(account.transactions, account.invoices);
   try {
     localStorage.setItem(storageKey(currentId()), JSON.stringify(account));
   } catch {
@@ -275,58 +298,121 @@ export function removePerson(id: string) {
   };
 }
 
-export function createInvoice(client: Person, work: string, amount: number, due: string) {
-  const number = Math.max(...account.invoices.map((i) => i.number), 1039) + 1;
-  const invoice: Invoice = {
-    id: newId(),
-    number,
-    client: client.name,
-    work,
-    amount,
-    due,
+export type InvoiceDetails = Pick<Invoice, "client" | "work" | "amount"> & { days: number };
+
+/** Adds a draft, or updates the one with `id`. It has no number, and nobody owes it, until it is sent. */
+export function saveDraft({ days, ...details }: InvoiceDetails, id?: string) {
+  const draft: Invoice = { ...details, days, due: dayKey(days), id: id ?? newId(), payments: [] };
+  update({
+    invoices: id
+      ? account.invoices.map((i) => (i.id === id ? draft : i))
+      : [draft, ...account.invoices],
+  });
+  return draft;
+}
+
+/** The same client, work and amount again, for a mistake or for work that repeats. */
+export const copyInvoice = ({ client, work, amount, days = 14 }: Invoice) =>
+  saveDraft({ client, work, amount, days });
+
+/** Only a draft can be deleted. Returns a function that puts it back. */
+export function removeDraft(draft: Invoice) {
+  update({ invoices: account.invoices.filter((i) => i.id !== draft.id) });
+  return () => update({ invoices: [draft, ...account.invoices] });
+}
+
+/** What a draft becomes when it is sent. The number is the next one that was never used. */
+export function asSent(invoice: Invoice): Invoice {
+  if (invoice.sent) return invoice;
+  const number = Math.max(...account.invoices.map((i) => i.number ?? 0), 1039) + 1;
+  return {
+    ...invoice,
+    number: invoice.number ?? number,
+    sent: true,
+    sentOn: dayKey(),
+    due: invoice.days ? dayKey(invoice.days) : invoice.due,
   };
-  update({ invoices: [invoice, ...account.invoices] });
-  return invoice;
 }
 
-/** Returns a function that puts the invoice back. */
-export function removeInvoice(id: string) {
-  const { invoices } = account;
-  update({ invoices: invoices.filter((i) => i.id !== id) });
-  return () => update({ invoices });
+const changeInvoice = (id: string, change: (invoice: Invoice) => Invoice) =>
+  update({ invoices: account.invoices.map((i) => (i.id === id ? change(i) : i)) });
+
+export const markSent = (id: string) => changeInvoice(id, asSent);
+
+/** A sent invoice is never deleted, so its number stays used. */
+export const cancelInvoice = (id: string) =>
+  changeInvoice(id, (i) => ({ ...i, cancelled: dayKey() }));
+
+const paidFils = (invoice: Invoice) =>
+  invoice.payments.reduce((all, p) => all + toFils(p.amount), 0);
+export const paidOf = (invoice: Invoice) => paidFils(invoice) / 1000;
+export const leftOf = (invoice: Invoice) => (toFils(invoice.amount) - paidFils(invoice)) / 1000;
+
+export function statusOf(invoice: Invoice) {
+  if (invoice.cancelled) return "cancelled";
+  if (!invoice.sent) return "draft";
+  if (leftOf(invoice) <= 0) return "paid";
+  if (invoice.due < dayKey()) return "late";
+  return invoice.payments.length > 0 ? "part" : "unpaid";
 }
 
-export const markSent = (id: string) =>
-  update({ invoices: account.invoices.map((i) => (i.id === id ? { ...i, sent: true } : i)) });
+/** Sent, and not all paid. */
+export const isOpen = (invoice: Invoice) =>
+  !!invoice.sent && !invoice.cancelled && leftOf(invoice) > 0;
+
+/** What is left of money that came in, after the invoices it already paid. */
+export const unmatched = (txn: Txn, invoices: Invoice[]) =>
+  txn.amount <= 0
+    ? 0
+    : (toFils(txn.amount) -
+        invoices
+          .flatMap((i) => i.payments)
+          .filter((p) => p.txnId === txn.id)
+          .reduce((all, p) => all + toFils(p.amount), 0)) /
+      1000;
+
+/** Money from this client that no invoice explains yet, newest first. */
+export const maybeFor = (invoice: Invoice, { transactions, invoices }: Account) =>
+  isOpen(invoice)
+    ? transactions.filter((x) => x.merchant === invoice.client && unmatched(x, invoices) > 0)
+    : [];
+
+/** Uses a payment for an invoice, as much as both allow. Returns a function that takes it back. */
+export function match(txn: Txn, invoice: Invoice) {
+  const amount = Math.min(unmatched(txn, account.invoices), leftOf(invoice));
+  changeInvoice(invoice.id, (i) => ({
+    ...i,
+    payments: [...i.payments, { txnId: txn.id, amount }],
+  }));
+  return () => unmatch(txn.id, invoice.id);
+}
+
+/** Returns a function that matches them again. */
+export function unmatch(txnId: string, invoiceId: string) {
+  const before = account.invoices.find((i) => i.id === invoiceId)?.payments ?? [];
+  changeInvoice(invoiceId, (i) => ({
+    ...i,
+    payments: i.payments.filter((p) => p.txnId !== txnId),
+  }));
+  return () => changeInvoice(invoiceId, (i) => ({ ...i, payments: before }));
+}
 
 /**
- * A CliQ transfer arrives. When its note is the number of an unpaid invoice and the amount is
- * the same, it settles that invoice. Any other transfer is only added to the payments.
+ * A CliQ transfer arrives. When its note is the number of an open invoice, it pays that invoice,
+ * or a part of it. Any other transfer waits in the payments, and can be matched by hand.
  */
 export function receiveCliq(from: string, amount: number, note: string) {
-  const invoice = account.invoices.find(
-    (i) => !i.txnId && String(i.number) === note.trim() && toFils(i.amount) === toFils(amount),
-  );
   const sender = account.people.find((p) => p.name === from);
   const txn = addTxn({
     merchant: from,
-    category: invoice ? "Invoice" : "CliQ transfer",
+    category: "CliQ transfer",
     amount,
-    bank: sender?.bank,
-    last4: sender?.last4,
-    ...(invoice ? { invoiceNumber: invoice.number } : { note: note.trim() || undefined }),
+    bank: sender?.bank || undefined,
+    last4: sender?.last4 || undefined,
+    note: note.trim() || undefined,
   });
-  if (invoice)
-    update({
-      invoices: account.invoices.map((i) =>
-        i.id === invoice.id ? { ...i, sent: true, txnId: txn.id } : i,
-      ),
-    });
-}
-
-export function statusOf(invoice: Invoice) {
-  if (invoice.txnId) return "paid";
-  return invoice.due < dayKey() ? "late" : "unpaid";
+  const invoice = account.invoices.find((i) => isOpen(i) && String(i.number) === note.trim());
+  if (invoice) match(txn, invoice);
 }
 
 /** The last money sent to this person. */
@@ -341,9 +427,9 @@ export const lastSentTo = (person: Person, transactions: Txn[]) =>
 
 /** What clients still owe. */
 export function owed(invoices: Invoice[]) {
-  const open = invoices.filter((i) => !i.txnId);
+  const open = invoices.filter(isOpen);
   return {
-    total: open.reduce((sum, i) => sum + i.amount, 0),
+    total: open.reduce((sum, i) => sum + toFils(leftOf(i)), 0) / 1000,
     count: open.length,
     late: open.filter((i) => statusOf(i) === "late").length,
   };
@@ -413,7 +499,8 @@ export const CLIQ = "CliQ";
 export const accountEnd = (p: { bank: string; last4: string }) =>
   p.bank === CLIQ ? p.last4 : `•••• ${p.last4}`;
 
-export const accountOf = (p: { bank: string; last4: string }) => `${t(p.bank)} ${accountEnd(p)}`;
+export const accountOf = (p: { bank: string; last4: string }) =>
+  p.bank ? `${t(p.bank)} ${accountEnd(p)}` : t("No account yet");
 
 /** Matches what is on screen and the original text, so search works in both languages. */
 export const matches = (query: string, parts: (string | number | undefined)[]) =>

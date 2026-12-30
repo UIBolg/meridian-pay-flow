@@ -1,8 +1,9 @@
-import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
+import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { toast } from "sonner";
-import { statusOf } from "@/lib/account";
+import { isOpen, leftOf, statusOf } from "@/lib/account";
 import { dayKey, dayLabel, money, t } from "@/lib/i18n";
+import { businessOf } from "@/lib/invoice-file";
 import type { Invoice, Txn } from "@/lib/mock-data";
 import { isNative } from "@/lib/native";
 import type { User } from "@/lib/user";
@@ -37,17 +38,88 @@ export const shareReceipt = (txn: Txn) =>
     txn.note && `${t("Note")}: ${txn.note}`,
   ]);
 
-export const shareInvoice = (invoice: Invoice, from: User) =>
-  share(t("Invoice {n}", { n: invoice.number }), [
-    statusOf(invoice) === "late" && t("A reminder: this invoice is late."),
-    t("Invoice {n} from {name}", { n: invoice.number, name: t(from.business ?? from.name) }),
-    t(invoice.work),
-    `${t("Amount")}: ${money(invoice.amount)}`,
-    `${t("Due")}: ${dayLabel(invoice.due)}`,
-    `${t("Pay with CliQ to")}: ${from.cliqName}`,
-    `${t("Write this in the note")}: ${invoice.number}`,
-    t("This is a demo invoice. Please don't pay it."),
-  ]);
+/** The file on its own, for the phone's share sheet. */
+const toBase64 = (file: File) =>
+  new Promise<string>((done, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => done(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => fail(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+/**
+ * Hands over a file. Phones handle it best in the share sheet, where it can be saved or sent.
+ * Computers save it. "closed" means that the share sheet was closed without choosing.
+ */
+async function giveFile(file: File, text?: string): Promise<"shared" | "closed" | "saved"> {
+  const message = { title: file.name, ...(text && { text }) };
+  if (isNative) {
+    const { uri } = await Filesystem.writeFile({
+      path: file.name,
+      data: await toBase64(file),
+      directory: Directory.Cache,
+    });
+    return Share.share({ ...message, files: [uri] }).then(
+      () => "shared",
+      () => "closed",
+    );
+  }
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ ...message, files: [file] });
+      return "shared";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return "closed";
+      // The browser didn't allow the share sheet, so the file is saved instead.
+    }
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  return "saved";
+}
+
+/** Sends the invoice file with a short message. False if it didn't go out. */
+export async function shareInvoice(invoice: Invoice, from: User, file: File) {
+  // Once it is paid or cancelled, the file goes out on its own.
+  const text = !isOpen(invoice)
+    ? undefined
+    : [
+        statusOf(invoice) === "late" && t("A reminder: this invoice is late."),
+        t("Invoice {n} from {name}", { n: invoice.number ?? "", name: businessOf(from) }),
+        `${t("To pay")}: ${money(leftOf(invoice))}`,
+        `${t("Due")}: ${dayLabel(invoice.due)}`,
+        `${t("Pay with CliQ to")}: ${from.cliqName}`,
+        `${t("Write this in the note")}: ${invoice.number}`,
+        t("This is a demo invoice. Please don't pay it."),
+      ]
+        .filter(Boolean)
+        .join("\n");
+  try {
+    const result = await giveFile(file, text);
+    if (result === "closed") return false;
+    const copied =
+      result === "saved" &&
+      !!text &&
+      (await navigator.clipboard.writeText(text).then(
+        () => true,
+        () => false,
+      ));
+    toast(
+      copied
+        ? t("The file is saved and the message is copied. Send both to the client.")
+        : result === "saved"
+          ? t("The file is saved. Send it to the client.")
+          : t("Invoice {n} sent", { n: invoice.number ?? "" }),
+    );
+    return true;
+  } catch {
+    toast(t("The file couldn't be saved. Try again."));
+    return false;
+  }
+}
 
 /** Quotes a cell, and stops spreadsheets from running a typed name or note as a formula. */
 const cell = (value: string | number) => {
@@ -64,7 +136,7 @@ export async function downloadPayments(txns: Txn[]) {
       x.day,
       t(x.merchant),
       t(x.category),
-      x.invoiceNumber ?? "",
+      x.invoiceNumbers?.join(" ") ?? "",
       x.amount > 0 ? x.amount.toFixed(3) : "",
       x.amount < 0 ? Math.abs(x.amount).toFixed(3) : "",
       x.note ?? "",
@@ -72,31 +144,9 @@ export async function downloadPayments(txns: Txn[]) {
   ];
   // The first character tells Excel that the file has Arabic letters.
   const data = "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
-  const name = `wared-payments-${dayKey()}.csv`;
-
+  const file = new File([data], `wared-payments-${dayKey()}.csv`, { type: "text/csv" });
   try {
-    if (isNative) {
-      const { uri } = await Filesystem.writeFile({
-        path: name,
-        data,
-        directory: Directory.Cache,
-        encoding: Encoding.UTF8,
-      });
-      await Share.share({ title: name, files: [uri] }).catch(() => {});
-      return;
-    }
-    const file = new File([data], name, { type: "text/csv" });
-    // Phones handle a file best in the share sheet, where it can be saved or sent.
-    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] }).catch(() => {});
-      return;
-    }
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(file);
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    toast(t("Your file is ready. It opens in Excel."));
+    if ((await giveFile(file)) === "saved") toast(t("Your file is ready. It opens in Excel."));
   } catch {
     toast(t("The file couldn't be saved. Try again."));
   }

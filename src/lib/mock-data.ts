@@ -25,8 +25,8 @@ export type Txn = {
   bank?: string | undefined;
   last4?: string | undefined;
   note?: string | undefined;
-  /** Set when this money paid an invoice. */
-  invoiceNumber?: number;
+  /** The invoices this money paid, worked out from the invoices themselves. */
+  invoiceNumbers?: number[] | undefined;
   /** The day a bank transfer reaches the other side. Missing when it is instant. */
   arrives?: string | undefined;
   /** Made in the app, so it is saved. The sample payments are made fresh each time. */
@@ -106,6 +106,8 @@ const accountFor = (name: string) => {
   return { bank: person?.bank, last4: person?.last4 };
 };
 
+const paymentId = (ago: number, number: number) => `s-${ago}-${number}`;
+
 /** Every paid sample invoice, newest first. The invoices and the payments are both made from this. */
 const paid = () =>
   [
@@ -123,7 +125,7 @@ const paid = () =>
 
 /** A year of payments, newest first. Every total and chart in the app is added up from these. */
 export const sampleTransactions = (): Txn[] => {
-  const rows: { ago: number; txn: Omit<Txn, "id" | "day"> }[] = [
+  const rows: { ago: number; txn: Omit<Txn, "id" | "day">; id?: string }[] = [
     ...cardPayments.map(([ago, merchant, category, cardId, amount]) => ({
       ago,
       txn: { merchant, category, cardId, amount: -amount },
@@ -141,11 +143,11 @@ export const sampleTransactions = (): Txn[] => {
       ago,
       txn: {
         merchant: client,
-        category: "Invoice",
+        category: "CliQ transfer",
         amount,
-        invoiceNumber: number,
         ...accountFor(client),
       },
+      id: paymentId(ago, number),
     })),
     ...REPEATS.flatMap((month) =>
       monthlyPayments.map(([ago, merchant, category, cardId, amounts]) => ({
@@ -162,28 +164,43 @@ export const sampleTransactions = (): Txn[] => {
   return rows
     .filter(({ ago, txn }) => txn.amount !== 0 && ago <= daysCovered())
     .sort((a, b) => a.ago - b.ago)
-    .map(({ ago, txn }) => ({
+    .map(({ ago, txn, id }) => ({
       ...txn,
-      id: `s-${ago}-${txn.invoiceNumber ?? txn.merchant}`,
+      id: id ?? `s-${ago}-${txn.merchant}`,
       day: dayKey(-ago),
     }));
 };
 
 export type Invoice = {
   id: string;
-  number: number;
+  /** Given when it is sent, and never used again. A draft has none. */
+  number?: number | undefined;
   client: string;
   work: string;
   amount: number;
-  /** Like "2026-12-25". */
+  /** Like "2026-12-25". On a draft it moves until the day it is sent. */
   due: string;
-  /** Shared with the client. */
-  sent?: boolean;
-  /** The payment that settled it. Missing until it is paid. */
-  txnId?: string;
+  /** The days to pay, counted from the day it is sent. */
+  days?: number | undefined;
+  /** Shared with the client. Until then it is a draft. */
+  sent?: boolean | undefined;
+  sentOn?: string | undefined;
+  /** The day it was cancelled. */
+  cancelled?: string | undefined;
+  /** What paid it. One payment can pay a part of it, or more than one invoice. */
+  payments: { txnId: string; amount: number }[];
 };
 
 export const sampleInvoices = (): Invoice[] => [
+  {
+    id: "d1",
+    client: "Kareem Haddadin",
+    work: "Monthly design support",
+    amount: 600,
+    due: dayKey(14),
+    days: 14,
+    payments: [],
+  },
   {
     id: "i1043",
     number: 1043,
@@ -192,6 +209,8 @@ export const sampleInvoices = (): Invoice[] => [
     amount: 280,
     due: dayKey(14),
     sent: true,
+    sentOn: dayKey(),
+    payments: [],
   },
   {
     id: "i1042",
@@ -201,6 +220,8 @@ export const sampleInvoices = (): Invoice[] => [
     amount: 450,
     due: dayKey(7),
     sent: true,
+    sentOn: dayKey(-7),
+    payments: [],
   },
   {
     id: "i1041",
@@ -210,6 +231,8 @@ export const sampleInvoices = (): Invoice[] => [
     amount: 550,
     due: dayKey(-6),
     sent: true,
+    sentOn: dayKey(-20),
+    payments: [],
   },
   ...paid().map(({ ago, client, work, amount, number }) => ({
     id: `i${number}`,
@@ -219,7 +242,8 @@ export const sampleInvoices = (): Invoice[] => [
     amount,
     due: dayKey(5 - ago),
     sent: true,
-    txnId: `s-${ago}-${number}`,
+    sentOn: dayKey(-9 - ago),
+    payments: [{ txnId: paymentId(ago, number), amount }],
   })),
 ];
 
@@ -269,7 +293,7 @@ export type Purpose = (typeof purposes)[number];
 export type Person = {
   id: string;
   name: string;
-  /** Or "CliQ" when the money goes to a CliQ name. */
+  /** Or "CliQ" when the money goes to a CliQ name. Empty for a client whose account isn't known. */
   bank: string;
   /** The end of the account number, or the whole CliQ name. */
   last4: string;

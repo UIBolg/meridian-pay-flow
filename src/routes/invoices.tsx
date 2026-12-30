@@ -1,7 +1,14 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { CheckIcon, ChevronIcon, EyeIcon, PlusIcon, ShareIcon } from "@/components/icons";
+import {
+  CheckIcon,
+  ChevronIcon,
+  EyeIcon,
+  PlusIcon,
+  ShareIcon,
+  SpinnerIcon,
+} from "@/components/icons";
 import {
   BottomBar,
   BackTitle,
@@ -14,23 +21,37 @@ import {
   PageTitle,
   Panel,
   PersonRow,
+  PopUp,
+  SearchField,
 } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
 import {
-  accountOf,
-  createInvoice,
+  asSent,
+  cancelInvoice,
+  copyInvoice,
+  isOpen,
+  leftOf,
   markSent,
+  match,
+  matches,
+  maybeFor,
   owed,
+  paidOf,
   receiveCliq,
-  removeInvoice,
+  removeDraft,
+  saveDraft,
   statusOf,
+  unmatched,
   useAccount,
   useOwner,
 } from "@/lib/account";
-import { dayKey, dayLabel, money, t, westernDigits } from "@/lib/i18n";
+import { dayLabel, money, t, westernDigits } from "@/lib/i18n";
+import { businessOf, invoiceFile, useInvoiceFile } from "@/lib/invoice-file";
 import type { Invoice, Person } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { shareInvoice } from "@/lib/share";
+import { isOffline } from "@/lib/user";
+import { toastUndo } from "@/lib/undo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/invoices")({
@@ -42,14 +63,22 @@ export const Route = createFileRoute("/invoices")({
 });
 
 const statuses = {
+  draft: { label: "Draft", className: "bg-border text-foreground" },
   late: { label: "Late", className: "bg-destructive-soft text-destructive" },
+  part: { label: "Part paid", className: "bg-accent-soft text-accent" },
   unpaid: { label: "Not paid", className: "bg-accent-soft text-accent" },
   paid: { label: "Paid", className: "bg-success-soft text-success" },
+  cancelled: { label: "Cancelled", className: "bg-border text-foreground" },
 };
 
 function Status({ status }: { status: ReturnType<typeof statusOf> }) {
   return (
-    <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", statuses[status].className)}>
+    <span
+      className={cn(
+        "shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap",
+        statuses[status].className,
+      )}
+    >
       {t(statuses[status].label)}
     </span>
   );
@@ -61,18 +90,32 @@ const dueIn = [
   { label: "30 days", value: "30" },
 ];
 
+const daysLabel = (days: number) => t(dueIn.find((d) => d.value === String(days))!.label);
+
 const filters = [
   { label: "Not paid", value: "open" },
+  { label: "Drafts", value: "draft" },
   { label: "Paid", value: "paid" },
 ] as const;
+type Filter = (typeof filters)[number]["value"];
+
+const listOf = (invoice: Invoice): Filter | "cancelled" => {
+  const status = statusOf(invoice);
+  return status === "draft" || status === "paid" || status === "cancelled" ? status : "open";
+};
+
+const emptyText = {
+  open: "Everyone has paid you.",
+  draft: "No drafts. An invoice stays here until you send it.",
+  paid: "No paid invoices yet. They show here when a client pays.",
+};
 
 function InvoicesPage() {
   const { invoices } = useAccount();
   const { id: view } = Route.useSearch();
   const router = useRouter();
   const open = invoices.find((i) => i.id === view);
-  // Coming back from a paid invoice shows the paid ones.
-  const [filter, setFilter] = useState<"open" | "paid">(open?.txnId ? "paid" : "open");
+  const [filter, setFilter] = useState<Filter>("open");
   const show = (id: string, replace = false) =>
     void router.navigate({ to: "/invoices", search: { id }, replace });
   const back = () =>
@@ -84,13 +127,33 @@ function InvoicesPage() {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
   }, [view]);
 
-  if (view === "new") return <NewInvoice onBack={back} onCreated={(id) => show(id, true)} />;
-  if (open) return <InvoiceDetail invoice={open} onBack={back} />;
+  // Going back shows the list that the invoice is in now, also after it was sent or paid.
+  const inList = open && listOf(open);
+  useEffect(() => {
+    if (inList) setFilter(inList === "cancelled" ? "open" : inList);
+  }, [inList]);
+
+  if (view === "new")
+    return <InvoiceForm onBack={back} onSaved={(draft) => show(draft.id, true)} />;
+  if (open)
+    return (
+      <InvoiceDetail
+        key={open.id}
+        invoice={open}
+        onBack={back}
+        onCopy={() => {
+          // The last message would cover the end of the draft.
+          toast.dismiss();
+          show(copyInvoice(open).id);
+        }}
+      />
+    );
 
   const { total, count, late } = owed(invoices);
   const list = invoices
-    .filter((i) => !!i.txnId === (filter === "paid"))
+    .filter((i) => listOf(i) === filter)
     .sort((a, b) => Number(statusOf(b) === "late") - Number(statusOf(a) === "late"));
+  const cancelled = filter === "open" ? invoices.filter((i) => i.cancelled) : [];
 
   return (
     <div className="space-y-5">
@@ -113,36 +176,48 @@ function InvoicesPage() {
       />
       <ul className="divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
         {list.map((i) => (
-          <li key={i.id}>
-            <button
-              onClick={() => show(i.id)}
-              className="press flex w-full items-center gap-3 py-3 text-start"
-            >
-              <Initials name={i.client} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{t(i.client)}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {i.number} · {t("Due {date}", { date: dayLabel(i.due) })}
-                </span>
-              </span>
-              <span className="flex flex-col items-end gap-1">
-                <span className="text-sm font-bold tabular-nums">{money(i.amount)}</span>
-                <Status status={statusOf(i)} />
-              </span>
-            </button>
-          </li>
+          <InvoiceRow key={i.id} invoice={i} onClick={() => show(i.id)} />
         ))}
         {list.length === 0 && (
-          <li className="py-6 text-center text-sm text-muted-foreground">
-            {t(
-              filter === "open"
-                ? "Everyone has paid you."
-                : "No paid invoices yet. They show here when a client pays.",
-            )}
-          </li>
+          <li className="py-6 text-center text-sm text-muted-foreground">{t(emptyText[filter])}</li>
         )}
       </ul>
+      {cancelled.length > 0 && (
+        <section>
+          <h2 className="text-base font-bold">{t("Cancelled")}</h2>
+          <ul className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+            {cancelled.map((i) => (
+              <InvoiceRow key={i.id} invoice={i} onClick={() => show(i.id)} />
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
+  );
+}
+
+/** What is still to pay stands at the end, so an open list adds up to the total above it. */
+function InvoiceRow({ invoice, onClick }: { invoice: Invoice; onClick: () => void }) {
+  return (
+    <li>
+      <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
+        <Initials name={invoice.client} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{t(invoice.client)}</span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {invoice.number && !invoice.cancelled
+              ? `${invoice.number} · ${t("Due {date}", { date: dayLabel(invoice.due) })}`
+              : [invoice.number, t(invoice.work)].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+        <span className="flex flex-col items-end gap-1">
+          <span className="text-sm font-bold tabular-nums">
+            {money(isOpen(invoice) ? leftOf(invoice) : invoice.amount)}
+          </span>
+          <Status status={statusOf(invoice)} />
+        </span>
+      </button>
+    </li>
   );
 }
 
@@ -186,62 +261,184 @@ function Progress({
   );
 }
 
-function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => void }) {
-  const [asClient, setAsClient] = useState(false);
+function InvoiceDetail({
+  invoice,
+  onBack,
+  onCopy,
+}: {
+  invoice: Invoice;
+  onBack: () => void;
+  onCopy: () => void;
+}) {
+  const [view, setView] = useState<"file" | "edit" | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const account = useAccount();
   const owner = useOwner();
+  const made = useInvoiceFile(invoice, owner);
   const status = statusOf(invoice);
-  const paid = status === "paid";
+  const paid = paidOf(invoice);
+  const left = leftOf(invoice);
+  const draft = status === "draft";
+  const open = isOpen(invoice);
+  const maybe = maybeFor(invoice, account)[0];
   useBackButton(onBack, true, { web: false });
 
-  useEffect(() => {
+  const toTop = () => {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
-  }, [asClient]);
+  };
+  useEffect(toTop, [view]);
 
-  if (asClient) return <ClientView invoice={invoice} onClose={() => setAsClient(false)} />;
+  const send = async () => {
+    if (isOffline()) {
+      toast(t("You're offline. Connect to the internet and try again."));
+      return;
+    }
+    const sent = asSent(invoice);
+    const ready =
+      made && made !== "failed" ? made : await invoiceFile(sent, owner).catch(() => null);
+    if (!ready) {
+      toast(t("The file couldn't be made. Try again."));
+      return;
+    }
+    if ((await shareInvoice(sent, owner, ready.file)) && draft) {
+      markSent(invoice.id);
+      successFeedback();
+      setView(null);
+      toTop();
+    }
+  };
+
+  const sendButton = (
+    // A payment that may be for this invoice is the first thing to look at, before any reminder.
+    <button
+      onClick={() => void send()}
+      className={draft || (open && !maybe) ? "btn-form" : "btn-quiet"}
+    >
+      <ShareIcon />{" "}
+      {t(
+        draft
+          ? "Send to client"
+          : status === "late"
+            ? "Send a reminder"
+            : open
+              ? "Send again"
+              : "Share the file",
+      )}
+    </button>
+  );
+
+  if (view === "edit")
+    return (
+      <InvoiceForm invoice={invoice} onBack={() => setView(null)} onSaved={() => setView(null)} />
+    );
+
+  if (view === "file")
+    return (
+      <FileView
+        made={made}
+        invoice={asSent(invoice)}
+        onClose={() => setView(null)}
+        button={sendButton}
+      />
+    );
 
   return (
     <div data-focus-flow className="flow">
       <BackTitle
-        title={t("Invoice {n}", { n: invoice.number })}
+        title={invoice.number ? t("Invoice {n}", { n: invoice.number }) : t("Draft invoice")}
         onBack={onBack}
         aside={<Status status={status} />}
       />
       <Panel className="mt-4 py-6 text-center">
-        <p className="text-sm text-primary-muted">{t(paid ? "Paid by" : "Waiting for")}</p>
+        <p className="text-sm text-primary-muted">
+          {t(status === "paid" ? "Paid by" : open ? "Waiting for" : "For")}
+        </p>
         <p className="mt-1 truncate text-base font-bold">{t(invoice.client)}</p>
-        <BigMoney value={invoice.amount} className="mt-2" />
+        <BigMoney value={open ? left : invoice.amount} className="mt-2" />
+        {open && paid > 0 && (
+          <p className="mt-1 text-sm text-primary-muted">
+            {t("{paid} of {amount} is paid", { paid: money(paid), amount: money(invoice.amount) })}
+          </p>
+        )}
+        {draft && (
+          <p className="mt-1 text-sm text-primary-muted">{t("Not sent, so nobody owes it yet")}</p>
+        )}
       </Panel>
 
-      {paid && (
-        <Link
-          to="/payments"
-          search={{ id: invoice.txnId }}
-          className="press mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 text-sm"
-        >
-          <span className="flex-1">
-            <span className="block font-semibold">{t("Matched to a CliQ transfer")}</span>
-            <span className="block text-xs">{t("Tap to see the payment")}</span>
-          </span>
-          <ChevronIcon className="size-4" />
-        </Link>
+      {maybe && (
+        <section className="mt-3 rounded-2xl bg-accent-soft p-5">
+          <h2 className="text-base font-bold">
+            {t("{name} sent {amount}", {
+              name: t(maybe.merchant),
+              amount: money(unmatched(maybe, account.invoices)),
+            })}
+          </h2>
+          <p className="mt-1 text-sm">
+            {dayLabel(maybe.day)} · {t("Is it for this invoice?")}
+          </p>
+          <button
+            onClick={() => {
+              const undo = match(maybe, invoice);
+              successFeedback();
+              toTop();
+              toastUndo(t("Matched to invoice {n}", { n: invoice.number ?? "" }), undo);
+            }}
+            className="btn-form mt-4"
+          >
+            {t("Yes, match it")}
+          </button>
+        </section>
       )}
 
-      <Progress
-        steps={[
-          { label: t("Created"), done: true },
-          { label: t("Registered with JoFotara"), detail: t("Your tax invoice"), done: true },
-          { label: t("Sent to the client"), done: !!invoice.sent },
-          {
-            label: t("Paid with CliQ"),
-            detail: paid ? undefined : t("Changes to paid when the money arrives"),
-            done: paid,
-          },
-        ]}
-      />
+      {invoice.payments.map((payment) => {
+        const day = account.transactions.find((x) => x.id === payment.txnId)?.day;
+        return (
+          <Link
+            key={payment.txnId}
+            to="/payments"
+            search={{ id: payment.txnId }}
+            className="press mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 text-sm"
+          >
+            <span className="flex-1">
+              <span className="block font-semibold">{t("Matched to a CliQ transfer")}</span>
+              <span className="block text-xs tabular-nums">
+                {money(payment.amount)}
+                {day && ` · ${dayLabel(day)}`}
+              </span>
+            </span>
+            <ChevronIcon className="size-4" />
+          </Link>
+        );
+      })}
+
+      {!draft && !invoice.cancelled && (
+        <Progress
+          steps={[
+            { label: t("Created"), done: true },
+            { label: t("Registered with JoFotara"), detail: t("Your tax invoice"), done: true },
+            {
+              label: t("Sent to the client"),
+              detail: invoice.sentOn && dayLabel(invoice.sentOn),
+              done: true,
+            },
+            {
+              label: t("Paid with CliQ"),
+              detail: open ? t("Changes to paid when the money arrives") : undefined,
+              done: !open,
+            },
+          ]}
+        />
+      )}
       <Details>
         <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
-        <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
-        {paid ? (
+        <DetailRow label={t("Due")}>
+          {draft && invoice.days
+            ? t("{days} after you send it", { days: daysLabel(invoice.days) })
+            : dayLabel(invoice.due)}
+        </DetailRow>
+        {invoice.cancelled ? (
+          <DetailRow label={t("Cancelled on")}>{dayLabel(invoice.cancelled)}</DetailRow>
+        ) : status === "paid" ? (
           <DetailRow
             label={t("Paid into")}
           >{`${t("Business account")} •••• ${owner.last4}`}</DetailRow>
@@ -250,138 +447,205 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
         )}
       </Details>
 
-      {!paid && (
-        <>
-          <button onClick={() => setAsClient(true)} className="btn-quiet mt-5">
-            <EyeIcon /> {t("See what the client sees")}
+      <div className="mt-5 flex gap-3">
+        {draft && (
+          <button onClick={() => setView("edit")} className="btn-quiet">
+            {t("Edit")}
           </button>
-          <button
-            onClick={() => {
-              const undo = removeInvoice(invoice.id);
-              toast(t("Invoice {n} deleted", { n: invoice.number }), {
-                action: { label: t("Undo"), onClick: undo },
-              });
-              onBack();
-            }}
-            className="press mt-1 h-12 w-full rounded-full text-sm font-bold text-destructive"
-          >
-            {t("Delete invoice")}
-          </button>
-        </>
+        )}
+        <button onClick={() => setView("file")} className="btn-quiet">
+          <EyeIcon /> {t("See the file")}
+        </button>
+      </div>
+      {draft && (
+        <button
+          onClick={() => {
+            const undo = removeDraft(invoice);
+            toastUndo(t("Draft deleted"), undo);
+            onBack();
+          }}
+          className="press mt-1 h-12 w-full rounded-xl text-sm font-bold text-destructive"
+        >
+          {t("Delete draft")}
+        </button>
       )}
-      <p className="mt-3 text-center text-xs text-muted-foreground">
-        {t("Demo: CliQ and JoFotara aren't connected yet.")}
-      </p>
-      {!paid && (
-        <BottomBar>
-          <button
-            onClick={() =>
-              void shareInvoice(invoice, owner).then((shared) => shared && markSent(invoice.id))
-            }
-            className="btn-form"
-          >
-            <ShareIcon /> {t(status === "late" ? "Send a reminder" : "Send to client")}
-          </button>
-        </BottomBar>
+      {open && paid === 0 && (
+        <button
+          onClick={() => setCancelling(true)}
+          className="press mt-1 h-12 w-full rounded-xl text-sm font-bold text-destructive"
+        >
+          {t("Cancel invoice")}
+        </button>
       )}
+      {open ? (
+        <ClientDemo
+          onPay={(amount, withNote) => {
+            receiveCliq(invoice.client, amount, withNote ? String(invoice.number) : "");
+            successFeedback();
+            toTop();
+            toast(t("{name} sent {amount}", { name: t(invoice.client), amount: money(amount) }));
+          }}
+          left={left}
+        />
+      ) : (
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          {t("Demo: CliQ and JoFotara aren't connected yet.")}
+        </p>
+      )}
+
+      <BottomBar>
+        {draft || open ? (
+          sendButton
+        ) : (
+          <button onClick={onCopy} className="btn-quiet">
+            {t("Copy to a new invoice")}
+          </button>
+        )}
+      </BottomBar>
+
+      <PopUp
+        title={t("Cancel invoice {n}?", { n: invoice.number ?? "" })}
+        open={cancelling}
+        onClose={() => setCancelling(false)}
+      >
+        <p aria-hidden="true" className="px-1 text-xl font-bold">
+          {t("Cancel invoice {n}?", { n: invoice.number ?? "" })}
+        </p>
+        <p className="mt-2 px-1 text-sm text-muted-foreground">
+          {t(
+            "{name} won't owe you {amount} anymore. The number can't be used again, and you can't undo this.",
+            { name: t(invoice.client), amount: money(left) },
+          )}
+        </p>
+        <button onClick={() => setCancelling(false)} className="btn-quiet mt-6">
+          {t("Keep invoice")}
+        </button>
+        <button
+          onClick={() => {
+            cancelInvoice(invoice.id);
+            setCancelling(false);
+            toTop();
+          }}
+          className="btn-form mt-3 bg-destructive text-destructive-foreground"
+        >
+          {t("Cancel invoice")}
+        </button>
+      </PopUp>
     </div>
   );
 }
 
-/** The page a client opens from the invoice. Paying here sends a CliQ transfer to this account. */
-function ClientView({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
+/** Nobody can really pay in the demo, so this shows what the app does when they do. */
+function ClientDemo({
+  left,
+  onPay,
+}: {
+  left: number;
+  onPay: (amount: number, withNote: boolean) => void;
+}) {
+  const half = Math.ceil(left * 500) / 1000;
+  const ways = [
+    { label: "Pay all", run: () => onPay(left, true) },
+    { label: "Pay half", run: () => onPay(half, true) },
+    { label: "Pay without the note", run: () => onPay(left, false) },
+  ];
+  return (
+    <section className="mt-3 rounded-2xl bg-card p-5 shadow-card">
+      <h2 className="text-base font-bold">{t("Demo: act as the client")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {t("CliQ and JoFotara aren't connected yet. No real money moves.")}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {ways.map((way) => (
+          <button
+            key={way.label}
+            onClick={way.run}
+            className="press h-11 rounded-full bg-accent-soft px-4 text-sm font-bold text-accent"
+          >
+            {t(way.label)}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The page of the file, exactly as the client gets it. */
+function FileView({
+  invoice,
+  made,
+  button,
+  onClose,
+}: {
+  invoice: Invoice;
+  made: ReturnType<typeof useInvoiceFile>;
+  button: ReactNode;
+  onClose: () => void;
+}) {
   const owner = useOwner();
   useBackButton(onClose, true);
 
   return (
     <div data-focus-flow className="flow">
-      <BackTitle title={t("What the client sees")} onBack={onClose} />
-      <Panel className="mt-4 py-6 text-center">
-        <p className="text-sm text-primary-muted">
-          {t("Invoice {n} from {name}", {
-            n: invoice.number,
-            name: t(owner.business ?? owner.name),
-          })}
-        </p>
-        <BigMoney value={invoice.amount} className="mt-2" />
-      </Panel>
-      <Details>
-        <DetailRow label={t("Work")}>{t(invoice.work)}</DetailRow>
-        <DetailRow label={t("Due")}>{dayLabel(invoice.due)}</DetailRow>
-        <DetailRow label={t("CliQ name")}>{owner.cliqName}</DetailRow>
-        <DetailRow label={t("Note")}>{invoice.number}</DetailRow>
-      </Details>
-      <p className="mt-3 px-5 text-xs text-muted-foreground">
-        {t("The note has the invoice number, so the app knows what was paid.")}
-      </p>
-      <p className="mt-3 text-center text-xs text-muted-foreground">
-        {t("Demo: no real money moves.")}
-      </p>
-      <BottomBar>
-        <button
-          onClick={() => {
-            receiveCliq(invoice.client, invoice.amount, String(invoice.number));
-            successFeedback();
-            onClose();
-          }}
-          className="btn-form"
-        >
-          {t("Pay with CliQ")}
-        </button>
-      </BottomBar>
+      <BackTitle title={t("What the client gets")} onBack={onClose} />
+      <div className="mt-4 grid aspect-[420/595] w-full place-items-center overflow-hidden rounded-2xl bg-card shadow-card">
+        {made === "failed" ? (
+          <p role="alert" className="px-5 text-center text-sm text-muted-foreground">
+            {t("The file couldn't be made. Try again.")}
+          </p>
+        ) : made ? (
+          <img
+            src={made.url}
+            alt={[
+              t("Invoice {n} from {name}", { n: invoice.number ?? "", name: businessOf(owner) }),
+              `${t("For")}: ${t(invoice.client)}`,
+              `${t("Work")}: ${t(invoice.work)}`,
+              `${t("Amount")}: ${money(invoice.amount)}`,
+              `${t("Due")}: ${dayLabel(invoice.due)}`,
+            ].join(". ")}
+            className="size-full"
+          />
+        ) : (
+          <span role="status">
+            <SpinnerIcon className="size-6 animate-spin text-accent motion-reduce:animate-none" />
+            <span className="sr-only">{t("Loading")}</span>
+          </span>
+        )}
+      </div>
+      <BottomBar>{button}</BottomBar>
     </div>
   );
 }
 
-function NewInvoice({
+/** Who, for what, how much and when. It is kept as a draft, so nothing is lost or sent by mistake. */
+function InvoiceForm({
+  invoice,
   onBack,
-  onCreated,
+  onSaved,
 }: {
+  invoice?: Invoice;
   onBack: () => void;
-  onCreated: (id: string) => void;
+  onSaved: (draft: Invoice) => void;
 }) {
-  const { people } = useAccount();
-  const [client, setClient] = useState<Person | null>(null);
-  const [picking, setPicking] = useState<"list" | "new" | null>("list");
-  const [work, setWork] = useState("");
-  const [amount, setAmount] = useState("");
-  const [due, setDue] = useState("14");
+  const [client, setClient] = useState(invoice?.client ?? "");
+  const [picking, setPicking] = useState(!invoice);
+  const [work, setWork] = useState(invoice ? t(invoice.work) : "");
+  const [amount, setAmount] = useState(invoice ? String(invoice.amount) : "");
+  const [days, setDays] = useState(String(invoice?.days ?? 14));
   const [tried, setTried] = useState(false);
-  const leavePicker = client ? () => setPicking(null) : onBack;
-  useBackButton(picking ? leavePicker : onBack, picking !== "new");
+  useBackButton(onBack, !picking, { web: !!invoice });
 
-  const pick = (p: Person) => {
-    setClient(p);
-    setPicking(null);
-  };
-
-  if (picking === "new") return <PersonForm onBack={() => setPicking("list")} onSaved={pick} />;
-
-  if (picking === "list" || !client)
+  if (picking)
     return (
-      <div data-focus-flow className="flow">
-        <BackTitle title={t("Who is it for?")} onBack={leavePicker} />
-        {people.length > 0 ? (
-          <ul className="mt-4 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
-            {[...people]
-              .sort((a, b) => t(a.name).localeCompare(t(b.name)))
-              .map((p) => (
-                <li key={p.id}>
-                  <PersonRow person={p} onClick={() => pick(p)} />
-                </li>
-              ))}
-          </ul>
-        ) : (
-          <p className="my-auto text-center text-sm text-muted-foreground">
-            {t("No clients yet. Add the first one.")}
-          </p>
-        )}
-        <BottomBar>
-          <button onClick={() => setPicking("new")} className="btn-form">
-            <PlusIcon /> {t("Add a new client")}
-          </button>
-        </BottomBar>
-      </div>
+      <ClientPicker
+        // The first time there is no form to go back to.
+        onBack={client ? () => setPicking(false) : onBack}
+        web={!!client}
+        onPick={(p) => {
+          setClient(p.name);
+          setPicking(false);
+        }}
+      />
     );
 
   const errors = {
@@ -398,19 +662,30 @@ function NewInvoice({
         e.preventDefault();
         setTried(true);
         if (errors.work || errors.amount) return;
-        onCreated(createInvoice(client, work.trim(), Number(amount), dayKey(Number(due))).id);
+        onSaved(
+          saveDraft(
+            {
+              client,
+              // Text that was not edited keeps its original, so it still follows the language.
+              work: invoice && work.trim() === t(invoice.work) ? invoice.work : work.trim(),
+              amount: Number(amount),
+              days: Number(days),
+            },
+            invoice?.id,
+          ),
+        );
       }}
     >
-      <BackTitle title={t("New invoice")} onBack={onBack} />
+      <BackTitle title={t(invoice ? "Edit draft" : "New invoice")} onBack={onBack} />
       <button
         type="button"
-        onClick={() => setPicking("list")}
+        onClick={() => setPicking(true)}
         className="press mt-4 flex w-full items-center gap-3 rounded-2xl bg-card px-5 py-3 text-start shadow-card"
       >
-        <Initials name={client.name} />
+        <Initials name={client} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{t(client.name)}</span>
-          <span className="block truncate text-xs text-muted-foreground">{accountOf(client)}</span>
+          <span className="block text-xs text-muted-foreground">{t("For")}</span>
+          <span className="block truncate text-sm font-semibold">{t(client)}</span>
         </span>
         <span className="text-sm font-semibold text-accent">{t("Change")}</span>
       </button>
@@ -440,16 +715,102 @@ function NewInvoice({
           <p className="mb-2 text-sm font-semibold">{t("Due in")}</p>
           <Choices
             options={dueIn.map((d) => ({ ...d, label: t(d.label) }))}
-            value={due}
-            onChange={setDue}
+            value={days}
+            onChange={setDays}
           />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {t("Counted from the day you send it")}
+          </p>
         </div>
       </div>
       <BottomBar>
         <button type="submit" className="btn-form">
-          {t("Create invoice")}
+          {t(invoice ? "Save changes" : "Review invoice")}
         </button>
       </BottomBar>
     </form>
+  );
+}
+
+/** The clients with the newest invoices come first. A new one only needs a name. */
+function ClientPicker({
+  onBack,
+  onPick,
+  web,
+}: {
+  onBack: () => void;
+  onPick: (client: Person) => void;
+  web: boolean;
+}) {
+  const { people, invoices } = useAccount();
+  const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
+  useBackButton(onBack, !adding, { web });
+
+  if (adding)
+    return (
+      <PersonForm
+        client
+        suggestedName={query.trim()}
+        onBack={() => setAdding(false)}
+        onSaved={onPick}
+      />
+    );
+
+  const place = (p: Person) => {
+    const latest = invoices.findIndex((i) => i.client === p.name);
+    return latest < 0 ? invoices.length : latest;
+  };
+  const about = (p: Person) => {
+    const count = invoices.filter((i) => i.client === p.name).length;
+    if (count === 0) return t("No invoices yet");
+    return count === 1 ? t("1 invoice") : t("{n} invoices", { n: count });
+  };
+  const list = people
+    .filter((p) => matches(query, [p.name]))
+    .sort((a, b) => place(a) - place(b) || t(a.name).localeCompare(t(b.name)));
+
+  return (
+    <div data-focus-flow className="flow">
+      <BackTitle title={t("Who is it for?")} onBack={onBack} />
+      {people.length > 0 ? (
+        <>
+          <div className="mt-4">
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              label={t("Search clients")}
+              placeholder={t("Search name")}
+            />
+          </div>
+          <ul className="mt-5 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+            {list.map((p) => (
+              <li key={p.id}>
+                <PersonRow person={p} detail={about(p)} onClick={() => onPick(p)} />
+              </li>
+            ))}
+            {list.length === 0 && (
+              <li className="py-6 text-center text-sm text-muted-foreground">
+                {t("No one matches that search.")}
+              </li>
+            )}
+          </ul>
+        </>
+      ) : (
+        <p className="my-auto text-center text-sm text-muted-foreground">
+          {t("No clients yet. Add the first one.")}
+        </p>
+      )}
+      <BottomBar>
+        <button onClick={() => setAdding(true)} className="btn-form">
+          <PlusIcon />{" "}
+          <span className="truncate">
+            {query.trim() && list.length === 0
+              ? t("Add “{name}”", { name: query.trim() })
+              : t("Add a new client")}
+          </span>
+        </button>
+      </BottomBar>
+    </div>
   );
 }

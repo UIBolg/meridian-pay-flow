@@ -1,6 +1,6 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { DownloadIcon, ShareIcon } from "@/components/icons";
+import { ChevronIcon, CloseIcon, DownloadIcon, InvoiceIcon, ShareIcon } from "@/components/icons";
 import {
   BottomBar,
   BackTitle,
@@ -9,15 +9,27 @@ import {
   DetailRow,
   Details,
   Panel,
+  PopUp,
   SearchField,
   TxnRow,
   txnType,
 } from "@/components/kit";
-import { accountOf, isOnTheWay, matches, useAccount } from "@/lib/account";
-import { amountOnly, dayLabel, t } from "@/lib/i18n";
+import {
+  accountOf,
+  isOnTheWay,
+  isOpen,
+  leftOf,
+  match,
+  matches,
+  unmatch,
+  unmatched,
+  useAccount,
+} from "@/lib/account";
+import { amountOnly, dayLabel, money, t } from "@/lib/i18n";
 import type { Txn } from "@/lib/mock-data";
-import { useBackButton } from "@/lib/native";
+import { successFeedback, useBackButton } from "@/lib/native";
 import { downloadPayments, shareReceipt } from "@/lib/share";
+import { toastUndo } from "@/lib/undo";
 
 export const Route = createFileRoute("/payments")({
   validateSearch: (search: Record<string, unknown>): { id?: string | undefined } =>
@@ -54,7 +66,7 @@ function PaymentsPage() {
       matches(query, [
         x.merchant,
         x.category,
-        x.invoiceNumber,
+        ...(x.invoiceNumbers ?? []),
         x.note,
         dayLabel(x.day),
         amountOnly(x.amount),
@@ -136,6 +148,7 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
         )}
         {txn.note && <DetailRow label={t("Note")}>{txn.note}</DetailRow>}
       </Details>
+      {incoming && <InvoiceMatch txn={txn} />}
       <p className="mt-3 text-center text-xs text-muted-foreground">
         {t("Your balance is never on the receipt.")}
       </p>
@@ -145,5 +158,104 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
         </button>
       </BottomBar>
     </div>
+  );
+}
+
+/** The invoices this money paid, and a way to match what is left of it. */
+function InvoiceMatch({ txn }: { txn: Txn }) {
+  const { invoices } = useAccount();
+  const [choosing, setChoosing] = useState(false);
+  const paid = invoices.flatMap((invoice) =>
+    invoice.payments.filter((p) => p.txnId === txn.id).map((p) => ({ invoice, amount: p.amount })),
+  );
+  const left = unmatched(txn, invoices);
+  // Invoices for whoever sent the money come first.
+  const open = invoices
+    .filter(isOpen)
+    .sort((a, b) => Number(b.client === txn.merchant) - Number(a.client === txn.merchant));
+
+  return (
+    <>
+      {paid.length > 0 && (
+        <ul className="mt-3 divide-y divide-border rounded-2xl bg-card ps-5 pe-2 shadow-card">
+          {paid.map(({ invoice, amount }) => (
+            <li key={invoice.id} className="flex items-center gap-1">
+              <Link
+                to="/invoices"
+                search={{ id: invoice.id }}
+                className="press flex min-w-0 flex-1 items-center gap-3 py-4 text-sm"
+              >
+                <span className="min-w-0 flex-1 font-semibold">
+                  {t("Invoice {n}", { n: invoice.number ?? "" })}
+                </span>
+                <span className="font-semibold tabular-nums">{money(amount)}</span>
+              </Link>
+              <button
+                aria-label={t("Remove from invoice {n}", { n: invoice.number ?? "" })}
+                onClick={() =>
+                  toastUndo(
+                    t("Removed from invoice {n}", { n: invoice.number ?? "" }),
+                    unmatch(txn.id, invoice.id),
+                  )
+                }
+                className="press grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground"
+              >
+                <CloseIcon className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {left > 0 && open.length > 0 && (
+        <button
+          onClick={() => setChoosing(true)}
+          className="press mt-3 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-5 py-4 text-start"
+        >
+          <InvoiceIcon className="size-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{t("Is this for an invoice?")}</span>
+            <span className="block text-xs">
+              {t("{amount} isn't matched to an invoice", { amount: money(left) })}
+            </span>
+          </span>
+          <ChevronIcon className="size-4" />
+        </button>
+      )}
+      <PopUp
+        title={t("Which invoice is it for?")}
+        open={choosing}
+        onClose={() => setChoosing(false)}
+      >
+        <p aria-hidden="true" className="px-1 text-xl font-bold">
+          {t("Which invoice is it for?")}
+        </p>
+        <ul className="no-scrollbar mt-3 max-h-[50dvh] divide-y divide-border overflow-y-auto px-1">
+          {open.map((invoice) => (
+            <li key={invoice.id}>
+              <button
+                onClick={() => {
+                  const undo = match(txn, invoice);
+                  setChoosing(false);
+                  successFeedback();
+                  toastUndo(t("Matched to invoice {n}", { n: invoice.number ?? "" }), undo);
+                }}
+                className="press flex w-full items-center gap-3 py-3 text-start"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{t(invoice.client)}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {invoice.number} · {t("Due {date}", { date: dayLabel(invoice.due) })}
+                  </span>
+                </span>
+                <span className="text-sm font-bold tabular-nums">{money(leftOf(invoice))}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button onClick={() => setChoosing(false)} className="btn-quiet mt-4">
+          {t("Not for an invoice")}
+        </button>
+      </PopUp>
+    </>
   );
 }
