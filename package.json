@@ -10,6 +10,7 @@
     "build:pages": "vite build --config vite.pages.config.ts",
     "build:app": "vite build --config vite.pages.config.ts --base / --outDir dist-app && mv dist-app/index.pages.html dist-app/index.html && cap sync",
     "preview": "vite preview",
+    "test": "bun test src",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

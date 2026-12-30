@@ -26,7 +26,7 @@ function PreviewPage() {
   const { connection, code } = usePreview();
   const router = useRouter();
   const back = () => void router.navigate({ to: "/settings" });
-  useBackButton(back, true);
+  useBackButton(back, true, { web: false });
 
   return (
     <div className="space-y-5">

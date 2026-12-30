@@ -50,7 +50,7 @@ function Dashboard() {
   const [hidden, setHidden] = useState(false);
   const [day, setDay] = useState<string | null>(null);
   const picked = weekly.find((w) => w.day === day);
-  const nearLimit = cards.filter((c) => limitUsed(c) > 90);
+  const nearLimit = cards.filter((c) => limitUsed(c, transactions) > 90);
 
   return (
     <div className="space-y-5">
@@ -132,7 +132,7 @@ function Dashboard() {
                   {t("{name} is near its limit", { name: t(card.label) })}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  {t("{n}% used", { n: limitUsed(card) })}
+                  {t("{n}% used", { n: limitUsed(card, transactions) })}
                   {card.frozen && ` · ${t("Frozen")}`}
                 </span>
               </span>

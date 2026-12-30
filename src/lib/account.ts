@@ -1,21 +1,26 @@
 import { useSyncExternalStore } from "react";
 import { dayKey, t } from "@/lib/i18n";
 import {
-  categories,
-  monthlyTotals,
   openingBalance,
   sampleCards,
   sampleInvoices,
   samplePeople,
   sampleTransactions,
-  weeklySpending,
   type Invoice,
   type Person,
   type Purpose,
   sampleUser,
   type Txn,
 } from "@/lib/mock-data";
-import { currentUser, isMatch, onUserChange, scramble, useUser } from "@/lib/user";
+import {
+  currentUser,
+  isMatch,
+  onUserChange,
+  scramble,
+  trip,
+  useUser,
+  type Problem,
+} from "@/lib/user";
 
 export type Card = (typeof sampleCards)[number];
 type Account = {
@@ -29,8 +34,6 @@ type Account = {
   settings: { twoFactor: boolean; email: boolean; push: boolean; weekly: boolean };
   /** Scrambled. Chosen the first time it is needed. A real bank would keep it on its server. */
   pin: string | null;
-  /** Adds the sample months and week to the charts. */
-  sampleCharts: boolean;
 };
 
 const sample: Account = {
@@ -38,11 +41,10 @@ const sample: Account = {
   transactions: sampleTransactions(),
   cards: sampleCards,
   people: samplePeople,
-  recent: ["p1", "p2", "p3", "p4", "p5"],
+  recent: ["p1", "p4", "p2", "p3", "p5"],
   invoices: sampleInvoices(),
   settings: { twoFactor: true, email: true, push: true, weekly: false },
   pin: null,
-  sampleCharts: true,
 };
 
 /** What a person who just signed up starts with. */
@@ -55,16 +57,16 @@ const empty: Account = {
   invoices: [],
   settings: { twoFactor: false, email: true, push: true, weekly: false },
   pin: null,
-  sampleCharts: false,
 };
 
-/** Change the number when the saved shape changes, so old saves are ignored. */
+/** Change a number when the saved shape changes, so old saves are ignored. */
+const SAMPLE_KEY = "wared-account-3";
 const STORAGE_KEY = "wared-account-2";
 
 /** Each person's data is saved apart. */
 const currentId = () => (currentUser() ?? sampleUser).id;
 const startOf = (id: string) => (id === sampleUser.id ? sample : empty);
-const storageKey = (id: string) => (id === sampleUser.id ? STORAGE_KEY : `${STORAGE_KEY}-${id}`);
+const storageKey = (id: string) => (id === sampleUser.id ? SAMPLE_KEY : `${STORAGE_KEY}-${id}`);
 
 function load(id: string): Account {
   const start = startOf(id);
@@ -72,10 +74,15 @@ function load(id: string): Account {
     const saved = localStorage.getItem(storageKey(id));
     if (!saved) return start;
     const data = { ...start, ...(JSON.parse(saved) as Account) };
-    // Sample payments added in a later version also reach accounts saved before it.
-    const known = new Set(data.transactions.map((x) => x.id));
-    const missing = start.transactions.filter((x) => !known.has(x.id));
-    return { ...data, transactions: [...data.transactions, ...missing] };
+    // The sample payments and due dates follow today's date, so the charts never go empty.
+    const due = new Map(start.invoices.map((i) => [i.id, i.due]));
+    return {
+      ...data,
+      transactions: [...data.transactions.filter((x) => x.added), ...start.transactions].sort(
+        (a, b) => b.day.localeCompare(a.day),
+      ),
+      invoices: data.invoices.map((i) => ({ ...i, due: due.get(i.id) ?? i.due })),
+    };
   } catch {
     return start;
   }
@@ -109,13 +116,12 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** The account right now, outside a screen. */
+export const readAccount = () => account;
+
 /** Live account data, saved on the device. */
 export function useAccount() {
-  return useSyncExternalStore(
-    subscribe,
-    () => account,
-    () => sample,
-  );
+  return useSyncExternalStore(subscribe, readAccount, () => sample);
 }
 
 /** Returns a function that brings everything back. */
@@ -165,16 +171,41 @@ function addTxn(txn: Omit<Txn, "id" | "day" | "added">) {
   return added;
 }
 
-export function sendMoney(person: Person, amount: number, purpose: Purpose | null, note: string) {
+/** Banks are closed on Friday and Saturday, so those days don't count. */
+export function workingDaysFrom(start: string, count: number) {
+  const date = new Date(`${start}T12:00`);
+  for (let left = count; left > 0;) {
+    date.setDate(date.getDate() + 1);
+    if (date.getDay() !== 5 && date.getDay() !== 6) left -= 1;
+  }
+  return dayKey(0, date);
+}
+
+export const isInstant = (p: { bank: string }) => p.bank === "Wared" || p.bank === CLIQ;
+
+/** Still between the two banks. */
+export const isOnTheWay = (txn: Txn) => !!txn.arrives && txn.arrives > dayKey();
+
+/** Nothing changes in the account unless the answer is a payment. */
+export async function sendMoney(
+  person: Person,
+  amount: number,
+  purpose: Purpose | null,
+  note: string,
+): Promise<{ txn: Txn } | { problem: Problem }> {
+  const problem = await trip();
+  if (problem) return { problem };
   update({ recent: [person.id, ...account.recent.filter((id) => id !== person.id)].slice(0, 5) });
-  return addTxn({
+  const txn = addTxn({
     merchant: person.name,
     category: purpose ?? "Transfer",
     amount: -amount,
     bank: person.bank,
     last4: person.last4,
     note: note.trim() || undefined,
+    ...(!isInstant(person) && { arrives: workingDaysFrom(dayKey(), 2) }),
   });
+  return { txn };
 }
 
 export const cardKinds = {
@@ -193,7 +224,6 @@ export function addCard(label: string, kind: CardKind, limit: number) {
     expiry: `${String(now.getMonth() + 1).padStart(2, "0")}/${(now.getFullYear() + 3) % 100}`,
     network: cardKinds[kind].network,
     limit,
-    spent: 0,
     frozen: false,
   };
   update({ cards: [card, ...account.cards] });
@@ -208,7 +238,19 @@ export function setLimit(cardId: string, limit: number) {
   update({ cards: account.cards.map((c) => (c.id === cardId ? { ...c, limit } : c)) });
 }
 
-export const limitUsed = (card: Card) => Math.min(100, Math.round((card.spent / card.limit) * 100));
+const sum = (txns: Txn[]) =>
+  txns.reduce((total, txn) => total + Math.abs(toFils(txn.amount)), 0) / 1000;
+
+/** A card's limit covers the last 30 days, today included. */
+export const CARD_DAYS = 30;
+export const recentOn = (card: Card, transactions: Txn[]) =>
+  transactions.filter(
+    (x) => x.cardId === card.id && x.amount < 0 && x.day > dayKey(-CARD_DAYS) && x.day <= dayKey(),
+  );
+export const spentOn = (card: Card, transactions: Txn[]) => sum(recentOn(card, transactions));
+
+export const limitUsed = (card: Card, transactions: Txn[]) =>
+  Math.min(100, Math.round((spentOn(card, transactions) / card.limit) * 100));
 
 export type PersonDetails = Omit<Person, "id">;
 
@@ -307,51 +349,59 @@ export function owed(invoices: Invoice[]) {
   };
 }
 
-const sum = (txns: Txn[]) => txns.reduce((total, txn) => total + Math.abs(txn.amount), 0);
-
-/** Spending for the last seven days, today last. Includes money sent in the app. */
-export function weekOf(transactions: Txn[]) {
-  return weeklySpending.map((sampleAmount, i) => {
-    const amount = account.sampleCharts ? sampleAmount : 0;
+/** Money out for each of the last seven days, today last. */
+export const weekOf = (transactions: Txn[]) =>
+  Array.from({ length: 7 }, (_, i) => {
     const day = dayKey(i - 6);
-    const sent = transactions.filter((x) => x.added && x.amount < 0 && x.day === day);
-    return { day, amount: amount + sum(sent) };
+    return { day, amount: sum(transactions.filter((x) => x.amount < 0 && x.day === day)) };
+  });
+
+/** Money in and out for each month, this month last. */
+export function monthsOf(transactions: Txn[], count: number) {
+  const now = new Date();
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - count + 1 + i, 1, 12);
+    const key = dayKey(0, date).slice(0, 7);
+    const all = transactions.filter((x) => x.day.startsWith(key));
+    return {
+      key,
+      date,
+      spent: sum(all.filter((x) => x.amount < 0)),
+      income: sum(all.filter((x) => x.amount > 0)),
+    };
   });
 }
 
-/** Income and spending per month, this month last. Includes money moved in the app. */
-export function monthsOf(transactions: Txn[], count: number) {
-  const now = new Date();
-  return monthlyTotals
-    .map((sampleMonth, i) => {
-      const base = account.sampleCharts ? sampleMonth : { spent: 0, income: 0 };
-      const date = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1, 12);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-      const moved = transactions.filter((x) => x.added && x.day.startsWith(key));
-      const sent = sum(moved.filter((x) => x.amount < 0));
-      return {
-        key,
-        date,
-        sent,
-        spent: base.spent + sent,
-        income: base.income + sum(moved.filter((x) => x.amount > 0)),
-      };
-    })
-    .slice(-count);
-}
+/** The payments in the same months as `monthsOf`. */
+export const inMonths = (transactions: Txn[], months: { key: string }[]) =>
+  transactions.filter((x) => months.some((m) => x.day.startsWith(m.key)));
 
-/** Spending by group, biggest first. Adds up to the total spent in the same months. */
-export function groupsOf(months: ReturnType<typeof monthsOf>) {
-  const total = months.reduce((all, m) => all + m.spent, 0);
-  const sent = months.reduce((all, m) => all + m.sent, 0);
-  return [
-    ...categories.map((c) => ({ name: c.name, amount: ((total - sent) * c.share) / 100 })),
-    ...(sent > 0 ? [{ name: "Transfers", amount: sent }] : []),
-  ]
-    .filter((g) => g.amount > 0)
-    .map((g) => ({ ...g, percent: Math.round((g.amount / total) * 100) }))
+function groupBy(txns: Txn[], nameOf: (txn: Txn) => string) {
+  const names = [...new Set(txns.map(nameOf))];
+  return names
+    .map((name) => ({ name, amount: sum(txns.filter((x) => nameOf(x) === name)) }))
     .sort((a, b) => b.amount - a.amount);
 }
+
+/** Money out by type, biggest first. The small ones are together at the end, so it adds up to all of it. */
+export function groupsOf(transactions: Txn[]) {
+  const out = transactions.filter((x) => x.amount < 0);
+  const total = sum(out);
+  const groups = groupBy(out, (x) => (x.category === "Transfer" ? "Transfers" : x.category));
+  const big = groups.filter((g) => g.name !== "Other").slice(0, 5);
+  const rest = (toFils(total) - big.reduce((all, g) => all + toFils(g.amount), 0)) / 1000;
+  return [...big, ...(rest > 0 ? [{ name: "Other", amount: rest }] : [])].map((g) => ({
+    ...g,
+    percent: Math.round((g.amount / total) * 100),
+  }));
+}
+
+/** The five places where the cards were used most. */
+export const topPlaces = (transactions: Txn[]) =>
+  groupBy(
+    transactions.filter((x) => x.amount < 0 && x.cardId),
+    (x) => x.merchant,
+  ).slice(0, 5);
 
 /** The signed-in person. Screens are only shown after signing in. */
 export const useOwner = () => useUser() ?? sampleUser;

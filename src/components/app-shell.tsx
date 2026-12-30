@@ -4,7 +4,7 @@ import { AnalyticsIcon, CardIcon, HomeIcon, InvoiceIcon, TransferIcon } from "@/
 import { Splash } from "@/components/splash";
 import { Welcome } from "@/components/welcome";
 import { t, useLang } from "@/lib/i18n";
-import { leaveApp, listenForBack } from "@/lib/native";
+import { goBackInScreen, leaveApp, listenForBack } from "@/lib/native";
 import { useUser } from "@/lib/user";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
@@ -36,6 +36,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       listenForBack(() => {
         if (router.state.location.pathname === "/") leaveApp();
         else void router.navigate({ to: "/" });
+      }),
+    [router],
+  );
+
+  // A swipe back in a browser goes one step back inside a transfer or a form, and loses nothing.
+  useEffect(
+    () =>
+      router.history.block({
+        enableBeforeUnload: false,
+        blockerFn: ({ action }) => action === "BACK" && goBackInScreen(),
       }),
     [router],
   );

@@ -20,7 +20,7 @@ function PeoplePage() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Person | "new" | null>(null);
   const back = () => void router.navigate({ to: "/settings" });
-  useBackButton(back, !open);
+  useBackButton(back, !open, { web: false });
 
   if (open) {
     const person = open === "new" ? undefined : open;

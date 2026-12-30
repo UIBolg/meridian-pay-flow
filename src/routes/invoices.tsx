@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CheckIcon, ChevronIcon, EyeIcon, PlusIcon, ShareIcon } from "@/components/icons";
@@ -34,6 +34,9 @@ import { shareInvoice } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/invoices")({
+  /** An invoice id, "new", or nothing for the list. */
+  validateSearch: (search: Record<string, unknown>): { id?: string | undefined } =>
+    typeof search["id"] === "string" ? { id: search["id"] } : {},
   head: () => ({ meta: [{ title: "Invoices — Wared" }] }),
   component: InvoicesPage,
 });
@@ -65,17 +68,24 @@ const filters = [
 
 function InvoicesPage() {
   const { invoices } = useAccount();
-  const [filter, setFilter] = useState<"open" | "paid">("open");
-  /** "new", an invoice id, or nothing for the list. */
-  const [view, setView] = useState<string | null>(null);
+  const { id: view } = Route.useSearch();
+  const router = useRouter();
   const open = invoices.find((i) => i.id === view);
+  // Coming back from a paid invoice shows the paid ones.
+  const [filter, setFilter] = useState<"open" | "paid">(open?.txnId ? "paid" : "open");
+  const show = (id: string, replace = false) =>
+    void router.navigate({ to: "/invoices", search: { id }, replace });
+  const back = () =>
+    router.history.canGoBack()
+      ? router.history.back({ ignoreBlocker: true })
+      : void router.navigate({ to: "/invoices", search: {}, replace: true });
 
   useEffect(() => {
     document.getElementById("app-scroll")?.scrollTo(0, 0);
   }, [view]);
 
-  if (view === "new") return <NewInvoice onBack={() => setView(null)} onCreated={setView} />;
-  if (open) return <InvoiceDetail invoice={open} onBack={() => setView(null)} />;
+  if (view === "new") return <NewInvoice onBack={back} onCreated={(id) => show(id, true)} />;
+  if (open) return <InvoiceDetail invoice={open} onBack={back} />;
 
   const { total, count, late } = owed(invoices);
   const list = invoices
@@ -92,7 +102,7 @@ function InvoicesPage() {
           {t("{n} not paid", { n: count })}
           {late > 0 && ` · ${t("{n} late", { n: late })}`}
         </p>
-        <button onClick={() => setView("new")} className="btn-form mt-6">
+        <button onClick={() => show("new")} className="btn-form mt-6">
           <PlusIcon /> {t("New invoice")}
         </button>
       </Panel>
@@ -105,7 +115,7 @@ function InvoicesPage() {
         {list.map((i) => (
           <li key={i.id}>
             <button
-              onClick={() => setView(i.id)}
+              onClick={() => show(i.id)}
               className="press flex w-full items-center gap-3 py-3 text-start"
             >
               <Initials name={i.client} />
@@ -181,7 +191,7 @@ function InvoiceDetail({ invoice, onBack }: { invoice: Invoice; onBack: () => vo
   const owner = useOwner();
   const status = statusOf(invoice);
   const paid = status === "paid";
-  useBackButton(onBack, true);
+  useBackButton(onBack, true, { web: false });
 
   useEffect(() => {
     document.getElementById("app-scroll")?.scrollTo(0, 0);

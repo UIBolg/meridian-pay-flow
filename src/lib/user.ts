@@ -118,7 +118,7 @@ export type Problem =
 export async function trip(): Promise<Problem | null> {
   const { connection } = preview();
   await new Promise((done) => setTimeout(done, connection === "slow" ? 4000 : 700));
-  return connection === "offline" || !navigator.onLine ? "offline" : null;
+  return connection === "offline" || navigator.onLine === false ? "offline" : null;
 }
 
 const CODE_LASTS = 10 * 60 * 1000;

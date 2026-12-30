@@ -25,4 +25,5 @@ You need [Bun](https://bun.sh).
 ```sh
 bun install
 bun run dev
+bun run test   # the money logic
 ```

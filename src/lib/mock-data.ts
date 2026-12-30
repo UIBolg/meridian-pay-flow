@@ -27,89 +27,147 @@ export type Txn = {
   note?: string | undefined;
   /** Set when this money paid an invoice. */
   invoiceNumber?: number;
-  /** Made in the app, so it is added on top of the sample charts. */
+  /** The day a bank transfer reaches the other side. Missing when it is instant. */
+  arrives?: string | undefined;
+  /** Made in the app, so it is saved. The sample payments are made fresh each time. */
   added?: boolean;
 };
 
-export const sampleTransactions = (): Txn[] => [
-  {
-    id: "t1",
-    merchant: "Carrefour",
-    category: "Groceries",
-    amount: -42.35,
-    day: dayKey(),
-    cardId: "c1",
-  },
-  {
-    id: "t2",
-    merchant: "Petra Travel Co.",
-    category: "CliQ transfer",
-    amount: 750,
-    day: dayKey(),
-    bank: "Cairo Amman Bank",
-    last4: "7315",
-  },
-  {
-    id: "t3",
-    merchant: "Careem",
-    category: "Transport",
-    amount: -4.25,
-    day: dayKey(-1),
-    cardId: "c3",
-  },
-  {
-    id: "t4",
-    merchant: "Figma",
-    category: "Subscriptions",
-    amount: -10.65,
-    day: dayKey(-1),
-    cardId: "c2",
-  },
-  {
-    id: "t5",
-    merchant: "Blue Fig",
-    category: "Dining",
-    amount: -6.5,
-    day: dayKey(-2),
-    cardId: "c1",
-  },
-  {
-    id: "t6",
-    merchant: "Royal Jordanian",
-    category: "Travel",
-    amount: -186.4,
-    day: dayKey(-3),
-    cardId: "c3",
-  },
-  {
-    id: "t7",
-    merchant: "Salma Nasser",
-    category: "Invoice",
-    amount: 620,
-    day: dayKey(-4),
-    bank: "Arab Bank",
-    last4: "4417",
-    invoiceNumber: 1040,
-  },
-  {
-    id: "t8",
-    merchant: "Omar Khalil",
-    category: "Services",
-    amount: -120,
-    day: dayKey(-32),
-    bank: "Arab Bank",
-    last4: "2210",
-  },
-  {
-    id: "t9",
-    merchant: "Lina Mansour",
-    category: "Supplies",
-    amount: -65.5,
-    day: dayKey(-36),
-    bank: "Bank al Etihad",
-    last4: "8873",
-  },
+/** The last 30 days, by hand: [days ago, name, type, card, amount]. */
+const cardPayments: [number, string, string, string, number][] = [
+  [0, "Carrefour", "Supplies", "c1", 42.35],
+  [1, "Careem", "Transport", "c3", 4.25],
+  [1, "Figma", "Subscriptions", "c2", 10.65],
+  [1, "Zain", "Bills", "c1", 16.5],
+  [2, "Blue Fig", "Dining", "c1", 6.5],
+  [2, "Jarir Bookstore", "Supplies", "c1", 16.25],
+  [3, "Royal Jordanian", "Travel", "c3", 186.4],
+  [4, "Adobe", "Subscriptions", "c2", 24],
+  [5, "City Print Shop", "Printing", "c1", 61.2],
+  [6, "Blue Fig", "Dining", "c1", 29.5],
+  [6, "Careem", "Transport", "c3", 9],
+  [9, "Smart Buy", "Equipment", "c1", 245],
+  [11, "Google Workspace", "Subscriptions", "c2", 18],
+  [11, "Notion", "Subscriptions", "c2", 12],
+  [13, "City Print Shop", "Printing", "c1", 88.5],
+  [14, "Booking.com", "Travel", "c3", 214],
+  [15, "Framer", "Subscriptions", "c2", 30],
+  [16, "Careem", "Transport", "c3", 6.75],
+  [17, "Carrefour", "Supplies", "c1", 36.1],
+  [19, "JETT", "Transport", "c3", 37.5],
+  [20, "Blue Fig", "Dining", "c1", 12],
+  [24, "Jarir Bookstore", "Supplies", "c1", 27.5],
+  [27, "Orange", "Bills", "c1", 31],
 ];
+
+/** The months before that repeat, with other amounts. 0 skips a month. The card is left out for transfers. */
+const monthlyPayments: [number, string, string, string | null, number[]][] = [
+  [1, "Figma", "Subscriptions", "c2", [10.65]],
+  [1, "Zain", "Bills", "c1", [16.5]],
+  [2, "Omar Khalil", "Services", null, [120, 120, 150, 90, 180, 120]],
+  [4, "Adobe", "Subscriptions", "c2", [24]],
+  [4, "Dina Saleh", "Salary", null, [350]],
+  [6, "Lina Mansour", "Supplies", null, [65.5, 48, 0, 72.5, 0, 55]],
+  [7, "Carrefour", "Supplies", "c1", [38.2, 51.75, 29.4, 44.1, 33.6, 47.9]],
+  [8, "Royal Jordanian", "Travel", "c3", [0, 0, 212.5, 0, 0, 186.4]],
+  [9, "Booking.com", "Travel", "c3", [0, 0, 168, 0, 0, 232]],
+  [10, "Blue Fig", "Dining", "c1", [21.5, 34, 18.25, 27.5, 15.75, 40]],
+  [11, "Google Workspace", "Subscriptions", "c2", [18]],
+  [12, "Jarir Bookstore", "Supplies", "c1", [14.5, 0, 32.25, 22, 0, 18.75]],
+  [15, "City Print Shop", "Printing", "c1", [96, 142.5, 64, 118, 205, 78.5]],
+  [18, "Careem", "Transport", "c3", [7.5, 11.25, 5, 9.75, 14, 6.5]],
+  [22, "Smart Buy", "Equipment", "c1", [0, 129, 0, 0, 389, 0]],
+  [27, "Orange", "Bills", "c1", [31]],
+];
+
+/** Invoices that were paid in the last 30 days, then the ones that repeat before that. */
+const paidInvoices: [number, string, string, number][] = [
+  [4, "Salma Nasser", "Landing page", 620],
+  [12, "Jasmine Bakery", "Menu design", 480],
+  [21, "Kareem Haddadin", "Monthly design support", 600],
+];
+const monthlyInvoices: [number, string, string, number[]][] = [
+  [9, "Jasmine Bakery", "Menu design", [320, 0, 280, 0, 350, 0]],
+  [14, "Salma Nasser", "Landing page", [620, 540, 0, 700, 0, 580]],
+  [19, "Petra Travel Co.", "Brochure design", [480, 650, 520, 0, 690, 450]],
+  [25, "Kareem Haddadin", "Monthly design support", [600]],
+];
+
+const REPEATS = Array.from({ length: 12 }, (_, i) => i + 1);
+const inMonth = (amounts: number[], month: number) => amounts[(month - 1) % amounts.length] ?? 0;
+/** The charts go back to the first day of this month, 11 months ago. Nothing is older than that. */
+const daysCovered = () => {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+  return Math.floor((now.getTime() - first.getTime()) / 86_400_000);
+};
+const accountFor = (name: string) => {
+  const person = samplePeople.find((p) => p.name === name);
+  return { bank: person?.bank, last4: person?.last4 };
+};
+
+/** Every paid sample invoice, newest first. The invoices and the payments are both made from this. */
+const paid = () =>
+  [
+    ...paidInvoices,
+    ...REPEATS.flatMap((month) =>
+      monthlyInvoices.map(
+        ([ago, client, work, amounts]) =>
+          [month * 30 + ago, client, work, inMonth(amounts, month)] as const,
+      ),
+    ),
+  ]
+    .filter(([ago, , , amount]) => amount > 0 && ago <= daysCovered())
+    .sort((a, b) => a[0] - b[0])
+    .map(([ago, client, work, amount], i) => ({ ago, client, work, amount, number: 1040 - i }));
+
+/** A year of payments, newest first. Every total and chart in the app is added up from these. */
+export const sampleTransactions = (): Txn[] => {
+  const rows: { ago: number; txn: Omit<Txn, "id" | "day"> }[] = [
+    ...cardPayments.map(([ago, merchant, category, cardId, amount]) => ({
+      ago,
+      txn: { merchant, category, cardId, amount: -amount },
+    })),
+    {
+      ago: 0,
+      txn: {
+        merchant: "Petra Travel Co.",
+        category: "CliQ transfer",
+        amount: 750,
+        ...accountFor("Petra Travel Co."),
+      },
+    },
+    ...paid().map(({ ago, client, amount, number }) => ({
+      ago,
+      txn: {
+        merchant: client,
+        category: "Invoice",
+        amount,
+        invoiceNumber: number,
+        ...accountFor(client),
+      },
+    })),
+    ...REPEATS.flatMap((month) =>
+      monthlyPayments.map(([ago, merchant, category, cardId, amounts]) => ({
+        ago: month * 30 + ago,
+        txn: {
+          merchant,
+          category,
+          amount: -inMonth(amounts, month),
+          ...(cardId ? { cardId } : accountFor(merchant)),
+        },
+      })),
+    ),
+  ];
+  return rows
+    .filter(({ ago, txn }) => txn.amount !== 0 && ago <= daysCovered())
+    .sort((a, b) => a.ago - b.ago)
+    .map(({ ago, txn }) => ({
+      ...txn,
+      id: `s-${ago}-${txn.invoiceNumber ?? txn.merchant}`,
+      day: dayKey(-ago),
+    }));
+};
 
 export type Invoice = {
   id: string;
@@ -153,44 +211,16 @@ export const sampleInvoices = (): Invoice[] => [
     due: dayKey(-6),
     sent: true,
   },
-  {
-    id: "i1040",
-    number: 1040,
-    client: "Salma Nasser",
-    work: "Landing page",
-    amount: 620,
-    due: dayKey(1),
+  ...paid().map(({ ago, client, work, amount, number }) => ({
+    id: `i${number}`,
+    number,
+    client,
+    work,
+    amount,
+    due: dayKey(5 - ago),
     sent: true,
-    txnId: "t7",
-  },
-];
-
-/** Outgoing money per day for the last seven days, today last. */
-export const weeklySpending = [38.5, 61.2, 24, 186.4, 22.75, 31.4, 42.35];
-
-/** The last twelve months, this month last. */
-export const monthlyTotals = [
-  { spent: 780, income: 1650 },
-  { spent: 710, income: 1650 },
-  { spent: 990, income: 1900 },
-  { spent: 845, income: 1700 },
-  { spent: 1050, income: 2100 },
-  { spent: 895, income: 1650 },
-  { spent: 740, income: 1800 },
-  { spent: 1120, income: 2250 },
-  { spent: 940, income: 1700 },
-  { spent: 1010, income: 1950 },
-  { spent: 830, income: 1700 },
-  { spent: 1165, income: 2480 },
-];
-
-/** Share of card spending, in percent. Adds up to 100. */
-export const categories = [
-  { name: "Groceries", share: 31 },
-  { name: "Travel", share: 26 },
-  { name: "Dining", share: 21 },
-  { name: "Transport", share: 14 },
-  { name: "Subscriptions", share: 8 },
+    txnId: `s-${ago}-${number}`,
+  })),
 ];
 
 export const sampleCards = [
@@ -201,7 +231,6 @@ export const sampleCards = [
     expiry: "08/29",
     network: "VISA",
     limit: 1500,
-    spent: 612.4,
     frozen: false,
   },
   {
@@ -211,7 +240,6 @@ export const sampleCards = [
     expiry: "01/28",
     network: "MC",
     limit: 200,
-    spent: 94.65,
     frozen: false,
   },
   {
@@ -221,7 +249,6 @@ export const sampleCards = [
     expiry: "11/28",
     network: "VISA",
     limit: 500,
-    spent: 457.9,
     frozen: true,
   },
 ];

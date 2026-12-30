@@ -13,7 +13,7 @@ import {
   TxnRow,
   txnType,
 } from "@/components/kit";
-import { accountOf, matches, useAccount } from "@/lib/account";
+import { accountOf, isOnTheWay, matches, useAccount } from "@/lib/account";
 import { amountOnly, dayLabel, t } from "@/lib/i18n";
 import type { Txn } from "@/lib/mock-data";
 import { useBackButton } from "@/lib/native";
@@ -41,8 +41,10 @@ function PaymentsPage() {
   const open = transactions.find((x) => x.id === id);
   // Opened from Home, Cards or an invoice: go back there, not to the list.
   const back = () =>
-    router.history.canGoBack() ? router.history.back() : void router.navigate({ to: "/" });
-  useBackButton(back, true);
+    router.history.canGoBack()
+      ? router.history.back({ ignoreBlocker: true })
+      : void router.navigate({ to: "/" });
+  useBackButton(back, true, { web: false });
 
   if (open) return <Payment txn={open} onBack={back} />;
 
@@ -118,6 +120,13 @@ function Payment({ txn, onBack }: { txn: Txn; onBack: () => void }) {
       <Details>
         <DetailRow label={t("Date")}>{dayLabel(txn.day)}</DetailRow>
         <DetailRow label={t("Type")}>{txnType(txn)}</DetailRow>
+        {txn.arrives && (
+          <DetailRow label={t("Status")}>
+            {isOnTheWay(txn)
+              ? t("On the way, by {date}", { date: dayLabel(txn.arrives) })
+              : t("Arrived")}
+          </DetailRow>
+        )}
         {incoming && <DetailRow label={t("Paid with")}>{t("CliQ")}</DetailRow>}
         {card && <DetailRow label={t("Card")}>{`${t(card.label)} •••• ${card.last4}`}</DetailRow>}
         {txn.bank && txn.last4 && (

@@ -5,7 +5,17 @@ import { AddCard } from "@/components/add-card";
 import { CardFace } from "@/components/card-face";
 import { CardIcon, FreezeIcon, PlusIcon } from "@/components/icons";
 import { EmptyState, Field, PageTitle, Section, Toggle, TxnRow } from "@/components/kit";
-import { limitUsed, setFrozen, setLimit, useAccount, useOwner } from "@/lib/account";
+import {
+  CARD_DAYS,
+  limitUsed,
+  recentOn,
+  setFrozen,
+  setLimit,
+  spentOn,
+  useAccount,
+  useOwner,
+  type Card,
+} from "@/lib/account";
 import { money, t, westernDigits } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
 import { cn } from "@/lib/utils";
@@ -32,7 +42,6 @@ function CardsPage() {
   const [editing, setEditing] = useState<string | null>(null);
 
   const active = cards.find((c) => c.id === activeId) ?? cards[0];
-  const activeTxns = transactions.filter((x) => x.cardId === active?.id);
 
   if (adding)
     return (
@@ -59,6 +68,7 @@ function CardsPage() {
       </div>
     );
 
+  const activeTxns = recentOn(active, transactions);
   const working = cards.filter((c) => !c.frozen).length;
 
   return (
@@ -82,7 +92,8 @@ function CardsPage() {
       </div>
 
       {cards.map((card) => {
-        const used = limitUsed(card);
+        const spent = spentOn(card, transactions);
+        const used = limitUsed(card, transactions);
         const isActive = card.id === active.id;
         return (
           <div key={card.id} className="space-y-3">
@@ -118,7 +129,7 @@ function CardsPage() {
               </div>
               <div className="mt-4 flex items-baseline justify-between text-xs tabular-nums">
                 <span className="font-semibold">
-                  {t("{amount} spent", { amount: money(card.spent) })}
+                  {t("{amount} spent", { amount: money(spent) })}
                 </span>
                 <span className="text-muted-foreground">
                   {t("of {amount}", { amount: money(card.limit) })}
@@ -131,7 +142,7 @@ function CardsPage() {
                 />
               </div>
               {editing === card.id ? (
-                <LimitForm card={card} onDone={() => setEditing(null)} />
+                <LimitForm card={card} spent={spent} onDone={() => setEditing(null)} />
               ) : (
                 <button
                   onClick={() => setEditing(card.id)}
@@ -147,6 +158,12 @@ function CardsPage() {
       })}
 
       <Section title={t("Card activity")} aside={`${t(active.label)} •••• ${active.last4}`}>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("{amount} in the last {n} days", {
+            amount: money(spentOn(active, transactions)),
+            n: CARD_DAYS,
+          })}
+        </p>
         <ul className="mt-2 divide-y divide-border">
           {activeTxns.map((x) => (
             <TxnRow key={x.id} txn={x} />
@@ -162,19 +179,13 @@ function CardsPage() {
   );
 }
 
-function LimitForm({
-  card,
-  onDone,
-}: {
-  card: { id: string; label: string; spent: number; limit: number };
-  onDone: () => void;
-}) {
+function LimitForm({ card, spent, onDone }: { card: Card; spent: number; onDone: () => void }) {
   const [value, setValue] = useState(String(card.limit));
   const [tried, setTried] = useState(false);
   const error =
     (!(Number(value) > 0) && t("Enter a limit above 0")) ||
-    (Number(value) < card.spent &&
-      t("You already spent {amount}. The limit can't be lower", { amount: money(card.spent) }));
+    (Number(value) < spent &&
+      t("You already spent {amount}. The limit can't be lower", { amount: money(spent) }));
   useBackButton(onDone, true);
 
   return (

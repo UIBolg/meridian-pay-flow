@@ -69,9 +69,9 @@ const locale = () => (lang === "ar" ? "ar-JO-u-nu-latn" : "en-GB");
 export const formatDate = (date: Date, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale(), options).format(date);
 
-/** A day saved as "2026-12-25", in the phone's own time zone. */
-export function dayKey(offset = 0) {
-  const d = new Date();
+/** A day saved as "2026-12-25", in the phone's own time zone. Counts from today unless told otherwise. */
+export function dayKey(offset = 0, from = new Date()) {
+  const d = new Date(from);
   d.setDate(d.getDate() + offset);
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
     .map((part) => String(part).padStart(2, "0"))

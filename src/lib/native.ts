@@ -49,28 +49,43 @@ export async function checkOwner(reason: string, cancel: string): Promise<"yes" 
   }
 }
 
-const handlers: (() => void)[] = [];
+type Handler = { run: () => void; web: boolean };
+const handlers: Handler[] = [];
 
-/** Android's back button. The screen that mounted last answers first. */
-export function useBackButton(onBack: () => void, active: boolean) {
+/**
+ * Android's back button, and "back" in a browser. The screen that mounted last answers first.
+ * `web: false` is for screens with their own address, where the browser goes back by itself.
+ */
+export function useBackButton(onBack: () => void, active: boolean, { web = true } = {}) {
   const latest = useRef(onBack);
   useEffect(() => {
     latest.current = onBack;
   });
   useEffect(() => {
     if (!active) return;
-    const handler = () => latest.current();
+    const handler = { run: () => latest.current(), web };
     handlers.push(handler);
     return () => {
       handlers.splice(handlers.indexOf(handler), 1);
     };
-  }, [active]);
+  }, [active, web]);
+}
+
+/**
+ * Runs the open step's own back action. False when there is none, so the browser can go back.
+ * Otherwise the router puts the browser back where it was, and the step answers right after that.
+ */
+export function goBackInScreen() {
+  const last = handlers.at(-1);
+  if (!last?.web) return false;
+  window.addEventListener("popstate", last.run, { once: true });
+  return true;
 }
 
 /** Call once. Runs the current screen's back action, or `fallback` when it has none. */
 export function listenForBack(fallback: () => void) {
   if (!isNative) return () => {};
-  const listener = App.addListener("backButton", () => (handlers.at(-1) ?? fallback)());
+  const listener = App.addListener("backButton", () => (handlers.at(-1)?.run ?? fallback)());
   return () => void listener.then((l) => l.remove());
 }
 

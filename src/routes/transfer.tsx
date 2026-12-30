@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRightIcon, ChevronIcon, PersonIcon, PlusIcon, ShareIcon } from "@/components/icons";
+import {
+  ChevronIcon,
+  CloseIcon,
+  PersonIcon,
+  PlusIcon,
+  ShareIcon,
+  SpinnerIcon,
+} from "@/components/icons";
 import {
   BottomBar,
   DetailRow,
@@ -28,7 +35,7 @@ import { cn } from "@/lib/utils";
 import { successFeedback, useBackButton } from "@/lib/native";
 import {
   accountOf,
-  CLIQ,
+  isInstant,
   lastSentTo,
   matches,
   sendMoney,
@@ -37,7 +44,9 @@ import {
 } from "@/lib/account";
 import { currency, dayLabel, money, t, westernDigits } from "@/lib/i18n";
 import { purposes, type Person, type Purpose, type Txn } from "@/lib/mock-data";
+import { formProblem } from "@/lib/form";
 import { shareReceipt } from "@/lib/share";
+import type { Problem } from "@/lib/user";
 
 export const Route = createFileRoute("/transfer")({
   head: () => ({
@@ -61,9 +70,10 @@ export const Route = createFileRoute("/transfer")({
 /** Added to the amount with one tap. */
 const quickAmounts = [5, 10, 50];
 
-type Step = "who" | "amount" | "ready" | "pin" | "sent";
+type Step = "who" | "amount" | "ready" | "pin" | "sending" | "failed" | "sent";
 
-const isInstant = (p: Person) => p.bank === "Wared" || p.bank === CLIQ;
+/** Up to 999,999 dinars and three decimals. */
+const AMOUNT = /^\d{0,6}(\.\d{0,3})?$/;
 
 const chip = "press h-11 rounded-full px-4 text-sm font-bold tabular-nums";
 
@@ -76,6 +86,7 @@ function TransferPage() {
   const [opened, setOpened] = useState<Person | null>(null);
   const [editing, setEditing] = useState<Person | null>(null);
   const [sent, setSent] = useState<Txn | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const [step, setStep] = useState<Step>("who");
   /** Where to go back to when only the person is being changed. */
   const [changingFrom, setChangingFrom] = useState<Step | null>(null);
@@ -112,6 +123,9 @@ function TransferPage() {
     setStep(changingFrom ?? (step === "ready" ? "amount" : "who"));
   };
   useBackButton(back, step === "amount" || step === "ready" || (!!changingFrom && !adding));
+  // The money is moving, so there is nothing to go back to until the answer comes.
+  useBackButton(() => {}, step === "sending");
+  useBackButton(() => setStep("ready"), step === "failed");
 
   const changePerson = () => {
     setPickingPurpose(false);
@@ -150,12 +164,20 @@ function TransferPage() {
     setPerson(p);
     setAmount(String(-last.amount));
     setPurpose(purposes.find((x) => x === last.category) ?? null);
+    setNote("");
     setStep(-last.amount > balance ? "amount" : "ready");
   };
 
-  const confirm = () => {
+  const confirm = async () => {
     if (!person) return;
-    setSent(sendMoney(person, numeric, purpose, note));
+    setStep("sending");
+    const answer = await sendMoney(person, numeric, purpose, note);
+    if ("problem" in answer) {
+      setProblem(answer.problem);
+      setStep("failed");
+      return;
+    }
+    setSent(answer.txn);
     successFeedback();
     setStep("sent");
   };
@@ -163,16 +185,16 @@ function TransferPage() {
   const tapKey = (key: string) => {
     setAmount((prev) => {
       if (key === "back") return prev.slice(0, -1);
-      if (key === ".") return prev.includes(".") ? prev : prev === "" ? "0." : prev + ".";
-      const decimals = prev.split(".")[1];
-      if (decimals !== undefined && decimals.length >= 3) return prev;
-      return prev === "0" ? key : prev + key;
+      const next = key === "." ? (prev || "0") + "." : prev === "0" ? key : prev + key;
+      return AMOUNT.test(next) ? next : prev;
     });
   };
 
   // Whole fils, so 0.1 and 0.2 make 0.3.
-  const add = (value: number) =>
-    setAmount(String((Math.round(numeric * 1000) + value * 1000) / 1000));
+  const add = (value: number) => {
+    const next = String((Math.round(numeric * 1000) + value * 1000) / 1000);
+    if (AMOUNT.test(next)) setAmount(next);
+  };
 
   const available = t("Available: {amount}", { amount: money(balance) });
   const instant = !!person && isInstant(person);
@@ -216,9 +238,48 @@ function TransferPage() {
             <span className="shrink-0 text-base font-bold tabular-nums">{money(numeric)}</span>
           </div>
         }
-        onPass={confirm}
+        onPass={() => void confirm()}
         onBack={() => setStep("ready")}
       />
+    );
+
+  if (step === "sending" && person)
+    return (
+      <div data-focus-flow className="flow text-center">
+        <div role="status" className="my-auto px-4">
+          <SpinnerIcon className="mx-auto size-12 animate-spin text-accent motion-reduce:animate-none" />
+          <h1 className="mt-5 text-xl font-bold">
+            {t("Sending {amount}", { amount: money(numeric) })}
+          </h1>
+          <p className="mt-2 text-sm break-words text-muted-foreground">
+            {t("To {name}. This can take a few seconds.", { name: t(person.name) })}
+          </p>
+        </div>
+      </div>
+    );
+
+  if (step === "failed" && person)
+    return (
+      <div data-focus-flow className="flow">
+        <div role="alert" className="my-auto px-4 py-5 text-center">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-destructive-soft text-destructive">
+            <CloseIcon className="size-8" />
+          </span>
+          <h1 className="mt-5 text-xl font-bold">{t("Money not sent")}</h1>
+          <p className="mt-2 text-sm text-balance text-muted-foreground">{formProblem(problem)}</p>
+          <p className="mt-2 text-sm font-semibold text-balance">
+            {t("{amount} is still in your account.", { amount: money(numeric) })}
+          </p>
+        </div>
+        <BottomBar>
+          <button onClick={() => setStep("ready")} className="btn-quiet">
+            {t("Back to the review")}
+          </button>
+          <button onClick={() => void confirm()} className="btn-form mt-3">
+            {t("Try again")}
+          </button>
+        </BottomBar>
+      </div>
     );
 
   if (step === "sent" && person && sent)
@@ -327,7 +388,7 @@ function TransferPage() {
                 value={amount}
                 onChange={(e) => {
                   const typed = westernDigits(e.target.value);
-                  if (/^\d*\.?\d{0,3}$/.test(typed)) setAmount(typed);
+                  if (AMOUNT.test(typed)) setAmount(typed);
                 }}
                 placeholder="0"
                 className={cn(
@@ -461,7 +522,7 @@ function TransferPage() {
           onClose={() => setConfirming(false)}
           onPass={() => {
             setConfirming(false);
-            confirm();
+            void confirm();
           }}
           onUsePin={() => {
             setConfirming(false);

@@ -14,7 +14,7 @@ import {
 } from "@/components/icons";
 import { tapFeedback, useBackButton } from "@/lib/native";
 import { amountOnly, currency, dayLabel, isArabic, money, t, westernDigits } from "@/lib/i18n";
-import { accountOf } from "@/lib/account";
+import { accountOf, isOnTheWay } from "@/lib/account";
 import type { Person, Txn } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -195,6 +195,7 @@ export function TxnRow({ txn }: { txn: Txn }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{t(txn.merchant)}</p>
           <p className="truncate text-xs text-muted-foreground">
+            {isOnTheWay(txn) && `${t("On the way")} · `}
             {txnType(txn)}
             {txn.note && ` · ${txn.note}`}
           </p>
@@ -293,7 +294,8 @@ export function Sheet({ className, children }: { className?: string; children: R
 export function BottomBar({ children }: { children: ReactNode }) {
   return (
     <>
-      <div aria-hidden="true" className="min-h-5 flex-1" />
+      {/* A message centered with `my-auto` right before this takes the free space instead. */}
+      <div aria-hidden="true" className="min-h-5 flex-1 [.my-auto+&]:flex-none" />
       <Sheet className="sticky bottom-0 z-10">{children}</Sheet>
     </>
   );

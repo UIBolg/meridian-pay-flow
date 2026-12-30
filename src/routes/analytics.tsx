@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { MoneyInIcon, MoneyOutIcon, WalletIcon } from "@/components/icons";
 import { BigMoney, Initials, PageTitle, Panel, Section } from "@/components/kit";
-import { groupsOf, monthsOf, useAccount } from "@/lib/account";
+import { groupsOf, inMonths, monthsOf, topPlaces, useAccount } from "@/lib/account";
 import { formatDate, isArabic, money, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,8 @@ function AnalyticsPage() {
   const [month, setMonth] = useState<string | null>(null);
 
   const data = useMemo(() => monthsOf(transactions, range), [transactions, range]);
-  const groups = groupsOf(data);
+  const groups = useMemo(() => groupsOf(inMonths(transactions, data)), [transactions, data]);
+  const topMerchants = useMemo(() => topPlaces(inMonths(transactions, data)), [transactions, data]);
   const arabic = isArabic();
   const monthName = (date: Date) => formatDate(date, { month: "long" });
   // Arabic month names are too long for a bar, so the chart uses month numbers there.
@@ -44,20 +45,6 @@ function AnalyticsPage() {
   const net = totalIncome - totalSpent;
   const max = Math.max(...data.map((m) => Math.max(m.spent, m.income))) || 1;
   const picked = data.find((m) => m.key === month);
-
-  const topMerchants = useMemo(() => {
-    const byMerchant = new Map<string, { merchant: string; total: number }>();
-    for (const x of transactions) {
-      if (x.amount >= 0 || !x.cardId) continue;
-      const entry = byMerchant.get(x.merchant) ?? {
-        merchant: x.merchant,
-        total: 0,
-      };
-      entry.total += Math.abs(x.amount);
-      byMerchant.set(x.merchant, entry);
-    }
-    return [...byMerchant.values()].sort((a, b) => b.total - a.total).slice(0, 5);
-  }, [transactions]);
 
   return (
     <div className="space-y-5">
@@ -190,10 +177,10 @@ function AnalyticsPage() {
       <Section title={t("Where you spend most")}>
         <ul className="mt-2 divide-y divide-border">
           {topMerchants.map((m) => (
-            <li key={m.merchant} className="flex items-center gap-3 py-3">
-              <Initials name={m.merchant} />
-              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t(m.merchant)}</p>
-              <p className="text-sm font-bold tabular-nums">{money(m.total)}</p>
+            <li key={m.name} className="flex items-center gap-3 py-3">
+              <Initials name={m.name} />
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t(m.name)}</p>
+              <p className="text-sm font-bold tabular-nums">{money(m.amount)}</p>
             </li>
           ))}
         </ul>
