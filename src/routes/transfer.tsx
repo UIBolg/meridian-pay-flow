@@ -14,7 +14,7 @@ import {
   BottomBar,
   DetailRow,
   Details,
-  AddButton,
+  AddRow,
   BackTitle,
   BigMoney,
   EmptyState,
@@ -554,8 +554,6 @@ function TransferPage() {
   // While changing who gets the money, a tap picks them. Otherwise it asks what to do.
   const tap = (p: Person) => (changingFrom ? select(p) : setOpened(p));
 
-  const addButton = <AddButton label={t("a contact")} onClick={() => setAdding(true)} />;
-
   if (balance <= 0 && !changingFrom)
     return (
       <div className="flow gap-5">
@@ -602,10 +600,7 @@ function TransferPage() {
             )}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <PageTitle title={t("Send money")} detail={available} />
-            {addButton}
-          </div>
+          <PageTitle title={t("Send money")} detail={available} />
         )}
 
         <SearchField
@@ -674,6 +669,10 @@ function TransferPage() {
             <section>
               <h2 className="text-base font-bold">{t(latest ? "Other contacts" : "Contacts")}</h2>
               <ul className="mt-3 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+                {/* While changing who gets the money, this is the button at the bottom. */}
+                {!changingFrom && (
+                  <AddRow label={t("Add recipient")} onClick={() => setAdding(true)} />
+                )}
                 {others.map((p) => (
                   <li key={p.id}>
                     <PersonRow

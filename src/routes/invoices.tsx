@@ -11,6 +11,7 @@ import {
   InvoiceIcon,
 } from "@/components/icons";
 import {
+  AddRow,
   BottomBar,
   BackTitle,
   BigMoney,
@@ -184,9 +185,6 @@ function InvoicesPage() {
           {t("{n} not paid", { n: count })}
           {late > 0 && ` · ${t("{n} late", { n: late })}`}
         </p>
-        <button onClick={() => show("new")} className="btn-form mt-6">
-          <PlusIcon /> {t("New invoice")}
-        </button>
       </Panel>
       <Choices
         options={filters.map((f) => ({ ...f, label: t(f.label) }))}
@@ -194,6 +192,7 @@ function InvoicesPage() {
         onChange={setFilter}
       />
       <ul className="divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+        <AddRow label={t("New invoice")} onClick={() => show("new")} />
         {list.map((i) => (
           <InvoiceRow key={i.id} invoice={i} onClick={() => show(i.id)} />
         ))}

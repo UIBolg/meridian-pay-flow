@@ -198,6 +198,22 @@ export function PersonRow({
   );
 }
 
+/** The first row of a list: adds one more of what the list shows. */
+export function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <li>
+      <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+          <PlusIcon />
+        </span>
+        <span className="min-w-0 flex-1 text-base font-semibold break-words text-accent">
+          {label}
+        </span>
+      </button>
+    </li>
+  );
+}
+
 /** Adds one more of what the screen shows. Sits at the end of its title. */
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (

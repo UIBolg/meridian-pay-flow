@@ -52,7 +52,7 @@ export const arabic: Record<string, string> = {
   "You're sending": "المبلغ المرسل",
   Choose: "اختيار",
   "No clients yet. Add the first one.": "لا يوجد عملاء بعد. إضافة أول عميل.",
-  "a contact": "شخص",
+  "Add recipient": "إضافة مستلم",
   "Other contacts": "بقية الأشخاص",
   "Last time": "آخر مرة",
   "Send again": "إرسال مرة أخرى",
