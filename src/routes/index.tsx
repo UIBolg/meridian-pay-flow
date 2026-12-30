@@ -15,6 +15,7 @@ import {
   Initials,
   PageTitle,
   Panel,
+  Progress,
   Section,
   TxnRow,
 } from "@/components/kit";
@@ -51,6 +52,7 @@ function Dashboard() {
   const { balance, transactions, cards, invoices } = useAccount();
   const owner = useOwner();
   const waiting = owed(invoices);
+  const isNew = transactions.length === 0 && !invoices.some((i) => i.sent);
   const weekly = weekOf(transactions);
   const weekTotal = weekly.reduce((sum, w) => sum + w.amount, 0);
   const weekMax = Math.max(...weekly.map((w) => w.amount)) || 1;
@@ -93,25 +95,44 @@ function Dashboard() {
             {hidden ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
-        <p className="mt-1 text-sm text-primary-muted">
-          {t("Business account")} · •••• {owner.last4}
-        </p>
-        <Link to="/transfer" className="btn-main group mt-6">
-          {t("Send money")}
-          <ButtonArrow />
-        </Link>
-        {/* Quieter than "Send money", in the same shape. */}
         <Link
-          to="/invoices"
-          search={{ id: "new" }}
-          className="press mt-3 flex h-14 items-center justify-between rounded-full bg-primary-soft ps-6 pe-2 text-base font-bold"
+          to="/account"
+          className="press -mb-2 flex min-h-11 w-fit items-center gap-1 text-sm text-primary-muted"
         >
-          {t("New invoice")}
-          <span className="grid size-10 place-items-center">
-            <PlusIcon />
+          <span>
+            {t("Account details")} · <bdi className="whitespace-nowrap">•••• {owner.last4}</bdi>
           </span>
+          <ChevronIcon className="size-4" />
         </Link>
+        {balance > 0 ? (
+          <>
+            <Link to="/transfer" className="btn-main group mt-6">
+              {t("Send money")}
+              <ButtonArrow />
+            </Link>
+            {/* Quieter than "Send money", in the same shape. */}
+            <Link
+              to="/invoices"
+              search={{ id: "new" }}
+              className="press mt-3 flex h-14 items-center justify-between rounded-full bg-primary-soft ps-6 pe-2 text-base font-bold"
+            >
+              {t("New invoice")}
+              <span className="grid size-10 place-items-center">
+                <PlusIcon />
+              </span>
+            </Link>
+          </>
+        ) : (
+          // Nothing to send yet. A new account has its own first steps below.
+          !isNew && (
+            <Link to="/invoices" search={{ id: "new" }} className="btn-form mt-6">
+              <PlusIcon /> {t("New invoice")}
+            </Link>
+          )
+        )}
       </Panel>
+
+      {isNew && <FirstSteps />}
 
       {(waiting.count > 0 || nearLimit.length > 0) && (
         <div className="space-y-3">
@@ -160,62 +181,120 @@ function Dashboard() {
         </div>
       )}
 
-      <Section
-        title={t("Spending")}
-        aside={picked ? weekday(picked.day, "long") : t("Last 7 days")}
-      >
-        <p aria-live="polite" className="mt-1 text-2xl font-bold tabular-nums">
-          {money(picked ? picked.amount : weekTotal)}
-        </p>
-        <div className="mt-5 flex h-36">
-          {weekly.map((w) => (
-            <button
-              key={w.day}
-              aria-pressed={w.day === day}
-              onClick={() => setDay(w.day === day ? null : w.day)}
-              className="group relative flex flex-1 flex-col items-center gap-2 px-1"
-            >
-              <span className="sr-only">{`${weekday(w.day, "long")}, ${money(w.amount)}`}</span>
-              <span className="flex w-full flex-1 items-end">
-                <span
-                  className={cn(
-                    "w-full rounded-t-md transition-colors duration-150",
-                    w.day === day ? "bg-accent" : "bg-accent/25 group-active:bg-accent/50",
-                  )}
-                  style={{ height: `${(w.amount / weekMax) * 100}%` }}
-                />
-              </span>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "text-xs",
-                  w.day === day ? "font-bold text-accent" : "text-muted-foreground",
-                )}
-              >
-                {weekday(w.day, "short")}
-              </span>
-            </button>
-          ))}
-        </div>
-      </Section>
+      {transactions.length > 0 && (
+        <Section
+          title={t("Spending")}
+          aside={picked ? weekday(picked.day, "long") : t("Last 7 days")}
+        >
+          <p aria-live="polite" className="mt-1 text-2xl font-bold tabular-nums">
+            {money(picked ? picked.amount : weekTotal)}
+          </p>
+          {weekTotal > 0 ? (
+            <div className="mt-5 flex h-36">
+              {weekly.map((w) => (
+                <button
+                  key={w.day}
+                  aria-pressed={w.day === day}
+                  onClick={() => setDay(w.day === day ? null : w.day)}
+                  className="group relative flex flex-1 flex-col items-center gap-2 px-1"
+                >
+                  <span className="sr-only">{`${weekday(w.day, "long")}, ${money(w.amount)}`}</span>
+                  <span className="flex w-full flex-1 items-end">
+                    <span
+                      className={cn(
+                        "w-full rounded-t-md transition-colors duration-150",
+                        w.day === day ? "bg-accent" : "bg-accent/25 group-active:bg-accent/50",
+                      )}
+                      style={{ height: `${(w.amount / weekMax) * 100}%` }}
+                    />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "text-xs",
+                      w.day === day ? "font-bold text-accent" : "text-muted-foreground",
+                    )}
+                  >
+                    {weekday(w.day, "short")}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("Nothing spent in these 7 days.")}
+            </p>
+          )}
+        </Section>
+      )}
 
-      <Section
-        title={t("Recent payments")}
-        aside={
-          <Link
-            to="/payments"
-            className="press -my-3 -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
-          >
-            {t("See all")}
-          </Link>
-        }
-      >
-        <ul className="mt-2 divide-y divide-border">
-          {transactions.slice(0, 6).map((x) => (
-            <TxnRow key={x.id} txn={x} />
-          ))}
-        </ul>
-      </Section>
+      {!isNew && (
+        <Section
+          title={t("Recent payments")}
+          aside={
+            transactions.length > 0 && (
+              <Link
+                to="/payments"
+                className="press -my-3 -me-3 grid h-11 place-items-center px-3 text-sm font-semibold text-accent"
+              >
+                {t("See all")}
+              </Link>
+            )
+          }
+        >
+          {transactions.length > 0 ? (
+            <ul className="mt-2 divide-y divide-border">
+              {transactions.slice(0, 6).map((x) => (
+                <TxnRow key={x.id} txn={x} />
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("No payments yet. They show here when a client pays you.")}
+            </p>
+          )}
+        </Section>
+      )}
     </div>
+  );
+}
+
+/** The way from an empty account to the first payment. It goes away once an invoice is sent. */
+function FirstSteps() {
+  const { invoices, seenDetails } = useAccount();
+  const draft = invoices.find((i) => !i.sent);
+  return (
+    <Section title={t("Get your first payment")}>
+      <Progress
+        className="mt-4"
+        showNext
+        steps={[
+          {
+            label: t("See your account details"),
+            detail: t("Your CliQ name and IBAN"),
+            done: seenDetails,
+          },
+          {
+            label: t("Make an invoice"),
+            detail: t("You add your client on the way"),
+            done: !!draft,
+          },
+          {
+            label: t("Send it to your client"),
+            detail: t("They get a file that says how to pay"),
+            done: false,
+          },
+        ]}
+      />
+      {!seenDetails ? (
+        <Link to="/account" className="btn-form mt-5">
+          {t("See account details")}
+        </Link>
+      ) : (
+        <Link to="/invoices" search={{ id: draft?.id ?? "new" }} className="btn-form mt-5">
+          {t(draft ? "Open your invoice" : "New invoice")}
+        </Link>
+      )}
+    </Section>
   );
 }

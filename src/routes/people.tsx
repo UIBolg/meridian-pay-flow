@@ -1,8 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { PlusIcon } from "@/components/icons";
-import { BottomBar, BackTitle, PersonRow, SearchField } from "@/components/kit";
+import { PersonIcon, PlusIcon } from "@/components/icons";
+import { BottomBar, BackTitle, EmptyState, PersonRow, SearchField } from "@/components/kit";
 import { PersonForm } from "@/components/person-form";
 import { matches, useAccount } from "@/lib/account";
 import { t } from "@/lib/i18n";
@@ -36,6 +36,20 @@ function PeoplePage() {
     );
   }
 
+  if (people.length === 0)
+    return (
+      <div className="flow gap-4">
+        <BackTitle title={t("Contacts")} onBack={back} />
+        <EmptyState
+          icon={<PersonIcon className="size-7" />}
+          title={t("No contacts yet")}
+          detail={t("Clients you invoice and people you pay will show here.")}
+          action={t("Add a contact")}
+          onAction={() => setOpen("new")}
+        />
+      </div>
+    );
+
   const list = people
     .filter((p) => matches(query, [p.name, p.bank, p.last4]))
     .sort((a, b) => t(a.name).localeCompare(t(b.name)));
@@ -62,9 +76,7 @@ function PeoplePage() {
         ))}
         {list.length === 0 && (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            {t(
-              query.trim() ? "No one matches that search." : "No contacts yet. Add the first one.",
-            )}
+            {t("No one matches that search.")}
           </li>
         )}
       </ul>

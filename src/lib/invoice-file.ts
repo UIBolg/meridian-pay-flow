@@ -3,7 +3,7 @@ import { asSent, leftOf, paidOf, statusOf } from "@/lib/account";
 import { dayKey, formatDate, isArabic, money, t } from "@/lib/i18n";
 import type { Invoice } from "@/lib/mock-data";
 import { makePdf, type PdfText } from "@/lib/pdf";
-import type { User } from "@/lib/user";
+import { businessOf, ibanOf, spaced, type User } from "@/lib/user";
 
 /** A5, in points. It prints well, and it can be read on a phone without zooming. */
 const WIDTH = 420;
@@ -14,8 +14,6 @@ const family = '"Manrope Variable", "Readex Pro Variable", sans-serif';
 
 const fullDate = (day: string) =>
   formatDate(new Date(`${day}T12:00`), { day: "numeric", month: "long", year: "numeric" });
-
-export const businessOf = (owner: User) => t(owner.business ?? owner.name);
 
 /** Very long names need more room, so the page is drawn again, only taller. */
 function drawPage(
@@ -114,14 +112,16 @@ function drawPage(
   if (open) {
     y += 28;
     ctx.fillStyle = color("accent-soft");
-    ctx.fillRect(EDGE, y, WIDTH - 2 * EDGE, 124);
+    ctx.fillRect(EDGE, y, WIDTH - 2 * EDGE, 190);
     write(t("How to pay with CliQ"), y + 30, { size: 14, weight: 700, inset: 18 });
     [
       t("1. Open your bank app and choose CliQ"),
       t("2. Send {amount} to {name}", { amount: money(left), name: owner.cliqName }),
       t("3. Write {n} in the note", { n: invoice.number ?? "" }),
     ].forEach((line, i) => write(line, y + 56 + i * 24, { inset: 18 }));
-    y += 124;
+    write(t("Or by bank transfer to this IBAN"), y + 142, { size: 14, weight: 700, inset: 18 });
+    write(spaced(ibanOf(owner)), y + 168, { inset: 18 });
+    y += 190;
   }
   write(t("This is a demo invoice. Please don't pay it."), height - 28, {
     size: 12,

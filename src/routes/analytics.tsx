@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { MoneyInIcon, MoneyOutIcon, WalletIcon } from "@/components/icons";
-import { BigMoney, Initials, PageTitle, Panel, Section } from "@/components/kit";
+import { AnalyticsIcon, MoneyInIcon, MoneyOutIcon, WalletIcon } from "@/components/icons";
+import { BigMoney, EmptyState, Initials, PageTitle, Panel, Section } from "@/components/kit";
 import { groupsOf, inMonths, monthsOf, topPlaces, useAccount } from "@/lib/account";
 import { formatDate, isArabic, money, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ const ranges = [
 
 function AnalyticsPage() {
   const { transactions } = useAccount();
+  const router = useRouter();
   const [range, setRange] = useState<(typeof ranges)[number]["count"]>(6);
 
   const [month, setMonth] = useState<string | null>(null);
@@ -45,6 +46,20 @@ function AnalyticsPage() {
   const net = totalIncome - totalSpent;
   const max = Math.max(...data.map((m) => Math.max(m.spent, m.income))) || 1;
   const picked = data.find((m) => m.key === month);
+
+  if (transactions.length === 0)
+    return (
+      <div className="flow gap-5">
+        <PageTitle title={t("Analytics")} detail={t("What you earned and what you spent")} />
+        <EmptyState
+          icon={<AnalyticsIcon className="size-7" />}
+          title={t("Nothing to count yet")}
+          detail={t("After your first payment, you see each month's income and spending here.")}
+          action={t("New invoice")}
+          onAction={() => void router.navigate({ to: "/invoices", search: { id: "new" } })}
+        />
+      </div>
+    );
 
   return (
     <div className="space-y-5">
@@ -156,35 +171,42 @@ function AnalyticsPage() {
         </div>
       </Section>
 
-      <Section title={t("Spending by category")}>
-        <ul className="mt-4 space-y-4">
-          {groups.map((c) => (
-            <li key={c.name}>
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-semibold">{t(c.name)}</span>
-                <span className="tabular-nums text-muted-foreground">
-                  {money(c.amount)} · {c.percent}%
-                </span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${c.percent}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {groups.length > 0 && (
+        <Section title={t("Spending by category")}>
+          <ul className="mt-4 space-y-4">
+            {groups.map((c) => (
+              <li key={c.name}>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold">{t(c.name)}</span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {money(c.amount)} · {c.percent}%
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
+                  <div
+                    className="h-full rounded-full bg-accent"
+                    style={{ width: `${c.percent}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
-      <Section title={t("Where you spend most")}>
-        <ul className="mt-2 divide-y divide-border">
-          {topMerchants.map((m) => (
-            <li key={m.name} className="flex items-center gap-3 py-3">
-              <Initials name={m.name} />
-              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t(m.name)}</p>
-              <p className="text-sm font-bold tabular-nums">{money(m.amount)}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {topMerchants.length > 0 && (
+        <Section title={t("Where you spend most")}>
+          <ul className="mt-2 divide-y divide-border">
+            {topMerchants.map((m) => (
+              <li key={m.name} className="flex items-center gap-3 py-3">
+                <Initials name={m.name} />
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t(m.name)}</p>
+                <p className="text-sm font-bold tabular-nums">{money(m.amount)}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </div>
   );
 }

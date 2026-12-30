@@ -3,10 +3,9 @@ import { Share } from "@capacitor/share";
 import { toast } from "sonner";
 import { isOpen, leftOf, statusOf } from "@/lib/account";
 import { dayKey, dayLabel, money, t } from "@/lib/i18n";
-import { businessOf } from "@/lib/invoice-file";
 import type { Invoice, Txn } from "@/lib/mock-data";
 import { isNative } from "@/lib/native";
-import type { User } from "@/lib/user";
+import { BANK, businessOf, ibanOf, type User } from "@/lib/user";
 
 /** Opens the phone's share sheet. Copies the text where there is none. False if it was not shared. */
 async function share(title: string, lines: (string | false | undefined)[]) {
@@ -27,6 +26,26 @@ async function share(title: string, lines: (string | false | undefined)[]) {
     return false;
   }
 }
+
+export async function copyText(text: string, done: string) {
+  toast.dismiss();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done);
+  } catch {
+    toast(t("It couldn't be copied. Press and hold the text to select it."));
+  }
+}
+
+/** Everything a client needs to pay, and nothing else. */
+export const shareDetails = (owner: User) =>
+  share(t("Account details"), [
+    t("Pay {name}", { name: businessOf(owner) }),
+    `${t("CliQ name")}: ${owner.cliqName}`,
+    `${t("IBAN")}: ${ibanOf(owner)}`,
+    `${t("Bank")}: ${t(BANK)}`,
+    t("Demo: this account isn't real. Please don't send money to it."),
+  ]);
 
 /** Never includes the balance. */
 export const shareReceipt = (txn: Txn) =>

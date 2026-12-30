@@ -172,6 +172,9 @@ function SettingsPage() {
       </Section>
 
       <div className="space-y-3">
+        <Link to="/account" className="btn-quiet">
+          {t("Account details")}
+        </Link>
         <Link to="/people" className="btn-quiet">
           {t("Manage contacts")}
         </Link>

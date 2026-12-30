@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -8,6 +8,7 @@ import {
   PlusIcon,
   ShareIcon,
   SpinnerIcon,
+  WalletIcon,
 } from "@/components/icons";
 import {
   BottomBar,
@@ -81,6 +82,7 @@ const chip = "press h-11 rounded-full px-4 text-sm font-bold tabular-nums";
 function TransferPage() {
   const { balance, people, recent, transactions } = useAccount();
   const owner = useOwner();
+  const router = useRouter();
   const [adding, setAdding] = useState(false);
   /** The contact that was tapped, and the one being edited. */
   const [opened, setOpened] = useState<Person | null>(null);
@@ -552,6 +554,20 @@ function TransferPage() {
   const tap = (p: Person) => (changingFrom ? select(p) : setOpened(p));
 
   const addButton = <AddButton label={t("a contact")} onClick={() => setAdding(true)} />;
+
+  if (balance <= 0 && !changingFrom)
+    return (
+      <div className="flow gap-5">
+        <PageTitle title={t("Send money")} detail={available} />
+        <EmptyState
+          icon={<WalletIcon className="size-7" />}
+          title={t("No money to send yet")}
+          detail={t("Share your account details with a client. You can send money once they pay.")}
+          action={t("See account details")}
+          onAction={() => void router.navigate({ to: "/account" })}
+        />
+      </div>
+    );
 
   if (people.length === 0 && !changingFrom)
     return (

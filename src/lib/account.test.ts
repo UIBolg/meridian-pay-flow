@@ -35,6 +35,7 @@ import {
   sampleTransactions,
 } from "@/lib/mock-data";
 import { setPreview } from "@/lib/preview";
+import { ibanOf, spaced } from "@/lib/user";
 
 const txns = sampleTransactions();
 const fils = (value: number) => Math.round(value * 1000);
@@ -180,4 +181,19 @@ test("a draft is not owed and has no number until it is sent", () => {
   assert.ok(!readAccount().invoices.some((i) => i.id === next.id));
   undo();
   assert.ok(readAccount().invoices.some((i) => i.id === next.id));
+});
+
+test("an IBAN has 30 characters, right check digits and the end of the account", () => {
+  const ibans = ["sample", "a", crypto.randomUUID(), crypto.randomUUID()].map((id) =>
+    ibanOf({ id, last4: "4821" }),
+  );
+  assert.equal(new Set(ibans).size, ibans.length);
+  for (const iban of ibans) {
+    assert.match(iban, /^JO\d{2}[A-Z]{4}\d{18}4821$/);
+    const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (c) =>
+      String(c.charCodeAt(0) - 55),
+    );
+    assert.equal(BigInt(digits) % 97n, 1n);
+    assert.equal(spaced(iban).replace(/ /g, ""), iban);
+  }
 });

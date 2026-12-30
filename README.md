@@ -11,6 +11,7 @@ A concept business banking app for Android and iPhone. All data is sample data.
 
 - **Home:** balance, unpaid invoices, spending for the last 7 days and recent payments.
 - **Transfer:** send money to a saved contact or a new one. Every transfer is confirmed with Face ID or a fingerprint, with a PIN as backup. In a browser this check is only a sample; the installed app asks the phone.
+- **Account details:** the CliQ name and IBAN, to copy or share.
 - **Invoices:** write a draft, send it to the client as a PDF, and match CliQ payments to it, in full or in part.
 - **Payments:** every payment in one list, with receipts and a download.
 - **Cards and Analytics:** card limits, and what was spent and earned.

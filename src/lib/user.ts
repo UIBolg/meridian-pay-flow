@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { t } from "@/lib/i18n";
 import { samplePassword, sampleUser } from "@/lib/mock-data";
 import { preview } from "@/lib/preview";
 
@@ -19,6 +20,24 @@ export type User = {
 };
 /** `password` is scrambled. The one the person typed is never saved. */
 type SavedUser = User & { password: string };
+
+/** The name on invoices and on the account. */
+export const businessOf = (owner: User) => t(owner.business ?? owner.name);
+
+export const BANK = "Wared";
+
+/** Made from the person's id, with real check digits. No real bank uses the code WARD. */
+export function ibanOf({ id, last4 }: Pick<User, "id" | "last4">) {
+  const middle = [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1e10, 7);
+  const account = `WARD0001${String(middle).padStart(14, "0")}${last4}`;
+  // Letters count as 10 to 35, and JO00 goes to the end. The rest of a division by 97 gives the check.
+  const digits = `${account}JO00`.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  const rest = [...digits].reduce((n, d) => (n * 10 + Number(d)) % 97, 0);
+  return `JO${String(98 - rest).padStart(2, "0")}${account}`;
+}
+
+/** In groups of four, which is easier to read. */
+export const spaced = (iban: string) => iban.replace(/(.{4})(?=.)/g, "$1 ");
 
 const USERS_KEY = "wared-users";
 const SESSION_KEY = "wared-session";

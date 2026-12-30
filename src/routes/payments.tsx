@@ -1,6 +1,13 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChevronIcon, CloseIcon, DownloadIcon, InvoiceIcon, ShareIcon } from "@/components/icons";
+import {
+  ChevronIcon,
+  CloseIcon,
+  DownloadIcon,
+  InvoiceIcon,
+  ShareIcon,
+  WalletIcon,
+} from "@/components/icons";
 import {
   BottomBar,
   BackTitle,
@@ -8,6 +15,7 @@ import {
   Choices,
   DetailRow,
   Details,
+  EmptyState,
   Panel,
   PopUp,
   SearchField,
@@ -60,6 +68,20 @@ function PaymentsPage() {
 
   if (open) return <Payment txn={open} onBack={back} />;
 
+  if (transactions.length === 0)
+    return (
+      <div className="flow gap-4">
+        <BackTitle title={t("Payments")} onBack={back} />
+        <EmptyState
+          icon={<WalletIcon className="size-7" />}
+          title={t("No payments yet")}
+          detail={t("Money you get and money you send will show here.")}
+          action={t("See account details")}
+          onAction={() => void router.navigate({ to: "/account" })}
+        />
+      </div>
+    );
+
   const list = transactions.filter(
     (x) =>
       (filter === "all" || (filter === "in") === x.amount > 0) &&
@@ -108,7 +130,13 @@ function PaymentsPage() {
         ))}
         {list.length === 0 && (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            {t("No payments match. Try another name or amount.")}
+            {t(
+              query.trim()
+                ? "No payments match. Try another name or amount."
+                : filter === "in"
+                  ? "No money in yet."
+                  : "No money out yet.",
+            )}
           </li>
         )}
       </ul>

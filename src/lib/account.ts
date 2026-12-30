@@ -34,6 +34,8 @@ type Account = {
   settings: { twoFactor: boolean; email: boolean; push: boolean; weekly: boolean };
   /** Scrambled. Chosen the first time it is needed. A real bank would keep it on its server. */
   pin: string | null;
+  /** The first step on a new Home. */
+  seenDetails: boolean;
 };
 
 /** Writes the invoice numbers on the payments that paid them. The invoices are the only source. */
@@ -58,6 +60,7 @@ const sample: Account = {
   invoices: sampleInvoices(),
   settings: { twoFactor: true, email: true, push: true, weekly: false },
   pin: null,
+  seenDetails: true,
 };
 
 /** What a person who just signed up starts with. */
@@ -70,6 +73,7 @@ const empty: Account = {
   invoices: [],
   settings: { twoFactor: false, email: true, push: true, weekly: false },
   pin: null,
+  seenDetails: false,
 };
 
 /** Change a number when the saved shape changes, so old saves are ignored. */
@@ -184,6 +188,10 @@ export async function isPin(typed: string) {
 
 export const setSetting = (key: keyof Account["settings"], on: boolean) =>
   update({ settings: { ...account.settings, [key]: on } });
+
+export const markDetailsSeen = () => {
+  if (!account.seenDetails) update({ seenDetails: true });
+};
 
 function addTxn(txn: Omit<Txn, "id" | "day" | "added">) {
   const added: Txn = { ...txn, id: newId(), day: dayKey(), added: true };

@@ -4,6 +4,7 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  CheckIcon,
   ChevronIcon,
   CloseIcon,
   DeleteIcon,
@@ -201,7 +202,7 @@ export function TxnRow({ txn }: { txn: Txn }) {
           <p className="truncate text-xs text-muted-foreground">
             {isOnTheWay(txn) && `${t("On the way")} · `}
             {txnType(txn)}
-            {txn.note && ` · ${txn.note}`}
+            {txn.note && !txn.invoiceNumbers?.includes(Number(txn.note)) && ` · ${txn.note}`}
           </p>
         </div>
         <div className="text-end">
@@ -390,6 +391,60 @@ export function StepTitle({
         ))}
       </div>
     </header>
+  );
+}
+
+/** Steps that are done or still to do, one under the other. */
+export function Progress({
+  steps,
+  className,
+  showNext,
+}: {
+  /** Makes the first step that is not done stand out. */
+  showNext?: boolean;
+  className?: string;
+  steps: { label: string; detail?: string | undefined; done: boolean }[];
+}) {
+  const next = showNext ? steps.findIndex((step) => !step.done) : -1;
+  return (
+    <ol className={className}>
+      {steps.map((step, i) => (
+        <li key={step.label} className="relative flex gap-3 pb-4 last:pb-0">
+          {i < steps.length - 1 && (
+            <span
+              className={cn(
+                "absolute start-[11px] top-7 bottom-1 w-0.5 rounded-full",
+                steps[i + 1]?.done ? "bg-success" : "bg-border",
+              )}
+            />
+          )}
+          <span
+            className={cn(
+              "grid size-6 shrink-0 place-items-center rounded-full",
+              step.done
+                ? "bg-success text-success-foreground"
+                : cn("border-2", i === next ? "border-accent" : "border-control"),
+            )}
+          >
+            {step.done && <CheckIcon className="size-4" />}
+          </span>
+          <span className="min-w-0 text-sm">
+            <span
+              className={cn(
+                "block font-semibold",
+                !step.done && i !== next && "text-muted-foreground",
+              )}
+            >
+              {step.label}
+              <span className="sr-only">: {t(step.done ? "done" : "not yet")}</span>
+            </span>
+            {step.detail && (
+              <span className="block text-xs text-muted-foreground">{step.detail}</span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -8,6 +8,7 @@ import {
   PlusIcon,
   ShareIcon,
   SpinnerIcon,
+  InvoiceIcon,
 } from "@/components/icons";
 import {
   BottomBar,
@@ -16,10 +17,12 @@ import {
   Choices,
   DetailRow,
   Details,
+  EmptyState,
   Field,
   Initials,
   PageTitle,
   Panel,
+  Progress,
   PersonRow,
   PopUp,
   SearchField,
@@ -46,11 +49,11 @@ import {
   useOwner,
 } from "@/lib/account";
 import { dayLabel, money, t, westernDigits } from "@/lib/i18n";
-import { businessOf, invoiceFile, useInvoiceFile } from "@/lib/invoice-file";
+import { invoiceFile, useInvoiceFile } from "@/lib/invoice-file";
 import type { Invoice, Person } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { shareInvoice } from "@/lib/share";
-import { isOffline } from "@/lib/user";
+import { businessOf, isOffline } from "@/lib/user";
 import { toastUndo } from "@/lib/undo";
 import { cn } from "@/lib/utils";
 
@@ -105,7 +108,7 @@ const listOf = (invoice: Invoice): Filter | "cancelled" => {
 };
 
 const emptyText = {
-  open: "Everyone has paid you.",
+  open: "Nothing sent yet. An invoice shows here once you send it.",
   draft: "No drafts. An invoice stays here until you send it.",
   paid: "No paid invoices yet. They show here when a client pays.",
 };
@@ -115,7 +118,10 @@ function InvoicesPage() {
   const { id: view } = Route.useSearch();
   const router = useRouter();
   const open = invoices.find((i) => i.id === view);
-  const [filter, setFilter] = useState<Filter>("open");
+  // Someone who only has drafts starts there.
+  const [filter, setFilter] = useState<Filter>(() =>
+    invoices.length > 0 && invoices.every((i) => listOf(i) === "draft") ? "draft" : "open",
+  );
   const show = (id: string, replace = false) =>
     void router.navigate({ to: "/invoices", search: { id }, replace });
   const back = () =>
@@ -149,6 +155,20 @@ function InvoicesPage() {
       />
     );
 
+  if (invoices.length === 0)
+    return (
+      <div className="flow gap-5">
+        <PageTitle title={t("Invoices")} detail={t("See who paid you and who didn't")} />
+        <EmptyState
+          icon={<InvoiceIcon className="size-7" />}
+          title={t("Make your first invoice")}
+          detail={t("Send it as a file. This screen shows who paid you and who is late.")}
+          action={t("New invoice")}
+          onAction={() => show("new")}
+        />
+      </div>
+    );
+
   const { total, count, late } = owed(invoices);
   const list = invoices
     .filter((i) => listOf(i) === filter)
@@ -179,7 +199,13 @@ function InvoicesPage() {
           <InvoiceRow key={i.id} invoice={i} onClick={() => show(i.id)} />
         ))}
         {list.length === 0 && (
-          <li className="py-6 text-center text-sm text-muted-foreground">{t(emptyText[filter])}</li>
+          <li className="py-6 text-center text-sm text-muted-foreground">
+            {t(
+              filter === "open" && invoices.some((i) => statusOf(i) === "paid")
+                ? "Everyone has paid you."
+                : emptyText[filter],
+            )}
+          </li>
         )}
       </ul>
       {cancelled.length > 0 && (
@@ -218,46 +244,6 @@ function InvoiceRow({ invoice, onClick }: { invoice: Invoice; onClick: () => voi
         </span>
       </button>
     </li>
-  );
-}
-
-function Progress({
-  steps,
-}: {
-  steps: { label: string; detail?: string | undefined; done: boolean }[];
-}) {
-  return (
-    <ol className="mt-3 rounded-2xl bg-card px-5 py-4 shadow-card">
-      {steps.map((step, i) => (
-        <li key={step.label} className="relative flex gap-3 pb-4 last:pb-0">
-          {i < steps.length - 1 && (
-            <span
-              className={cn(
-                "absolute start-[11px] top-7 bottom-1 w-0.5 rounded-full",
-                steps[i + 1]?.done ? "bg-success" : "bg-border",
-              )}
-            />
-          )}
-          <span
-            className={cn(
-              "grid size-6 shrink-0 place-items-center rounded-full",
-              step.done ? "bg-success text-success-foreground" : "border-2 border-control",
-            )}
-          >
-            {step.done && <CheckIcon className="size-4" />}
-          </span>
-          <span className="min-w-0 text-sm">
-            <span className={cn("block font-semibold", !step.done && "text-muted-foreground")}>
-              {step.label}
-              <span className="sr-only">: {t(step.done ? "done" : "not yet")}</span>
-            </span>
-            {step.detail && (
-              <span className="block text-xs text-muted-foreground">{step.detail}</span>
-            )}
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -413,6 +399,7 @@ function InvoiceDetail({
 
       {!draft && !invoice.cancelled && (
         <Progress
+          className="mt-3 rounded-2xl bg-card px-5 py-4 shadow-card"
           steps={[
             { label: t("Created"), done: true },
             { label: t("Registered with JoFotara"), detail: t("Your tax invoice"), done: true },
