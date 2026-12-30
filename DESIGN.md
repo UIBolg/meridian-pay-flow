@@ -3,8 +3,8 @@
 - **Color:** indigo is the brand and every main action. Navy holds the one key figure on a screen. Green is money in or paid. Money out is dark with a minus. Red is only for problems, and for deleting or cancelling. No other colors, no gradients, no see-through layers, except the tab bar and the shade behind a `PopUp`.
 - **Type:** Manrope for English, Readex Pro for Arabic. 12, 14, 16, 20, 24 and 36px, with 60px for the amount being typed. Weights 400, 600 and 700. Money uses equal-width digits.
 - **Space:** 16px page edge, 20px between blocks, 12px between cards that belong together, 20px inside cards.
-- **Text sizes in lists:** names and amounts are 16px, the line under them 14px. 12px is only for the tab bar, chart labels, status labels and demo notes.
-- **Corners:** 16px for cards and sheets (`rounded-2xl`), 12px for every button, choice and field (`rounded-xl`), 8px for parts inside them, 6px for status labels. The tab bar has 20px. Only round things are full circles: icons, initials, the back button, the arrow on "Send money" and the Send button.
+- **Text sizes in lists:** names and amounts are 16px, the line under them 14px. 12px is only for the tab bar, chart labels, status pills and demo notes.
+- **Corners:** 24px for cards and sheets, 20px for buttons and fields, 16px for parts inside them.
 - **Edges:** cards have a hairline, not a shadow. Only what floats has a shadow: the tab bar, `BottomBar`, `PopUp` and messages.
 - **Layouts:** an invoice reads like a document: client, work, then the total. A payment is a receipt with a torn edge. Settings is a plain list (`ListGroup`). None of these has a navy block.
 - **Payment icons:** `TxnIcon` shows what a payment was: money in, an invoice, a transfer out, or what the card paid for. Letters (`Initials`) are only for contacts.
@@ -26,7 +26,7 @@
 - **Numbers:** every total and chart is added up from the list of payments (`src/lib/account.ts`). Never type a total by hand.
 - **Going back:** "back" in the browser or on Android goes one step back, never out of a half-finished transfer (`useBackButton`).
 - **Buttons at the bottom:** on every step, form and detail screen the main button sits at the bottom, in a `BottomBar` that stays in view while the rest scrolls. Notes and smaller actions go above it. On the five tab screens the tab bar has that place, so their button stays with the content it belongs to.
-- **Forms:** fields and form buttons (`btn-form`) are 56px high with a 12px radius (`rounded-xl`), and the label is centered. The second button on a screen is the same size, white with a border (`btn-quiet`). The arrow in a circle (`btn-main`) is only for "Send money" on Home, nowhere else. "New invoice" under it has the same shape in soft navy, with a plus and no circle. Small buttons and choices are 44px high with the same corners.
+- **Forms:** fields and form buttons (`btn-form`) are 56px high with a 20px radius (`rounded-xl`), and the label is centered. The second button on a screen is the same size, white with a border (`btn-quiet`). The arrow in a circle (`btn-main`) is only for "Send money" on Home, nowhere else. "New invoice" under it has the same shape in soft navy, with a plus and no circle. Small 44px buttons and choices are pills.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.
 - **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash screen, which shrinks into the logo on the login screen. Reduced-motion settings are respected.
 - **Screens:** phones and tablets fill their own screen, and on a tablet the content stays in a column as wide as a phone (`px-side`). Only a computer draws the phone frame (`framed`).

@@ -263,7 +263,7 @@ export function SignUp({
           <button
             type="button"
             onClick={() => onLogIn(draft.email)}
-            className="press mt-3 h-12 w-full rounded-xl text-sm font-bold"
+            className="press mt-3 h-12 w-full rounded-full text-sm font-bold"
           >
             {t("I already have an account")}
           </button>

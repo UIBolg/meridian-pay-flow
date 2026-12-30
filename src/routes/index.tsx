@@ -115,7 +115,7 @@ function Dashboard() {
             <Link
               to="/invoices"
               search={{ id: "new" }}
-              className="press mt-3 flex h-14 items-center justify-between rounded-xl bg-primary-soft ps-6 pe-2 text-base font-bold"
+              className="press mt-3 flex h-14 items-center justify-between rounded-full bg-primary-soft ps-6 pe-2 text-base font-bold"
             >
               {t("New invoice")}
               <span className="grid size-10 place-items-center">

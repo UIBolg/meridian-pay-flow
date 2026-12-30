@@ -77,7 +77,7 @@ type Step = "who" | "amount" | "ready" | "pin" | "sending" | "failed" | "sent";
 /** Up to 999,999 dinars and three decimals. */
 const AMOUNT = /^\d{0,6}(\.\d{0,3})?$/;
 
-const chip = "press h-11 rounded-xl px-4 text-sm font-bold tabular-nums";
+const chip = "press h-11 rounded-full px-4 text-sm font-bold tabular-nums";
 
 /** Who, how much, then everything on one screen to check. */
 function TransferPage() {

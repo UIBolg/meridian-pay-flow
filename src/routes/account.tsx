@@ -38,7 +38,7 @@ function AccountPage() {
         </p>
         <button
           onClick={() => void copyText(owner.cliqName, t("CliQ name copied"))}
-          className="press mx-auto mt-5 flex h-11 items-center gap-2 rounded-xl bg-primary-soft px-5 text-sm font-bold"
+          className="press mx-auto mt-5 flex h-11 items-center gap-2 rounded-full bg-primary-soft px-5 text-sm font-bold"
         >
           <CopyIcon /> {t("Copy CliQ name")}
         </button>

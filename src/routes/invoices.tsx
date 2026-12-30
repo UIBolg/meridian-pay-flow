@@ -77,7 +77,7 @@ function Status({ status }: { status: ReturnType<typeof statusOf> }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-md px-2.5 py-1 text-xs font-bold whitespace-nowrap",
+        "shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap",
         statuses[status].className,
       )}
     >
@@ -566,7 +566,7 @@ function ClientDemo({
           <button
             key={way.label}
             onClick={way.run}
-            className="press min-h-11 rounded-xl bg-accent-soft px-4 text-sm font-bold text-accent"
+            className="press min-h-11 rounded-full bg-accent-soft px-4 text-sm font-bold text-accent"
           >
             {t(way.label)}
           </button>

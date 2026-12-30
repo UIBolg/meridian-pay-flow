@@ -129,7 +129,7 @@ function PaymentsPage() {
               aria-label={t("Month")}
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="press h-11 w-full appearance-none truncate rounded-xl bg-card ps-5 pe-11 text-base font-semibold shadow-card"
+              className="press h-11 w-full appearance-none truncate rounded-full bg-card ps-5 pe-11 text-base font-semibold shadow-card"
             >
               <option value="">{t("All months")}</option>
               {months.map((key) => (
@@ -143,7 +143,7 @@ function PaymentsPage() {
           <button
             onClick={() => void downloadPayments(list, month)}
             disabled={list.length === 0}
-            className="press flex h-11 shrink-0 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-foreground disabled:bg-border disabled:text-muted-foreground"
+            className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground disabled:bg-border disabled:text-muted-foreground"
           >
             <DownloadIcon /> {t("Download")}
           </button>
