@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FaceIcon, FingerprintIcon, LogoMark } from "@/components/icons";
+import { Title } from "@/components/kit";
 import { OwnerCheck } from "@/components/owner-check";
 import { PinCheck } from "@/components/pin-check";
 import { useAccount } from "@/lib/account";
@@ -34,9 +35,9 @@ export function LockScreen() {
         >
           <LogoMark className="size-11" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold text-balance break-words">
+        <Title className="mt-5 text-2xl text-balance break-words">
           {t("Welcome back, {name}", { name: t(user?.name ?? "").split(" ")[0] ?? "" })}
-        </h1>
+        </Title>
         <p className="mt-1 text-sm text-muted-foreground">{t("Your account is locked")}</p>
       </div>
       <button onClick={() => setAsking(true)} className="btn-form">

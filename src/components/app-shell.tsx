@@ -34,7 +34,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   /** Nothing is drawn behind the lock when the app opens. Later, what was open stays as it was. */
   const [opened, setOpened] = useState(!locked);
   useEffect(() => {
-    if (!locked) setOpened(true);
+    if (locked) return;
+    setOpened(true);
+    document.querySelector<HTMLElement>("#app-scroll h1")?.focus({ preventScroll: true });
   }, [locked]);
   useEffect(() => lockWhenAway(), []);
   const tab = nav.findIndex((item) => item.to === pathname);
@@ -62,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="framed:grid framed:min-h-dvh framed:place-items-center framed:bg-border">
       <div
         id="app-frame"
-        className="group/shell relative flex h-dvh w-full flex-col overflow-hidden bg-background framed:h-[min(864px,calc(100dvh-2rem))] framed:w-[410px] framed:rounded-[3rem] framed:border-10 framed:border-primary framed:shadow-lift"
+        className="group/shell @container relative flex h-dvh w-full flex-col overflow-hidden bg-background framed:h-[min(864px,calc(100dvh-2rem))] framed:w-[410px] framed:rounded-[3rem] framed:border-10 framed:border-primary framed:shadow-lift"
       >
         {/* Phone frame on large screens: the camera cutout sits where a phone's would. */}
         <div aria-hidden="true" className="hidden h-11 shrink-0 place-items-center framed:grid">
@@ -71,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="app-scroll"
-          className="no-scrollbar min-h-0 flex-1 scroll-pb-32 overflow-y-auto overscroll-contain px-4 pt-[calc(1rem+env(safe-area-inset-top))]"
+          className="no-scrollbar min-h-0 flex-1 scroll-pb-32 overflow-y-auto overscroll-contain px-side pt-[calc(1rem+env(safe-area-inset-top))]"
         >
           {/* The space at the end is in here, not on the scrolling part, so a `BottomBar` reaches the edge. */}
           <div
@@ -101,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Hidden while signed out, or while a screen marks itself as a focused flow, so its button stays in view. */}
         {!signedOut && !locked && (
-          <nav className="glass absolute inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-[1.75rem] p-1.5 group-has-data-focus-flow/shell:hidden">
+          <nav className="glass absolute inset-x-[calc(var(--spacing-side)-0.25rem)] bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-[1.75rem] p-1.5 group-has-data-focus-flow/shell:hidden">
             <div className="relative flex">
               {/* One pill slides between the tabs. It fades out on the middle one, and on screens that aren't a tab. */}
               <span
@@ -133,7 +135,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   ) : (
                     <item.icon className="size-5" />
                   )}
-                  <span className="text-xs font-semibold tracking-tight">{t(item.label)}</span>
+                  <span className="max-w-full truncate text-xs font-semibold tracking-tight">
+                    {t(item.label)}
+                  </span>
                 </Link>
               ))}
             </div>

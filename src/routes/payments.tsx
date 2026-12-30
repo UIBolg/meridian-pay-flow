@@ -322,10 +322,8 @@ function InvoiceMatch({ txn }: { txn: Txn }) {
                 className="press flex w-full items-center gap-3 py-3 text-start"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base font-semibold">
-                    {t(invoice.client)}
-                  </span>
-                  <span className="block truncate text-sm text-muted-foreground">
+                  <span className="line-clamp-2 text-base font-semibold">{t(invoice.client)}</span>
+                  <span className="line-clamp-2 text-sm text-muted-foreground">
                     {invoice.number} · {t("Due {date}", { date: dayLabel(invoice.due) })}
                   </span>
                 </span>

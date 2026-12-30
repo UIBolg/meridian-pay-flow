@@ -92,7 +92,7 @@ function SettingsPage() {
         <Initials name={owner.name} className="size-14 text-base" />
         <div className="min-w-0 flex-1">
           <p className="text-xl font-bold break-words">{t(owner.name)}</p>
-          <p className="truncate text-sm text-muted-foreground">{owner.email}</p>
+          <p className="text-sm break-words text-muted-foreground">{owner.email}</p>
         </div>
       </div>
 

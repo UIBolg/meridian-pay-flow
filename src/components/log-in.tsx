@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CodeFields, ResendButton, SubmitButton, SuccessPanel } from "@/components/form-parts";
 import { LogoMark } from "@/components/icons";
-import { BottomBar, BackTitle, Field, PasswordField, StepTitle } from "@/components/kit";
+import { BottomBar, BackTitle, Field, PasswordField, StepTitle, Title } from "@/components/kit";
 import { forgetPin, wantsLogInCode } from "@/lib/account";
 import {
   cleanEmail,
@@ -132,7 +132,7 @@ export function LogIn({
           >
             <LogoMark className="size-11" />
           </span>
-          <h1 className="mt-4 text-2xl font-bold">{t("Welcome to Wared")}</h1>
+          <Title className="mt-4 text-2xl">{t("Welcome to Wared")}</Title>
           <p className="mt-1 text-sm text-balance text-muted-foreground">
             {t("Send invoices, get paid and see where your money goes.")}
           </p>

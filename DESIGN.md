@@ -29,6 +29,10 @@
 - **Forms:** fields and form buttons (`btn-form`) are 56px high with a 20px radius (`rounded-xl`), and the label is centered. The second button on a screen is the same size, white with a border (`btn-quiet`). The arrow in a circle (`btn-main`) is only for "Send money" on Home, nowhere else. "New invoice" under it has the same shape in soft navy, with a plus and no circle. Small 44px buttons and choices are pills.
 - **Parts:** build screens from `src/components/kit.tsx` before writing new markup.
 - **Motion:** feedback on tap only (`press`), plus a check mark when something is done, a spinner while waiting and the splash screen, which shrinks into the logo on the login screen. Reduced-motion settings are respected.
+- **Screens:** phones and tablets fill their own screen, and on a tablet the content stays in a column as wide as a phone (`px-side`). Only a computer draws the phone frame (`framed`).
+- **Large text:** rows, titles and buttons grow and wrap (`min-h`, never a fixed height on text), and the amount moves under the name. Check it at 200%.
+- **Screen readers:** use `Title` for the name of every screen and step. It takes the focus, so reading starts there.
+- **Undo:** use `toastUndo` for anything that can be taken back. It stays for 8 seconds.
 - **Touch and contrast:** tap areas are at least 44px (chart bars: 24px wide). Text meets WCAG AA.
 - **Language:** every text goes through `t()` and has an Arabic line in `src/lib/arabic.ts`. Use start and end, never left and right. Money, digits and keypads stay left to right.
 - **Words:** short and plain, one word for each thing: "contact" for anyone who sends or gets money, "Not paid" (never "Unpaid"), "two-step login", "Go to Home". Say what happens, not how it works. An error says what is wrong and what to do. Demo limits are always stated.

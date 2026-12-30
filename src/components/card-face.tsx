@@ -31,7 +31,7 @@ export function CardFace({
       )}
     >
       <span className="flex items-center justify-between gap-3 text-sm">
-        <span className="min-w-0 truncate text-base font-semibold">{t(label)}</span>
+        <span className="line-clamp-2 min-w-0 text-base font-semibold break-words">{t(label)}</span>
         <span className="flex shrink-0 items-center gap-3">
           {frozen && (
             <span className="rounded-full bg-primary-foreground px-2.5 py-1 text-xs font-bold text-foreground">

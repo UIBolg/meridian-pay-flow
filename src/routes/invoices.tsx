@@ -227,21 +227,23 @@ function InvoiceRow({ invoice, onClick }: { invoice: Invoice; onClick: () => voi
     <li>
       <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
         <Initials name={invoice.client} />
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-base font-semibold break-words">
-            {t(invoice.client)}
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="min-w-0 flex-[1_1_5em]">
+            <span className="line-clamp-2 text-base font-semibold break-words">
+              {t(invoice.client)}
+            </span>
+            <span className="line-clamp-2 text-sm text-muted-foreground">
+              {invoice.number && !invoice.cancelled
+                ? `${invoice.number} · ${t("Due {date}", { date: dayLabel(invoice.due) })}`
+                : [invoice.number, t(invoice.work)].filter(Boolean).join(" · ")}
+            </span>
           </span>
-          <span className="line-clamp-2 text-sm text-muted-foreground">
-            {invoice.number && !invoice.cancelled
-              ? `${invoice.number} · ${t("Due {date}", { date: dayLabel(invoice.due) })}`
-              : [invoice.number, t(invoice.work)].filter(Boolean).join(" · ")}
+          <span className="ms-auto flex flex-col items-end gap-1">
+            <span className="text-base font-bold whitespace-nowrap tabular-nums max-[359px]:text-sm">
+              {money(isOpen(invoice) ? leftOf(invoice) : invoice.amount)}
+            </span>
+            <Status status={statusOf(invoice)} />
           </span>
-        </span>
-        <span className="flex flex-col items-end gap-1">
-          <span className="text-base font-bold whitespace-nowrap tabular-nums max-[359px]:text-sm">
-            {money(isOpen(invoice) ? leftOf(invoice) : invoice.amount)}
-          </span>
-          <Status status={statusOf(invoice)} />
         </span>
       </button>
     </li>

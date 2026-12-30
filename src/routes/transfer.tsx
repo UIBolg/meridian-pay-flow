@@ -26,6 +26,7 @@ import {
   PopUp,
   SearchField,
   Sheet,
+  Title,
 } from "@/components/kit";
 import { SuccessPanel } from "@/components/form-parts";
 import { PersonForm } from "@/components/person-form";
@@ -266,9 +267,9 @@ function TransferPage() {
       <div data-focus-flow className="flow text-center">
         <div role="status" className="my-auto px-4">
           <SpinnerIcon className="mx-auto size-12 animate-spin text-accent motion-reduce:animate-none" />
-          <h1 className="mt-5 text-xl font-bold">
+          <Title className="mt-5 text-xl">
             {t("Sending {amount}", { amount: money(numeric) })}
-          </h1>
+          </Title>
           <p className="mt-2 text-sm break-words text-muted-foreground">
             {t("To {name}. This can take a few seconds.", { name: t(person.name) })}
           </p>
@@ -283,7 +284,7 @@ function TransferPage() {
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-destructive-soft text-destructive">
             <CloseIcon className="size-8" />
           </span>
-          <h1 className="mt-5 text-xl font-bold">{t("Money not sent")}</h1>
+          <Title className="mt-5 text-xl">{t("Money not sent")}</Title>
           <p className="mt-2 text-sm text-balance text-muted-foreground">{formProblem(problem)}</p>
           <p className="mt-2 text-sm font-semibold text-balance">
             {t("{amount} is still in your account.", { amount: money(numeric) })}
@@ -361,7 +362,7 @@ function TransferPage() {
                 {person && t(person.name)}
               </span>
               {person && (
-                <span className="block truncate text-sm text-muted-foreground">
+                <span className="line-clamp-2 text-sm text-muted-foreground">
                   {accountOf(person)}
                 </span>
               )}
@@ -601,7 +602,7 @@ function TransferPage() {
             )}
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <PageTitle title={t("Send money")} detail={available} />
             {addButton}
           </div>

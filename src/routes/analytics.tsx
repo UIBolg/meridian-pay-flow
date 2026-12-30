@@ -81,7 +81,8 @@ function AnalyticsPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* Two columns, or one when the text is large. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(max(8em,40%),1fr))] gap-3">
         <section className="rounded-2xl bg-card p-4 shadow-card">
           <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
             <MoneyOutIcon />
@@ -100,7 +101,7 @@ function AnalyticsPage() {
             {money(totalIncome)}
           </p>
         </section>
-        <Panel className="col-span-2">
+        <Panel className="col-span-full">
           <span className="grid size-10 place-items-center rounded-full bg-primary-soft">
             <WalletIcon />
           </span>

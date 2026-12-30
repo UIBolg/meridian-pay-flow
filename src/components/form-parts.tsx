@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckIcon, SpinnerIcon } from "@/components/icons";
-import { CodeField, Panel } from "@/components/kit";
+import { CodeField, Panel, Title } from "@/components/kit";
 import { formProblem } from "@/lib/form";
 import { t } from "@/lib/i18n";
 import type { Problem } from "@/lib/user";
@@ -98,7 +98,7 @@ export function SuccessPanel({
       <span className="animate-pop mx-auto grid size-16 short:size-14 place-items-center rounded-full bg-success text-success-foreground">
         <CheckIcon className="size-8" />
       </span>
-      <h1 className="mt-5 text-xl short:mt-3 font-bold">{title}</h1>
+      <Title className="mt-5 text-xl short:mt-3">{title}</Title>
       {children}
       <p className="mt-2 text-sm text-balance break-words text-primary-muted">{detail}</p>
     </Panel>

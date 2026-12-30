@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -55,7 +55,7 @@ export function Section({
 }) {
   return (
     <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-base font-bold">{title}</h2>
         {aside && <span className="shrink-0 text-sm text-muted-foreground">{aside}</span>}
       </div>
@@ -64,10 +64,27 @@ export function Section({
   );
 }
 
+/**
+ * The name of a screen or a step. It takes the focus when it changes, so a screen reader starts
+ * there, unless something is being typed.
+ */
+export function Title({ className, children }: { className?: string; children: string }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!(document.activeElement instanceof HTMLInputElement))
+      title.current?.focus({ preventScroll: true });
+  }, [children]);
+  return (
+    <h1 ref={title} tabIndex={-1} className={cn("font-bold outline-none", className)}>
+      {children}
+    </h1>
+  );
+}
+
 export function PageTitle({ title, detail }: { title: string; detail: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <Title className="text-2xl">{title}</Title>
       <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
     </div>
   );
@@ -94,7 +111,9 @@ export function RowText({ label, value }: { label: string; value?: ReactNode }) 
     <>
       <span className="min-w-0 flex-1 font-semibold">{label}</span>
       {value !== undefined && (
-        <span className="min-w-0 truncate text-sm text-muted-foreground">{value}</span>
+        <span className="line-clamp-2 min-w-0 text-end text-sm break-words text-muted-foreground">
+          {value}
+        </span>
       )}
       <ChevronIcon className="size-4 shrink-0 text-muted-foreground" />
     </>
@@ -184,7 +203,7 @@ export function AddButton({ label, onClick }: { label: string; onClick: () => vo
   return (
     <button
       onClick={onClick}
-      className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
+      className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
     >
       <PlusIcon /> {t("Add")}
       <span className="sr-only"> {label}</span>
@@ -203,23 +222,30 @@ export function BigMoney({
   className?: string;
 }) {
   const mark = sign && (value < 0 ? "−" : "+");
+  const [whole, fils] = amountOnly(value).split(".");
   const unit = <span className="text-[0.55em] font-semibold">{currency()}</span>;
   return (
     <p
       className={cn(
-        "whitespace-nowrap text-4xl font-bold tabular-nums tracking-tight max-[359px]:text-3xl",
+        "text-4xl font-bold tabular-nums tracking-tight max-[359px]:text-3xl",
         className,
       )}
     >
       <span className="sr-only">{money(value, { sign: !!sign })}</span>
-      <span aria-hidden="true" className="inline-flex items-baseline gap-1.5 rtl:flex-row-reverse">
+      <span
+        aria-hidden="true"
+        className="inline-flex flex-wrap items-baseline gap-x-1.5 rtl:flex-row-reverse"
+      >
         <span>
           {!isArabic() && mark}
           {unit}
         </span>
         <span dir="ltr">
           {isArabic() && mark}
-          {amountOnly(value)}
+          {whole}
+          {/* Very large text can break here. */}
+          <wbr />
+          {fils && `.${fils}`}
         </span>
       </span>
     </p>
@@ -279,24 +305,27 @@ export function TxnRow({ txn }: { txn: Txn }) {
     <li>
       <Link to="/payments" search={{ id: txn.id }} className="press flex items-center gap-3 py-3">
         <TxnIcon txn={txn} />
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-base font-semibold break-words">{t(txn.merchant)}</p>
-          <p className="truncate text-sm text-muted-foreground">
-            {isOnTheWay(txn) && `${t("On the way")} · `}
-            {txnType(txn)}
-            {txn.note && !txn.invoiceNumbers?.includes(Number(txn.note)) && ` · ${txn.note}`}
-          </p>
-        </div>
-        <div className="text-end">
-          <p
-            className={cn(
-              "text-base font-bold whitespace-nowrap tabular-nums max-[359px]:text-sm",
-              incoming && "text-success",
-            )}
-          >
-            {money(txn.amount, { sign: true })}
-          </p>
-          <p className="text-sm text-muted-foreground">{dayLabel(txn.day)}</p>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+          {/* With large text, the amount moves under the name. */}
+          <div className="min-w-0 flex-[1_1_5em]">
+            <p className="line-clamp-2 text-base font-semibold break-words">{t(txn.merchant)}</p>
+            <p className="line-clamp-2 text-sm break-words text-muted-foreground">
+              {isOnTheWay(txn) && `${t("On the way")} · `}
+              {txnType(txn)}
+              {txn.note && !txn.invoiceNumbers?.includes(Number(txn.note)) && ` · ${txn.note}`}
+            </p>
+          </div>
+          <div className="ms-auto text-end">
+            <p
+              className={cn(
+                "text-base font-bold whitespace-nowrap tabular-nums max-[359px]:text-sm",
+                incoming && "text-success",
+              )}
+            >
+              {money(txn.amount, { sign: true })}
+            </p>
+            <p className="text-sm text-muted-foreground">{dayLabel(txn.day)}</p>
+          </div>
         </div>
       </Link>
     </li>
@@ -365,7 +394,7 @@ export function Sheet({ className, children }: { className?: string; children: R
   return (
     <div
       className={cn(
-        "-mx-4 -mb-6 shrink-0 rounded-t-2xl bg-card px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift",
+        "-mx-side -mb-6 shrink-0 rounded-t-2xl bg-card px-side pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift",
         className,
       )}
     >
@@ -414,7 +443,7 @@ export function PopUp({
         <Dialog.Overlay className="absolute inset-0 z-40 bg-primary/50" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="absolute inset-x-0 bottom-0 z-50 rounded-t-2xl bg-card px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift outline-none motion-safe:animate-slide-up"
+          className="absolute inset-x-0 bottom-0 z-50 rounded-t-2xl bg-card px-side pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift outline-none motion-safe:animate-slide-up"
         >
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
           {children}
@@ -435,9 +464,9 @@ export function BackTitle({
   aside?: ReactNode;
 }) {
   return (
-    <div className="flex h-11 items-center gap-3">
+    <div className="flex min-h-11 items-center gap-3">
       {onBack && <BackButton onBack={onBack} />}
-      <h1 className="min-w-0 flex-1 truncate text-xl font-bold">{title}</h1>
+      <Title className="line-clamp-2 min-w-0 flex-1 text-xl break-words">{title}</Title>
       {aside}
     </div>
   );
@@ -798,7 +827,7 @@ export function Choices<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "press h-11 flex-1 rounded-lg text-sm font-semibold",
+            "press min-h-11 min-w-0 flex-1 rounded-lg px-1 text-sm break-words font-semibold",
             value === o.value ? "bg-card" : "text-muted-foreground",
           )}
         >

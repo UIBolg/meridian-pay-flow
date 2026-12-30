@@ -2,26 +2,26 @@
 @import "@fontsource-variable/manrope/wght.css";
 @import "@fontsource-variable/readex-pro/wght.css";
 @source "../src";
-/* Only the toast is used from the UI library. Skipping the rest keeps the stylesheet small. */
-@source not "../src/components/ui";
-@source "../src/components/ui/sonner.tsx";
-
 @custom-variant dark (&:is(.dark *));
-/* Height check keeps phones in landscape full-screen instead of framed. */
-@custom-variant framed (@media (min-width: 640px) and (min-height: 600px));
+/* A computer: a big screen with a mouse. Phones and tablets fill their own screen. */
+@custom-variant framed (@media (min-width: 640px) and (min-height: 600px) and (hover: hover) and (pointer: fine));
 /* Screens with little height. The phone frame takes 96px, so it counts as shorter than the window. */
 @custom-variant short {
-  @media (max-height: 765px), (min-width: 640px) and (min-height: 600px) and (max-height: 861px) {
+  @media (max-height: 765px),
+    (min-width: 640px) and (min-height: 600px) and (hover: hover) and (pointer: fine) and (max-height: 861px) {
     @slot;
   }
 }
 @custom-variant tiny {
-  @media (max-height: 625px), (min-width: 640px) and (min-height: 600px) and (max-height: 721px) {
+  @media (max-height: 625px),
+    (min-width: 640px) and (min-height: 600px) and (hover: hover) and (pointer: fine) and (max-height: 721px) {
     @slot;
   }
 }
 
 @theme inline {
+  /* The space beside a screen. On a tablet it grows, so lines and buttons stay as wide as on a phone. */
+  --spacing-side: max(1rem, calc((100cqw - 32rem) / 2));
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
@@ -52,8 +52,6 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);
   --color-destructive-soft: var(--destructive-soft);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -90,8 +88,6 @@
   --success: oklch(0.52 0.125 162.5);
   --success-foreground: oklch(0.99 0.003 247.858);
   --success-soft: oklch(0.955 0.043 163);
-  --warning: oklch(0.769 0.163 70);
-  --warning-soft: oklch(0.964 0.05 85);
   --destructive: oklch(0.55 0.2 25.3);
   --destructive-soft: oklch(0.955 0.025 25);
   --destructive-foreground: oklch(0.99 0.003 247.858);
@@ -176,7 +172,7 @@
 
 /* Only "Send money" on Home. It is the one button with an arrow in a circle. */
 @utility btn-main {
-  @apply press flex h-14 w-full items-center justify-between rounded-full bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
+  @apply press flex min-h-14 w-full items-center justify-between rounded-full bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
 }
 
 /* A screen that is at least as tall as the phone, so its button can sit at the bottom. */
@@ -186,16 +182,16 @@
 
 /* The button at the end of a form. */
 @utility btn-form {
-  @apply press flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
+  @apply press flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
 }
 
 @utility btn-quiet {
-  @apply press flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold;
+  @apply press flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-base font-bold;
 }
 
 /* Delete, cancel and other steps that can't be taken back. It never looks like the main button. */
 @utility btn-delete {
-  @apply press flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold text-destructive;
+  @apply press flex min-h-12 w-full items-center justify-center rounded-xl text-sm font-bold text-destructive;
 }
 
 /* A paper receipt, torn off along the bottom. */

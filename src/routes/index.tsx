@@ -169,7 +169,7 @@ function Dashboard() {
                 <CardIcon />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">
+                <span className="line-clamp-2 text-sm font-semibold">
                   {t("{name} is near its limit", { name: t(card.label) })}
                 </span>
                 <span className="block text-xs text-muted-foreground">
