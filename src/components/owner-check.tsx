@@ -10,6 +10,8 @@ type Props = {
   detail: string;
   onPass: () => void;
   onUsePin: () => void;
+  /** What the second button says when there is no PIN to use. */
+  other?: string | undefined;
   onClose: () => void;
 };
 
@@ -17,9 +19,13 @@ type Props = {
  * Face ID or fingerprint before anything sensitive. The installed app asks the phone. A browser
  * can't, so there it is a sample, and it says so.
  */
-export function OwnerCheck({ open, ...props }: Props & { open: boolean }) {
+export function OwnerCheck({
+  open,
+  overLock = false,
+  ...props
+}: Props & { open: boolean; overLock?: boolean }) {
   return (
-    <PopUp title={title()} open={open} onClose={props.onClose}>
+    <PopUp overLock={overLock} title={title()} open={open} onClose={props.onClose}>
       <Check {...props} />
     </PopUp>
   );
@@ -27,7 +33,7 @@ export function OwnerCheck({ open, ...props }: Props & { open: boolean }) {
 
 const title = () => t(usesFace ? "Confirm with Face ID" : "Confirm with your fingerprint");
 
-function Check({ detail, onPass, onUsePin }: Props) {
+function Check({ detail, onPass, onUsePin, other = t("Use PIN instead") }: Props) {
   const [state, setState] = useState<"waiting" | "failed" | "done">("waiting");
   const latest = useRef({ detail, onPass, onUsePin });
   useEffect(() => {
@@ -102,7 +108,7 @@ function Check({ detail, onPass, onUsePin }: Props) {
         </p>
       )}
       <button onClick={onUsePin} disabled={done} className="btn-quiet mt-6 disabled:opacity-50">
-        {t("Use PIN instead")}
+        {other}
       </button>
       {state === "failed" && (
         <button onClick={() => setState("waiting")} className="btn-form mt-3">

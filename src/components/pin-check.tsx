@@ -35,6 +35,7 @@ function PinPad({
 }) {
   const [pin, setDigits] = useState("");
   const checking = useRef(false);
+  const screen = useRef<HTMLDivElement>(null);
   useBackButton(onBack, true);
 
   const press = (key: string) => {
@@ -61,6 +62,8 @@ function PinPad({
   });
   useEffect(() => {
     const listen = (e: KeyboardEvent) => {
+      // Hidden behind the lock screen, which has its own PIN.
+      if (!screen.current?.offsetParent) return;
       if (/^\d$/.test(e.key)) latest.current(e.key);
       else if (e.key === "Backspace") latest.current("back");
     };
@@ -69,7 +72,7 @@ function PinPad({
   }, []);
 
   return (
-    <div data-focus-flow className="flow">
+    <div ref={screen} data-focus-flow className="flow">
       {step === undefined ? (
         <BackTitle title={title} onBack={onBack} />
       ) : (

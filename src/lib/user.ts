@@ -41,6 +41,8 @@ export const spaced = (iban: string) => iban.replace(/(.{4})(?=.)/g, "$1 ");
 const USERS_KEY = "wared-users";
 const SESSION_KEY = "wared-session";
 const LAST_EMAIL_KEY = "wared-last-email";
+/** Who logged in on this phone and didn't log out. */
+const KNOWN_KEY = "wared-known";
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -63,7 +65,7 @@ let users = read<SavedUser[]>(USERS_KEY, []);
 const find = (id: string | null): User | null =>
   id === sampleUser.id ? sampleUser : (users.find((u) => u.id === id) ?? null);
 
-/** Like a real bank app, it asks to log in again after it is closed. */
+/** Ends when the app is closed. */
 function savedSession() {
   try {
     return sessionStorage.getItem(SESSION_KEY);
@@ -72,8 +74,51 @@ function savedSession() {
   }
 }
 
-let user = find(savedSession());
+let user = find(savedSession() ?? read<string | null>(KNOWN_KEY, null));
 const listeners = new Set<() => void>();
+
+/** Someone who is known here only needs Face ID or the PIN after the app was closed or left open. */
+let locked = !!user && !savedSession();
+const lockListeners = new Set<() => void>();
+export const useLocked = () =>
+  useSyncExternalStore(
+    (listener) => {
+      lockListeners.add(listener);
+      return () => {
+        lockListeners.delete(listener);
+      };
+    },
+    () => locked,
+    () => false,
+  );
+function setLocked(next: boolean) {
+  if (locked === next) return;
+  locked = next;
+  saveSession();
+  lockListeners.forEach((notify) => notify());
+}
+export const lock = () => user && setLocked(true);
+export const unlock = () => setLocked(false);
+
+function saveSession() {
+  try {
+    if (user && !locked) sessionStorage.setItem(SESSION_KEY, user.id);
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // The person stays signed in until the page is loaded again.
+  }
+}
+
+/** Locks the app when it comes back after some minutes in the background. Call once. */
+export function lockWhenAway(minutes = 3) {
+  let left = 0;
+  const listen = () => {
+    if (document.visibilityState === "hidden") left = Date.now();
+    else if (left && Date.now() - left >= minutes * 60_000) lock();
+  };
+  document.addEventListener("visibilitychange", listen);
+  return () => document.removeEventListener("visibilitychange", listen);
+}
 
 export const currentUser = () => user;
 
@@ -90,14 +135,12 @@ export function onUserChange(listener: () => void) {
 /** The signed-in person, or null when signed out. */
 export const useUser = () => useSyncExternalStore(onUserChange, currentUser, () => null);
 
+/** Logs in, or logs out with null. After logging out the password is needed again. */
 export function openSession(id: string | null) {
   user = find(id);
-  try {
-    if (user) sessionStorage.setItem(SESSION_KEY, user.id);
-    else sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // The person stays signed in until the page is loaded again.
-  }
+  setLocked(false);
+  saveSession();
+  write(KNOWN_KEY, user?.id ?? null);
   if (user) write(LAST_EMAIL_KEY, user.email);
   listeners.forEach((notify) => notify());
 }

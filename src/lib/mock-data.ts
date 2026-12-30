@@ -299,8 +299,6 @@ export type Person = {
   /** The end of the account number, or the whole CliQ name. */
   last4: string;
   kind?: "person" | "business" | undefined;
-  phone?: string | undefined;
-  email?: string | undefined;
   /** Picked for them when money is sent. */
   purpose?: Purpose | undefined;
 };

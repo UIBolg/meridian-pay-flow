@@ -249,20 +249,53 @@ export const cardKinds = {
 };
 export type CardKind = keyof typeof cardKinds;
 
-/** The newest card comes first. It lasts three years. */
+/** The newest card comes first. */
 export function addCard(label: string, kind: CardKind, limit: number) {
-  const now = new Date();
   const card: Card = {
     id: newId(),
     label,
-    last4: String(Math.floor(1000 + Math.random() * 9000)),
-    expiry: `${String(now.getMonth() + 1).padStart(2, "0")}/${(now.getFullYear() + 3) % 100}`,
+    last4: newLast4(),
+    expiry: newExpiry(),
     network: cardKinds[kind].network,
     limit,
     frozen: false,
   };
   update({ cards: [card, ...account.cards] });
   return card;
+}
+
+/** Made up from the card's id. The last check fails on purpose, so it can't be anyone's real card. */
+export function cardSecrets({ id, last4, network }: Card) {
+  const seed = [...`${id}${last4}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1e9, 7);
+  const start = network === "VISA" ? "4" : "5";
+  const number = start + String(seed).padStart(11, "0") + last4;
+  const luhn = [...number].reverse().reduce((all, d, i) => {
+    const n = Number(d) * (i % 2 ? 2 : 1);
+    return all + (n > 9 ? n - 9 : n);
+  }, 0);
+  const real = luhn % 10 === 0;
+  return {
+    number: real ? `${start}9${number.slice(2)}` : number,
+    cvv: String(seed % 1000).padStart(3, "0"),
+  };
+}
+
+const newLast4 = () => String(Math.floor(1000 + Math.random() * 9000));
+/** Cards last three years. */
+function newExpiry() {
+  const now = new Date();
+  return `${String(now.getMonth() + 1).padStart(2, "0")}/${(now.getFullYear() + 3) % 100}`;
+}
+
+/** Same name, limit and activity, with a new number. Returns the end of it. */
+export function replaceCard(cardId: string) {
+  const last4 = newLast4();
+  update({
+    cards: account.cards.map((c) =>
+      c.id === cardId ? { ...c, last4, expiry: newExpiry(), frozen: false } : c,
+    ),
+  });
+  return last4;
 }
 
 export function setFrozen(cardId: string, frozen: boolean) {
@@ -469,6 +502,12 @@ export function monthsOf(transactions: Txn[], count: number) {
     };
   });
 }
+
+/** Money in and out of some payments. */
+export const totalsOf = (transactions: Txn[]) => ({
+  income: sum(transactions.filter((x) => x.amount > 0)),
+  spent: sum(transactions.filter((x) => x.amount < 0)),
+});
 
 /** The payments in the same months as `monthsOf`. */
 export const inMonths = (transactions: Txn[], months: { key: string }[]) =>

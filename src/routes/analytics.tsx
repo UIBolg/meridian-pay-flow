@@ -200,7 +200,7 @@ function AnalyticsPage() {
             {topMerchants.map((m) => (
               <li key={m.name} className="flex items-center gap-3 py-3">
                 <TxnIcon txn={{ amount: -m.amount, category: m.category, cardId: "card" }} />
-                <p className="min-w-0 line-clamp-2 flex-1 text-base font-semibold">{t(m.name)}</p>
+                <p className="min-w-0 flex-1 break-words text-base font-semibold">{t(m.name)}</p>
                 <p className="text-base font-bold tabular-nums">{money(m.amount)}</p>
               </li>
             ))}

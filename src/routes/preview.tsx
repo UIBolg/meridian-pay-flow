@@ -6,7 +6,7 @@ import { BackTitle, Choices, Section } from "@/components/kit";
 import { t } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
 import { setPreview, usePreview } from "@/lib/preview";
-import { openSession } from "@/lib/user";
+import { lock, openSession } from "@/lib/user";
 
 export const Route = createFileRoute("/preview")({
   head: () => ({ meta: [{ title: "Demo tools — Wared" }] }),
@@ -58,6 +58,9 @@ function PreviewPage() {
           />
         </div>
       </Section>
+      <button onClick={() => lock()} className="btn-quiet">
+        {t("Lock the app")}
+      </button>
       {owner.id === sampleUser.id && (
         <button
           onClick={() => toastUndo(t("The sample data is back"), resetAccount())}

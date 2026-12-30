@@ -147,8 +147,8 @@ const cell = (value: string | number) => {
   return `"${text.replace(/"/g, '""')}"`;
 };
 
-/** Saves payments as a file that opens in Excel. Never includes the balance. */
-export async function downloadPayments(txns: Txn[]) {
+/** Saves payments as a file that opens in Excel. Never includes the balance. `month` is like "2026-12". */
+export async function downloadPayments(txns: Txn[], month = "") {
   const rows = [
     ["Date", "Name", "Type", "Invoice", "Money in", "Money out", "Note"].map((h) => t(h)),
     ...txns.map((x) => [
@@ -163,7 +163,7 @@ export async function downloadPayments(txns: Txn[]) {
   ];
   // The first character tells Excel that the file has Arabic letters.
   const data = "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
-  const file = new File([data], `wared-payments-${dayKey()}.csv`, { type: "text/csv" });
+  const file = new File([data], `wared-payments-${month || dayKey()}.csv`, { type: "text/csv" });
   try {
     if ((await giveFile(file)) === "saved") toast(t("Your file is ready. It opens in Excel."));
   } catch {

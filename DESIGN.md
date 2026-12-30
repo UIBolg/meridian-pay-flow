@@ -18,6 +18,10 @@
 - **Empty screens:** when there is nothing at all, `EmptyState` says what will be here and has one button. Search, filters, charts and titles with nothing under them are hidden. When only one filter is empty, one short line says so.
 - **Clients:** a client only needs a name. The account is asked for when money goes to them.
 - **Demo tools:** they live on their own page at the end of Settings. Anything that plays the client's part sits in a card whose title starts with "Demo".
+- **Cards:** the tab is a list of cards with how much of each limit is used. A tap opens the card's own screen: number, limit, activity, freeze and "Lost or stolen card". The number needs Face ID or the PIN, and hides again after a minute.
+- **Payments:** one group for each month with what came in and went out. "Download" has the same payments that are on screen.
+- **Logging in:** the password and the code are for a new phone, or after "Log out". After that the app opens with Face ID, a fingerprint or the PIN. It locks after 3 minutes in the background, and whatever was open is still there after unlocking. A PIN is never created on the lock screen.
+- **Contacts:** only what sending money needs. Never ask for something that the app doesn't use.
 - **Moving money:** a transfer waits on its own screen, then says "Transfer sent" or "Money not sent". It is never "sent" without an answer. Money that takes days says "On the way" in Payments.
 - **Numbers:** every total and chart is added up from the list of payments (`src/lib/account.ts`). Never type a total by hand.
 - **Going back:** "back" in the browser or on Android goes one step back, never out of a half-finished transfer (`useBackButton`).

@@ -28,11 +28,12 @@ import {
   leftOf,
   match,
   matches,
+  totalsOf,
   unmatch,
   unmatched,
   useAccount,
 } from "@/lib/account";
-import { amountOnly, dayLabel, money, t } from "@/lib/i18n";
+import { amountOnly, dayLabel, formatDate, money, t } from "@/lib/i18n";
 import type { Txn } from "@/lib/mock-data";
 import { successFeedback, useBackButton } from "@/lib/native";
 import { downloadPayments, shareReceipt } from "@/lib/share";
@@ -52,11 +53,15 @@ const filters = [
   { label: "Money out", value: "out" },
 ] as const;
 
+const monthLabel = (key: string) =>
+  formatDate(new Date(`${key}-15T12:00`), { month: "long", year: "numeric" });
+
 function PaymentsPage() {
   const { transactions } = useAccount();
   const { id } = Route.useSearch();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [month, setMonth] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]["value"]>("all");
   const open = transactions.find((x) => x.id === id);
   // Opened from Home, Cards or an invoice: go back there, not to the list.
@@ -84,6 +89,7 @@ function PaymentsPage() {
 
   const list = transactions.filter(
     (x) =>
+      x.day.startsWith(month) &&
       (filter === "all" || (filter === "in") === x.amount > 0) &&
       matches(query, [
         x.merchant,
@@ -96,21 +102,14 @@ function PaymentsPage() {
       ]),
   );
 
+  const months = [...new Set(transactions.map((x) => x.day.slice(0, 7)))];
+  const groups = months
+    .map((key) => ({ key, txns: list.filter((x) => x.day.startsWith(key)) }))
+    .filter((g) => g.txns.length > 0);
+
   return (
     <div>
-      <BackTitle
-        title={t("Payments")}
-        onBack={back}
-        aside={
-          <button
-            onClick={() => void downloadPayments(list)}
-            disabled={list.length === 0}
-            className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground disabled:bg-border disabled:text-muted-foreground"
-          >
-            <DownloadIcon /> {t("Download")}
-          </button>
-        }
-      />
+      <BackTitle title={t("Payments")} onBack={back} />
       <div className="mt-4 space-y-3">
         <SearchField
           value={query}
@@ -123,23 +122,65 @@ function PaymentsPage() {
           value={filter}
           onChange={setFilter}
         />
+        {/* The download has the same payments that are on screen. */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="relative min-w-0">
+            <select
+              aria-label={t("Month")}
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="press h-11 w-full appearance-none truncate rounded-full bg-card ps-5 pe-11 text-base font-semibold shadow-card"
+            >
+              <option value="">{t("All months")}</option>
+              {months.map((key) => (
+                <option key={key} value={key}>
+                  {monthLabel(key)}
+                </option>
+              ))}
+            </select>
+            <ChevronIcon className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 rotate-90" />
+          </div>
+          <button
+            onClick={() => void downloadPayments(list, month)}
+            disabled={list.length === 0}
+            className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground disabled:bg-border disabled:text-muted-foreground"
+          >
+            <DownloadIcon /> {t("Download")}
+          </button>
+        </div>
       </div>
-      <ul className="mt-5 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
-        {list.map((x) => (
-          <TxnRow key={x.id} txn={x} />
-        ))}
-        {list.length === 0 && (
-          <li className="py-6 text-center text-sm text-muted-foreground">
-            {t(
-              query.trim()
-                ? "No payments match. Try another name or amount."
-                : filter === "in"
-                  ? "No money in yet."
-                  : "No money out yet.",
-            )}
-          </li>
-        )}
-      </ul>
+      {groups.map(({ key, txns }) => {
+        const { income, spent } = totalsOf(txns);
+        return (
+          <section key={key} className="mt-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+              <h2 className="text-base font-bold">{monthLabel(key)}</h2>
+              <p className="flex flex-wrap gap-x-3 text-sm tabular-nums">
+                {income > 0 && (
+                  <span className="text-success">{money(income, { sign: true })}</span>
+                )}
+                {spent > 0 && <span>{money(-spent, { sign: true })}</span>}
+              </p>
+            </div>
+            <ul className="mt-2 divide-y divide-border rounded-2xl bg-card px-5 py-1 shadow-card">
+              {txns.map((x) => (
+                <TxnRow key={x.id} txn={x} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {list.length === 0 && (
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          {t(
+            query.trim()
+              ? "No payments match. Try another name or amount."
+              : filter === "in"
+                ? "No money in yet."
+                : "No money out yet.",
+          )}
+        </p>
+      )}
     </div>
   );
 }

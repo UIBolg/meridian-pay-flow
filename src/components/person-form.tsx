@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import {
   BottomBar,
   BackTitle,
@@ -13,21 +12,14 @@ import {
 } from "@/components/kit";
 import { PurposeChips } from "@/components/purpose-chips";
 import { accountOf, CLIQ, removePerson, savePerson, useAccount } from "@/lib/account";
-import {
-  cleanEmail,
-  cliqNameError,
-  emailError,
-  phoneError,
-  toCliqName,
-  toPhone,
-  useAsyncForm,
-} from "@/lib/form";
+import { cliqNameError, toCliqName, useAsyncForm } from "@/lib/form";
 import { banks, type Person } from "@/lib/mock-data";
 import { t, westernDigits } from "@/lib/i18n";
 import { useBackButton } from "@/lib/native";
+import { toastUndo } from "@/lib/undo";
 
 const OTHER_BANK = "other";
-const titles = ["Add a contact", "Their account", "Check the details"];
+const titles = ["Add a contact", "Check the details"];
 
 /** An account number, or a Jordanian IBAN. */
 const accountError = (number: string) =>
@@ -37,8 +29,8 @@ const accountError = (number: string) =>
     : number.length < 8 && t("Enter at least 8 digits");
 
 /**
- * Add a person in three short steps, or edit and delete the given one on a single screen. A client
- * pays you, so the first step is enough for them. Their account is asked for when you pay them.
+ * Add a person and check the details, or edit and delete the given one on a single screen. A client
+ * pays you, so a name is enough for them. Their account is asked for when you pay them.
  */
 export function PersonForm({
   person,
@@ -61,8 +53,6 @@ export function PersonForm({
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState(person?.kind ?? "person");
   const [name, setName] = useState(person ? t(person.name) : suggestedName);
-  const [phone, setPhone] = useState(person?.phone ?? "");
-  const [email, setEmail] = useState(person?.email ?? "");
   const [purpose, setPurpose] = useState(person?.purpose ?? null);
   const [way, setWay] = useState<"bank" | "cliq">(person?.bank === CLIQ ? "cliq" : "bank");
   const known = !person?.bank || person.bank === CLIQ || banks.includes(person.bank);
@@ -112,19 +102,16 @@ export function PersonForm({
       (client &&
         people.some((p) => t(p.name).toLowerCase() === name.trim().toLowerCase()) &&
         t("This client is already in your contacts")),
-    phone: !!phone && phoneError(phone),
-    email: !!email.trim() && emailError(cleanEmail(email)),
     bank: !cliq && !bank && t("Choose a bank"),
     otherBank: !cliq && bank === OTHER_BANK && !otherBank.trim() && t("Enter a bank"),
     number: !cliq && (((number || !oldNumber) && accountError(number)) || taken || false),
     cliqName: cliq && (cliqNameError(cliqName) || taken || false),
   };
-  const who = [errors.name, errors.phone, errors.email];
   const where = noAccount ? [] : [errors.bank, errors.otherBank, errors.number, errors.cliqName];
 
   const submit = () => {
-    if (!ready(person ? [...who, ...where] : ([who, where, []][step] ?? []))) return;
-    if (!person && !client && step < 2) {
+    if (!ready(step === 0 ? [errors.name, ...where] : [])) return;
+    if (!person && !client && step === 0) {
       startOver();
       setStep(step + 1);
       return;
@@ -136,8 +123,6 @@ export function PersonForm({
           name: person && name.trim() === t(person.name) ? person.name : name.trim(),
           ...account,
           kind,
-          phone: phone || undefined,
-          email: cleanEmail(email) || undefined,
           purpose: purpose ?? undefined,
         },
         person?.id,
@@ -164,30 +149,6 @@ export function PersonForm({
         value={name}
         onChange={(e) => setName(e.target.value)}
         error={tried && errors.name}
-      />
-      <Field
-        label={t("Mobile number (optional)")}
-        type="tel"
-        inputMode="numeric"
-        autoComplete="off"
-        dir="ltr"
-        placeholder="07XXXXXXXX"
-        value={phone}
-        onChange={(e) => setPhone(toPhone(e.target.value))}
-        error={tried && errors.phone}
-      />
-      <Field
-        label={t("Email (optional)")}
-        type="email"
-        inputMode="email"
-        autoComplete="off"
-        autoCapitalize="none"
-        dir="ltr"
-        maxLength={100}
-        placeholder="name@example.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        error={tried && errors.email}
       />
     </>
   );
@@ -304,9 +265,10 @@ export function PersonForm({
           )}
           {accountFields}
         </div>
-      ) : step < 2 ? (
+      ) : step === 0 ? (
         <div key={step} className="mt-5 space-y-5">
-          {step === 0 ? whoFields : accountFields}
+          {whoFields}
+          {!client && accountFields}
           {client && (
             <p className="text-sm text-muted-foreground">
               {t("You don't need their bank account. They pay you.")}
@@ -324,12 +286,6 @@ export function PersonForm({
           </div>
           <Details>
             <DetailRow label={t("Type")}>{t(isBusiness ? "Business" : "Personal")}</DetailRow>
-            {phone && (
-              <DetailRow label={t("Mobile number")}>
-                <span dir="ltr">{phone}</span>
-              </DetailRow>
-            )}
-            {email.trim() && <DetailRow label={t("Email")}>{cleanEmail(email)}</DetailRow>}
             {purpose && <DetailRow label={t("Usually for")}>{t(purpose)}</DetailRow>}
           </Details>
           <p className="mt-4 px-5 text-center text-sm text-balance text-muted-foreground">
@@ -345,9 +301,7 @@ export function PersonForm({
           type="button"
           onClick={() => {
             const undo = removePerson(person.id);
-            toast(t("{name} deleted", { name: t(person.name) }), {
-              action: { label: t("Undo"), onClick: undo },
-            });
+            toastUndo(t("{name} deleted", { name: t(person.name) }), undo);
             onBack();
           }}
           className="btn-delete mt-5"
@@ -358,7 +312,13 @@ export function PersonForm({
       <BottomBar>
         <button type="submit" className="btn-form">
           {t(
-            person ? "Save changes" : client ? "Add client" : step < 2 ? "Continue" : "Add contact",
+            person
+              ? "Save changes"
+              : client
+                ? "Add client"
+                : step === 0
+                  ? "Continue"
+                  : "Add contact",
           )}
         </button>
       </BottomBar>

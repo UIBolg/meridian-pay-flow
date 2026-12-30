@@ -1,11 +1,12 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { AnalyticsIcon, CardIcon, HomeIcon, InvoiceIcon, TransferIcon } from "@/components/icons";
+import { LockScreen } from "@/components/lock-screen";
 import { Splash } from "@/components/splash";
 import { Welcome } from "@/components/welcome";
 import { t, useLang } from "@/lib/i18n";
 import { goBackInScreen, leaveApp, listenForBack } from "@/lib/native";
-import { useUser } from "@/lib/user";
+import { lockWhenAway, useLocked, useUser } from "@/lib/user";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -29,6 +30,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lang = useLang();
   const user = useUser();
   const signedOut = !user;
+  const locked = useLocked();
+  /** Nothing is drawn behind the lock when the app opens. Later, what was open stays as it was. */
+  const [opened, setOpened] = useState(!locked);
+  useEffect(() => {
+    if (!locked) setOpened(true);
+  }, [locked]);
+  useEffect(() => lockWhenAway(), []);
   const tab = nav.findIndex((item) => item.to === pathname);
 
   useEffect(
@@ -70,18 +78,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             className={cn(
               "flex min-h-full flex-col",
               // Screens scroll under the floating bar, so they end above it.
-              signedOut
+              signedOut || locked
                 ? "pb-6"
                 : "pb-[calc(7.5rem+env(safe-area-inset-bottom))] group-has-data-focus-flow/shell:pb-6",
             )}
           >
             {/* A new key redraws the screen in the new language, or for another person. */}
-            <Fragment key={`${lang}-${user?.id}`}>{signedOut ? <Welcome /> : children}</Fragment>
+            <Fragment key={`${lang}-${user?.id}`}>
+              {signedOut ? (
+                <Welcome />
+              ) : (
+                <>
+                  {locked && <LockScreen />}
+                  {(!locked || opened) && (
+                    <div className={locked ? "hidden" : "contents"}>{children}</div>
+                  )}
+                </>
+              )}
+            </Fragment>
           </div>
         </main>
 
         {/* Hidden while signed out, or while a screen marks itself as a focused flow, so its button stays in view. */}
-        {!signedOut && (
+        {!signedOut && !locked && (
           <nav className="glass absolute inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-[1.75rem] p-1.5 group-has-data-focus-flow/shell:hidden">
             <div className="relative flex">
               {/* One pill slides between the tabs. It fades out on the middle one, and on screens that aren't a tab. */}

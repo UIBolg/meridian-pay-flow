@@ -29,6 +29,7 @@ import { tapFeedback, useBackButton } from "@/lib/native";
 import { amountOnly, currency, dayLabel, isArabic, money, t, westernDigits } from "@/lib/i18n";
 import { accountOf, isOnTheWay } from "@/lib/account";
 import type { Person, Txn } from "@/lib/mock-data";
+import { useLocked } from "@/lib/user";
 import { cn } from "@/lib/utils";
 
 /** The one dark surface on a screen. Only for the figure that matters most. */
@@ -392,19 +393,24 @@ export function PopUp({
   title,
   open,
   onClose,
+  overLock = false,
   children,
 }: {
+  /** The one sheet that can open while the app is locked. */
+  overLock?: boolean;
   /** Read aloud when it opens. */
   title: string;
   open: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
-  useBackButton(onClose, open);
+  const locked = useLocked();
+  const shown = open && locked === overLock;
+  useBackButton(onClose, shown);
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+    <Dialog.Root open={shown} onOpenChange={(next) => !next && onClose()}>
       {/* Stays inside the phone frame on large screens. */}
-      <Dialog.Portal container={open ? document.getElementById("app-frame") : null}>
+      <Dialog.Portal container={shown ? document.getElementById("app-frame") : null}>
         <Dialog.Overlay className="absolute inset-0 z-40 bg-primary/50" />
         <Dialog.Content
           aria-describedby={undefined}

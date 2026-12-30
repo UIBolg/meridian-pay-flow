@@ -162,6 +162,7 @@ function Dashboard() {
             <Link
               key={card.id}
               to="/cards"
+              search={{ id: card.id }}
               className="press flex items-center gap-3 rounded-2xl bg-card px-5 py-4 shadow-card"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-destructive-soft text-destructive">

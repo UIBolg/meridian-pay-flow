@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cardSecrets,
   groupsOf,
   inMonths,
   isOnTheWay,
   limitUsed,
   monthsOf,
   readAccount,
+  replaceCard,
+  setFrozen,
+  totalsOf,
   asSent,
   cancelInvoice,
   leftOf,
@@ -196,4 +200,43 @@ test("an IBAN has 30 characters, right check digits and the end of the account",
     assert.equal(BigInt(digits) % 97n, 1n);
     assert.equal(spaced(iban).replace(/ /g, ""), iban);
   }
+});
+
+test("a shown card number keeps its last digits and can't be a real card", () => {
+  for (const card of [...sampleCards, { ...sampleCards[0]!, id: "x", last4: "0000" }]) {
+    const { number, cvv } = cardSecrets(card);
+    assert.match(number, new RegExp(`^[45]\\d{11}${card.last4}$`));
+    assert.match(cvv, /^\d{3}$/);
+    const check = [...number].reverse().reduce((all, d, i) => {
+      const n = Number(d) * (i % 2 ? 2 : 1);
+      return all + (n > 9 ? n - 9 : n);
+    }, 0);
+    assert.notEqual(check % 10, 0);
+  }
+});
+
+test("a replaced card gets a new number and keeps its limit and activity", () => {
+  const before = readAccount().cards.find((c) => c.id === "c1")!;
+  const spent = spentOn(before, readAccount().transactions);
+  setFrozen("c1", true);
+  const last4 = replaceCard("c1");
+  const after = readAccount().cards.find((c) => c.id === "c1")!;
+  assert.equal(after.last4, last4);
+  assert.equal(after.frozen, false);
+  assert.equal(after.limit, before.limit);
+  assert.equal(spentOn(after, readAccount().transactions), spent);
+});
+
+test("the totals of the months add up to all payments", () => {
+  const months = [...new Set(txns.map((x) => x.day.slice(0, 7)))];
+  const parts = months.map((m) => totalsOf(txns.filter((x) => x.day.startsWith(m))));
+  const all = totalsOf(txns);
+  assert.equal(
+    parts.reduce((n, p) => n + fils(p.income), 0),
+    fils(all.income),
+  );
+  assert.equal(
+    parts.reduce((n, p) => n + fils(p.spent), 0),
+    fils(all.spent),
+  );
 });
