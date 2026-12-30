@@ -225,7 +225,6 @@ export const arabic: Record<string, string> = {
 
   // Contacts
   Contacts: "الأشخاص",
-  Add: "إضافة",
   "Tap a contact to edit or delete it.": "الضغط على الاسم للتعديل أو الحذف.",
   "Add a contact": "إضافة شخص",
   "Welcome to Wared": "أهلًا في وارد",
@@ -617,7 +616,6 @@ export const arabic: Record<string, string> = {
   "Use password instead": "استخدام كلمة المرور",
   "Unlock with Face ID": "فتح بواسطة Face ID",
   "Unlock with your fingerprint": "فتح بالبصمة",
-  "a card": "بطاقة",
   "To see the card number": "لعرض رقم البطاقة",
   "Copy card number": "نسخ رقم البطاقة",
   "Card number copied": "تم نسخ رقم البطاقة",

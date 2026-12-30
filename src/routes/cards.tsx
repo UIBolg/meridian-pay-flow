@@ -5,7 +5,7 @@ import { AddCard } from "@/components/add-card";
 import { CardFace } from "@/components/card-face";
 import { CardIcon, CopyIcon, EyeIcon, EyeOffIcon, FreezeIcon } from "@/components/icons";
 import {
-  AddButton,
+  AddRow,
   BackTitle,
   BottomBar,
   DetailRow,
@@ -97,17 +97,14 @@ function CardsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle
-          title={t("Cards")}
-          detail={
-            cards.length === 1
-              ? t("1 card · {active} active", { active: working })
-              : t("{n} cards · {active} active", { n: cards.length, active: working })
-          }
-        />
-        <AddButton label={t("a card")} onClick={() => setAdding(true)} />
-      </div>
+      <PageTitle
+        title={t("Cards")}
+        detail={
+          cards.length === 1
+            ? t("1 card · {active} active", { active: working })
+            : t("{n} cards · {active} active", { n: cards.length, active: working })
+        }
+      />
       <ul className="space-y-3">
         {cards.map((card) => (
           <li key={card.id}>
@@ -126,6 +123,11 @@ function CardsPage() {
             </button>
           </li>
         ))}
+        <AddRow
+          label={t("Add a card")}
+          onClick={() => setAdding(true)}
+          className="rounded-2xl bg-card px-5 py-1 shadow-card"
+        />
       </ul>
     </div>
   );

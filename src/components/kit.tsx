@@ -198,10 +198,18 @@ export function PersonRow({
   );
 }
 
-/** The first row of a list: adds one more of what the list shows. */
-export function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
+/** A row that adds one more of what the list shows: first in a list of rows, last under the cards. */
+export function AddRow({
+  label,
+  onClick,
+  className,
+}: {
+  label: string;
+  onClick: () => void;
+  className?: string;
+}) {
   return (
-    <li>
+    <li className={className}>
       <button onClick={onClick} className="press flex w-full items-center gap-3 py-3 text-start">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
           <PlusIcon />
@@ -211,19 +219,6 @@ export function AddRow({ label, onClick }: { label: string; onClick: () => void 
         </span>
       </button>
     </li>
-  );
-}
-
-/** Adds one more of what the screen shows. Sits at the end of its title. */
-export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
-    >
-      <PlusIcon /> {t("Add")}
-      <span className="sr-only"> {label}</span>
-    </button>
   );
 }
 
