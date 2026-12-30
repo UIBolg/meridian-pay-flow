@@ -566,7 +566,7 @@ function ClientDemo({
           <button
             key={way.label}
             onClick={way.run}
-            className="press h-11 rounded-full bg-accent-soft px-4 text-sm font-bold text-accent"
+            className="press min-h-11 rounded-full bg-accent-soft px-4 text-sm font-bold text-accent"
           >
             {t(way.label)}
           </button>
