@@ -183,7 +183,7 @@ export function AddCard({
                     aria-pressed={picked}
                     onClick={() => setLimit(String(v))}
                     className={cn(
-                      "press h-11 rounded-full text-sm font-bold tabular-nums",
+                      "press h-11 rounded-xl text-sm font-bold tabular-nums",
                       picked ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent",
                     )}
                   >

@@ -23,7 +23,7 @@ export function PurposeChips({
           aria-pressed={value === p}
           onClick={() => onChange(value === p ? null : p)}
           className={cn(
-            "press h-11 rounded-full px-4 text-sm font-bold",
+            "press h-11 rounded-xl px-4 text-sm font-bold",
             value === p ? "bg-accent text-accent-foreground" : idle,
           )}
         >

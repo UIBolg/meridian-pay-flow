@@ -203,7 +203,7 @@ export function AddButton({ label, onClick }: { label: string; onClick: () => vo
   return (
     <button
       onClick={onClick}
-      className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
+      className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-accent ps-3 pe-4 text-sm font-bold text-accent-foreground"
     >
       <PlusIcon /> {t("Add")}
       <span className="sr-only"> {label}</span>

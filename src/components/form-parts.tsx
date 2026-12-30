@@ -76,7 +76,7 @@ export function ResendButton({
       type="button"
       disabled={seconds > 0 || busy}
       onClick={onClick}
-      className="press h-12 w-full rounded-full text-sm font-bold disabled:text-muted-foreground"
+      className="press h-12 w-full rounded-xl text-sm font-bold disabled:text-muted-foreground"
     >
       {seconds > 0 ? t("Send a new code in {n} s", { n: seconds }) : t("Send a new code")}
     </button>

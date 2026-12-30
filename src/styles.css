@@ -22,8 +22,8 @@
 @theme inline {
   /* The space beside a screen. On a tablet it grows, so lines and buttons stay as wide as on a phone. */
   --spacing-side: max(1rem, calc((100cqw - 32rem) / 2));
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
@@ -64,7 +64,7 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.5rem;
   --background: oklch(0.97 0.004 264);
   --foreground: oklch(0.208 0.042 265.755);
   --card: oklch(1 0 0);
@@ -172,7 +172,7 @@
 
 /* Only "Send money" on Home. It is the one button with an arrow in a circle. */
 @utility btn-main {
-  @apply press flex min-h-14 w-full items-center justify-between rounded-full bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
+  @apply press flex min-h-14 w-full items-center justify-between rounded-xl bg-accent ps-6 pe-2 text-base font-bold text-accent-foreground disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground;
 }
 
 /* A screen that is at least as tall as the phone, so its button can sit at the bottom. */

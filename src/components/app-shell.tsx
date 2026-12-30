@@ -103,13 +103,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Hidden while signed out, or while a screen marks itself as a focused flow, so its button stays in view. */}
         {!signedOut && !locked && (
-          <nav className="glass absolute inset-x-[calc(var(--spacing-side)-0.25rem)] bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-[1.75rem] p-1.5 group-has-data-focus-flow/shell:hidden">
+          <nav className="glass absolute inset-x-[calc(var(--spacing-side)-0.25rem)] bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.25rem))] z-30 rounded-3xl p-1.5 group-has-data-focus-flow/shell:hidden">
             <div className="relative flex">
               {/* One pill slides between the tabs. It fades out on the middle one, and on screens that aren't a tab. */}
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute inset-y-0 start-0 w-1/5 rounded-[1.375rem] bg-accent-soft/85 transition duration-300 ease-out",
+                  "absolute inset-y-0 start-0 w-1/5 rounded-[0.875rem] bg-accent-soft/85 transition duration-300 ease-out",
                   (tab < 0 || tab === middle) && "opacity-0",
                 )}
                 style={{
@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.label}
                   to={item.to}
                   className={cn(
-                    "relative flex h-13 w-1/5 flex-col items-center justify-center gap-1 rounded-[1.375rem] transition duration-300 ease-out active:scale-95",
+                    "relative flex h-13 w-1/5 flex-col items-center justify-center gap-1 rounded-[0.875rem] transition duration-300 ease-out active:scale-95",
                     i === tab ? "text-accent" : "text-foreground",
                   )}
                 >
