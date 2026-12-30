@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AddCard } from "@/components/add-card";
 import { CardFace } from "@/components/card-face";
-import { CardIcon, CopyIcon, EyeIcon, EyeOffIcon, FreezeIcon } from "@/components/icons";
+import { CardIcon, CopyIcon, EyeIcon, EyeOffIcon, FreezeIcon, PlusIcon } from "@/components/icons";
 import {
-  AddRow,
   BackTitle,
   BottomBar,
   DetailRow,
@@ -123,12 +122,11 @@ function CardsPage() {
             </button>
           </li>
         ))}
-        <AddRow
-          label={t("Add a card")}
-          onClick={() => setAdding(true)}
-          className="rounded-2xl bg-card px-5 py-1 shadow-card"
-        />
       </ul>
+      <button onClick={() => setAdding(true)} className="btn-form">
+        <PlusIcon />
+        {t("Add a card")}
+      </button>
     </div>
   );
 }
