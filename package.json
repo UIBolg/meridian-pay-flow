@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "build:pages": "vite build --config vite.pages.config.ts",
+    "build:viewer": "vite build --config vite.viewer.config.ts && mv dist-viewer/index.viewer.html dist-viewer/index.html",
     "build:app": "vite build --config vite.pages.config.ts --base / --outDir dist-app && mv dist-app/index.pages.html dist-app/index.html && cap sync",
     "preview": "vite preview",
     "test": "bun test src",

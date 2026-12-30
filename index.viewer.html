@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Wared app</title>
+    <meta
+      name="claude:search"
+      content="The working Wared mobile banking app with sample data: home, sending money with Face ID, invoices, payments, cards and analytics, in English and Arabic. Open it to use the screens and leave comments on what to improve."
+    />
+    <!-- Navy until the splash screen is ready, as in index.pages.html. -->
+    <style>
+      body[data-starting] {
+        background: #0f172b;
+      }
+      @media (min-width: 640px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+        body[data-starting] {
+          background: #e2e8f0;
+        }
+      }
+    </style>
+  </head>
+  <body data-starting>
+    <div id="app"></div>
+    <script type="module" src="/src/entry-client-viewer.tsx"></script>
+  </body>
+</html>

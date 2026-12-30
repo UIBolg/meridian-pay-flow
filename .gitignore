@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 dist-pages
+dist-viewer
 dist-app
 .output
 .vinxi
